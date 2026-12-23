@@ -6,6 +6,7 @@ using BepInEx.Logging;
 using Downstream.CampaignMenu;
 using Downstream.Debugging;
 using Downstream.Eras;
+using Downstream.Gear;
 using Downstream.Heir;
 using Downstream.History;
 
@@ -23,7 +24,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     // Keep these in step with mod/modinfo.json.
     public const string Id = "ryan.downstream";
-    public const string Version = "0.3.2";
+    public const string Version = "0.4.0";
 
     private const string DevConsoleId = "slime-cubed.devconsole";
 
@@ -54,6 +55,8 @@ public sealed class Plugin : BaseUnityPlugin
             HeirSpeed.Apply();
             HeirFur.Apply();
             StandInArt.Apply();
+            GearHooks.Apply();
+            TestWall.Apply();
             if (Chainloader.PluginInfos.ContainsKey(DevConsoleId)) DebugCommands.Register();
             Log.LogInfo($"Downstream {Version} ready");
         }

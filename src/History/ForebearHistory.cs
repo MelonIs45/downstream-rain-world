@@ -32,6 +32,8 @@ internal sealed class ForebearHistory
     public int Version = CurrentVersion;
     public Tower Tower;
     public List<WallSpear> Spears = new();
+    /// <summary>Filled in when he reaches a tower. Until then his ropes are kept in <see cref="PlacedRopes"/>.</summary>
+    public List<WallRope> Ropes = new();
 
     /// <summary>Adds a spear, dropping the oldest in that region once it is over the limit.</summary>
     public void AddSpear(string room, int x, int y, bool horizontal)
@@ -52,5 +54,6 @@ internal sealed class ForebearHistory
         Version = Version,
         Tower = Tower,
         Spears = Spears.Select(s => new WallSpear { Room = s.Room, X = s.X, Y = s.Y, Horizontal = s.Horizontal }).ToList(),
+        Ropes = Ropes.Select(r => r.Copy()).ToList(),
     };
 }

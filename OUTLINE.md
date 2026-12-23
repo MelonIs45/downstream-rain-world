@@ -250,9 +250,26 @@ To test:
 **Pass:** all of these behave, and testers notice the pole without being told.
 
 ### 4. Three screens of wall
-- [ ] Three stacked West Wall rooms
-- [ ] Tether spool and its vine-covered later version
-- [ ] Sail seed and updrafts
+Built in 0.4.0. Not tried in the game yet.
+
+- [x] One test room, three screens tall, so climbs and glides aren't cut up by pipes. `SU_WALLTEST` hangs off Outskirts until the West Wall is a region
+- [x] Tether spool, and its vine-covered version for the Heir
+- [x] Sail seed and updrafts
+- [ ] Redraw the wall with Rained, once its tile set is downloaded. The art so far is made by `tools/RoomBuilder`
+
+How the gear works:
+
+- **Tether spool:** throw it with up held to hook what is overhead, sideways to hook a wall, or with down held to hang it over the ledge you stand on. One use, one screen long at most. If it hooks nothing, it falls and can be thrown again.
+- **Sail seed:** hold jump in the air to glide, and down to dive. An updraft lifts an open sail. Three hard landings tear it.
+- **Ropes:** each slugcat's ropes stay for his whole campaign, up to 30 per region. Reaching a tower copies the Forebear's into his history.
+
+To test:
+
+- [ ] Both ways up work: ropes through the gaps, and sails in the updrafts
+- [ ] Gliding down, diving and landing feel right
+- [ ] A rope is still there after hibernating, and gone after dying
+- [ ] The Forebear's rope is a leafy vine for the Heir, in the same place
+- [ ] The wall's pipe leads back to `SU_C04`
 
 **Pass:** climbing up and gliding down are both fun with no goal.
 
@@ -262,7 +279,7 @@ To test:
 - [ ] Five recorded changes: spears, ropes, a stash, a lizard den, scavenger reputation
 - [ ] A stand-in tower at the top that locks history and unlocks the Heir
 
-**Pass:** testers finish the climb and want to come back down. This is also a good first public release.
+**Pass:** testers finish the climb and want to come back down. This is a checkpoint for private testing, not a public release.
 
 ### 6. The west climb
 About 175 new screens, in rough rooms.
@@ -276,12 +293,13 @@ About 175 new screens, in rough rooms.
 ### 7. The way down and the ending
 About 70 new screens, plus the Heir's versions of the west regions.
 
+- [ ] The Heir starts at the top of the tower. Until now he starts in Outskirts as a placeholder
 - [ ] Heir versions of the Middens, West Wall and spire
 - [ ] The Heir's karma gate values
 - [ ] The Rootdeep, the deep gate and the three weathered copies of the key
 - [ ] A simple ending
 
-**Pass:** the whole game can be played from start to finish on one route, and testers open the deep gate without help. This is the second good release point.
+**Pass:** the whole game can be played from start to finish on one route, and testers open the deep gate without help. Another checkpoint, still private.
 
 ### 8. The Sluiceworks
 About 65 new screens.
@@ -324,7 +342,7 @@ Each of these can be built and tested alone.
 ### 12. Art, sound and story
 - [ ] Final art, palettes and sound for each region, in both eras
 - [ ] Opening, tower and ending scenes, plus campaign menu art
-- [ ] Final balance pass, then release the first full version
+- [ ] Final balance pass, then the first public release, on the Steam Workshop. Nothing is uploaded before every milestone is done
 
 **Pass:** testers recognise a place from the first era when they reach it in the second.
 

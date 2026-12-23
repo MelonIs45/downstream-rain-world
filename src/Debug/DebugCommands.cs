@@ -2,6 +2,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using DevConsole;
 using DevConsole.Commands;
+using Downstream.Gear;
 using Downstream.History;
 using RWCustom;
 
@@ -22,6 +23,17 @@ internal static class DebugCommands
         new CommandBuilder("downstream_history")
             .Help("downstream_history  Lists the spears being recorded, locked and inherited")
             .Run(_ => ShowHistory())
+            .Register();
+
+        new CommandBuilder("downstream_wall")
+            .Help("downstream_wall  Takes you to the climbing test wall. Its pipe leads back to Outskirts")
+            .Run(_ => EnterWall())
+            .Register();
+
+        new CommandBuilder("downstream_give")
+            .Help("downstream_give [rope|sail]  Drops a tether spool or a sail seed at your feet")
+            .AutoComplete(new[] { new[] { "rope", "sail" } })
+            .Run(Give)
             .Register();
     }
 
@@ -60,6 +72,32 @@ internal static class DebugCommands
         GameConsole.WriteLine($"Forebear finished: {SlotProgress.IsForebearFinished(rainWorld)}. Reopen the campaign menu to see the change.");
     }
 
+    private static void EnterWall()
+    {
+        string? problem = Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game ? TestWall.Enter(game) : "Start a game first.";
+        GameConsole.WriteLine(problem ?? "Off to the wall. Take its pipe to come back.");
+    }
+
+    private static void Give(string[] args)
+    {
+        string choice = args.Length > 0 ? args[0] : "";
+        if (choice is not ("rope" or "sail"))
+        {
+            GameConsole.WriteLine("Use: downstream_give rope, or downstream_give sail");
+            return;
+        }
+        if (Custom.rainWorld.processManager.currentMainLoop is not RainWorldGame { Players: { Count: > 0 } players }
+            || players[0].realizedCreature is not Player { room: Room room } player)
+        {
+            GameConsole.WriteLine("You need to be in a room.");
+            return;
+        }
+
+        AbstractPhysicalObject gear = GearHooks.Create(room, choice == "rope" ? GearTypes.TetherSpool : GearTypes.SailSeed, player.mainBodyChunk.pos);
+        room.abstractRoom.AddEntity(gear);
+        gear.RealizeInRoom();
+    }
+
     private static void ShowHistory()
     {
         SaveState? forebear = CurrentSave(Slugcats.Forebear);
@@ -67,6 +105,7 @@ internal static class DebugCommands
         if (forebear != null) Describe("Recording now", HistoryStore.Recording(forebear));
         Describe("Locked in this save slot", HistoryStore.Locked(Custom.rainWorld));
         if (heir != null) Describe("Inherited by this Heir", HistoryStore.Inherited(heir));
+        if ((forebear ?? heir) is SaveState save) GameConsole.WriteLine($"Ropes hung in this campaign: {PlacedRopes.In(save).Ropes.Count}");
     }
 
     private static void Describe(string label, ForebearHistory? history)
@@ -77,6 +116,6 @@ internal static class DebugCommands
             return;
         }
         string spears = string.Join(", ", history.Spears.Select(s => $"{s.Room} ({s.X}, {s.Y})").ToArray());
-        GameConsole.WriteLine($"{label}: {history.Tower} tower, {history.Spears.Count} spears. {spears}");
+        GameConsole.WriteLine($"{label}: {history.Tower} tower, {history.Spears.Count} spears, {history.Ropes.Count} ropes. {spears}");
     }
 }

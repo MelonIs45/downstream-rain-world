@@ -39,6 +39,7 @@ internal static class HistoryStore
     {
         ForebearHistory history = Recording(forebear).Copy();
         history.Tower = tower;
+        history.Ropes = PlacedRopes.In(forebear).Ropes.ConvertAll(r => r.Copy());
         rainWorld.progression.miscProgressionData.GetSlugBaseData().Set(LockedKey, history);
         return SlotProgress.SetForebearFinished(rainWorld, true);
     }
