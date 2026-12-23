@@ -36,13 +36,13 @@ internal static class Program
         }
         string mod = args[0];
 
-        var rooms = new List<(Layout Room, Look[] Looks)> { (WestWallTest.Build(), WallTestLooks) };
+        var rooms = new List<(Layout Room, Style Style, Look[] Looks)> { (WestWallTest.Build(), Scenery.WestWall, WallTestLooks) };
         List<RegionPlan> regions = Slice.Build();
         foreach (RegionPlan region in regions)
         {
             WorldFiles.Write(region, mod);
             // Both regions share the gate, so only write it once.
-            rooms.AddRange(region.Rooms.Where(r => rooms.All(done => done.Room != r.Room)).Select(r => (r.Room, region.Looks)));
+            rooms.AddRange(region.Rooms.Where(r => rooms.All(done => done.Room != r.Room)).Select(r => (r.Room, region.Dressing(r.Room).Style, region.Dressing(r.Room).Looks)));
         }
 
         string modify = Path.Combine(mod, "modify", "world");
@@ -51,15 +51,14 @@ internal static class Program
         // Karma to go up, then karma to come back.
         WorldFiles.WriteLines(Path.Combine(modify, "gates", "locks.txt"), new[] { $"[ADD]{Slice.GateName.ToUpperInvariant()} : 2 : 1" });
 
-        foreach ((Layout room, Look[] looks) in rooms)
+        foreach ((Layout room, Style style, Look[] looks) in rooms)
         {
             string folder = Path.Combine(mod, "world", room.Gate ? "gates" : room.Name.Split('_')[0] + "-rooms");
             Directory.CreateDirectory(folder);
             RoomFile.Write(room, Path.Combine(folder, room.Name + ".txt"));
             foreach (Look look in looks) RoomFile.WriteSettings(room, look, Path.Combine(folder, $"{room.Name}_settings{look.Suffix}.txt"));
 
-            bool gutter = room.Name.StartsWith("dgut") || room.Gate;
-            Scenery.Write(room, gutter ? Scenery.Gutterlands : Scenery.WestWall, Path.Combine(args[1], room.Name + ".lua"));
+            Scenery.Write(room, style, Path.Combine(args[1], room.Name + ".lua"));
             Console.WriteLine($"{room.Name}: {room.Width} x {room.Height} tiles, {room.Cameras.Count} screens");
         }
         return 0;

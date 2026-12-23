@@ -25,7 +25,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     // Keep these in step with mod/modinfo.json.
     public const string Id = "ryan.downstream";
-    public const string Version = "0.5.1";
+    public const string Version = "0.5.2";
 
     private const string DevConsoleId = "slime-cubed.devconsole";
 

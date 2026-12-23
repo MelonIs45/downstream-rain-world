@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Downstream.RoomBuilder;
 
@@ -8,10 +10,20 @@ internal sealed class RegionPlan
     public string Code = "";
     public string Title = "";
     public Look[] Looks = { };
+    public Style Style = Scenery.WestWall;
+    /// <summary>Parts of the region built and coloured differently from the rest, and the rooms in each.</summary>
+    public List<(Style Style, Look[] Looks, string[] Rooms)> Districts = new();
     /// <summary>Rooms, with the middle of each on the map, in tiles.</summary>
     public List<(Layout Room, int X, int Y)> Rooms = new();
     /// <summary>Lines for the CREATURES section. {0} stands for the number of the room's first den.</summary>
     public List<(string Timelines, string Room, string Spawns)> Creatures = new();
+
+    public (Style Style, Look[] Looks) Dressing(Layout room)
+    {
+        foreach ((Style style, Look[] looks, string[] rooms) in Districts)
+            if (rooms.Contains(room.Name)) return (style, looks);
+        return (Style, Looks);
+    }
 }
 
 /// <summary>
@@ -26,7 +38,7 @@ internal static class Slice
     public static List<RegionPlan> Build()
     {
         Layout gate = Gate();
-        return new List<RegionPlan>
+        var regions = new List<RegionPlan>
         {
             Gutterlands.Region(gate),
             new()
@@ -51,6 +63,20 @@ internal static class Slice
                 },
             },
         };
+        foreach (RegionPlan region in regions) FaceShelters(region);
+        return regions;
+    }
+
+    /// <summary>Puts each shelter's door on the side you arrive from. A pipe heading right leads to a door on the left. Any other leads to one on the right.</summary>
+    private static void FaceShelters(RegionPlan region)
+    {
+        for (int i = 0; i < region.Rooms.Count; i++)
+        {
+            (Layout room, int x, int y) = region.Rooms[i];
+            if (!room.Shelter) continue;
+            Pipe way = region.Rooms.SelectMany(r => r.Room.Pipes).First(p => string.Equals(p.Target, room.Name, StringComparison.OrdinalIgnoreCase));
+            region.Rooms[i] = (Shelter(room.Name, room.Pipes[0].Target, way.End.X > way.Mouth.X), x, y);
+        }
     }
 
     /// <summary>One screen of solid rock, ready to be carved into.</summary>
@@ -73,12 +99,16 @@ internal static class Slice
         foreach ((int x, int y) in spots) room.Place("DangleFruit", x, y, "0~0~2~3");
     }
 
-    /// <summary>The door machinery needs this exact shape: a chamber, a short corridor, then the pipe.</summary>
-    internal static Layout Shelter(string name, string target)
+    /// <summary>
+    /// The door machinery needs this exact shape: a chamber, a short corridor, then the pipe. FaceShelters picks the side.
+    /// The chamber stays put either way, so anything stored in it is still inside.
+    /// </summary>
+    internal static Layout Shelter(string name, string target, bool doorOnLeft = false)
     {
-        var room = new Layout(name, 48, 35) { Shelter = true };
-        room.Block(0, 0, 47, 34).Carve(20, 16, 25, 20).Carve(26, 18, 30, 18);
-        room.AddPipe(PipeKind.Exit, target, 31, 18, 1, 0, 7);
+        var room = new Layout(name, 48, 35) { Shelter = true, DoorOnLeft = doorOnLeft };
+        room.Block(0, 0, 47, 34).Carve(20, 16, 25, 20);
+        if (doorOnLeft) room.Carve(15, 18, 19, 18).AddPipe(PipeKind.Exit, target, 14, 18, -1, 0, 7);
+        else room.Carve(26, 18, 30, 18).AddPipe(PipeKind.Exit, target, 31, 18, 1, 0, 7);
         room.Cameras.Add((-220, -30));
         return room;
     }

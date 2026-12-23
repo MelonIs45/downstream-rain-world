@@ -26,6 +26,8 @@ internal sealed class Layout
     public readonly bool[,] Solid;
     public readonly bool[,] VerticalPole;
     public readonly bool[,] HorizontalPole;
+    /// <summary>Thin floors that can be jumped up through, and dropped through by holding down.</summary>
+    public readonly bool[,] Thin;
     /// <summary>Open tiles cut in half by a ramp. The game works out which way each one faces from the solid tiles beside it.</summary>
     public readonly bool[,] Slope;
     /// <summary>A back wall behind open tiles, which slugcats can't use but which shows in the art.</summary>
@@ -40,6 +42,8 @@ internal sealed class Layout
     /// <summary>Whether creatures can leave past the edges of the room.</summary>
     public bool OpenBorder;
     public bool Shelter;
+    /// <summary>For shelters: which side the door is on.</summary>
+    public bool DoorOnLeft;
     public bool Gate;
 
     public Layout(string name, int width, int height)
@@ -50,6 +54,7 @@ internal sealed class Layout
         Solid = new bool[width, height];
         VerticalPole = new bool[width, height];
         HorizontalPole = new bool[width, height];
+        Thin = new bool[width, height];
         Backing = new bool[width, height];
         Slope = new bool[width, height];
     }
@@ -73,6 +78,35 @@ internal sealed class Layout
     public Layout Block(int left, int bottom, int right, int top)
     {
         Fill(Solid, left, bottom, right, top);
+        return this;
+    }
+
+    /// <summary>Lays a thin floor across open tiles. Its top is level with the top of the row it is in.</summary>
+    public Layout Platform(int left, int right, int y)
+    {
+        for (int x = left; x <= right; x++)
+        {
+            if (Solid[x, y]) throw new InvalidOperationException($"{Name}: the platform at {x},{y} is inside a wall");
+            Thin[x, y] = true;
+            Slope[x, y] = false;
+            Used.Add((x, y));
+        }
+        return this;
+    }
+
+    /// <summary>Cuts a passage along a line of points. Each point is the middle of its floor, and it is as wide and as tall as the size given.</summary>
+    public Layout Way(int size, params (int X, int Y)[] points)
+    {
+        for (int i = 1; i < points.Length; i++)
+        {
+            int steps = Math.Max(Math.Abs(points[i].X - points[i - 1].X), Math.Abs(points[i].Y - points[i - 1].Y));
+            for (int step = 0; step <= steps; step++)
+            {
+                int left = (int)Math.Round(points[i - 1].X + (points[i].X - points[i - 1].X) * step / (double)steps) - size / 2;
+                int bottom = (int)Math.Round(points[i - 1].Y + (points[i].Y - points[i - 1].Y) * step / (double)steps);
+                Carve(left, bottom, left + size - 1, bottom + size - 1);
+            }
+        }
         return this;
     }
 

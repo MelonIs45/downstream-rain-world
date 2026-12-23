@@ -77,6 +77,6 @@ internal static class RoomFile
         }
         if (room.Solid[x, y]) return "1";
         if (room.Slope[x, y]) return "2";
-        return "0" + (room.VerticalPole[x, y] ? ",1" : "") + (room.HorizontalPole[x, y] ? ",2" : "") + (room.Backing[x, y] ? ",6" : "");
+        return (room.Thin[x, y] ? "3" : "0") + (room.VerticalPole[x, y] ? ",1" : "") + (room.HorizontalPole[x, y] ? ",2" : "") + (room.Backing[x, y] ? ",6" : "");
     }
 }

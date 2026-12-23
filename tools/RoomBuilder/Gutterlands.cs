@@ -8,7 +8,7 @@ namespace Downstream.RoomBuilder;
 ///   Middle: A01 washout, A02 terraces, A03 drain. Short, with lizards in both.
 ///   High: A02, A06 heaps, B01 pipeyard, then straight on or over the rooftops (B02). Open ground, with scavengers about.
 ///   Low: A01, A05 undertow, A07 crawlways, A09 settling tank, A04 camp. Long and wet, with few lizards.
-/// A08 (chimney) joins the high road to the low one near the start, and B03 (chute) joins them again near the end.
+/// A08 (chimney) joins the high road to the low one near the start, and B03 (stairwell) joins them again near the end.
 /// </summary>
 internal static class Gutterlands
 {
@@ -18,12 +18,15 @@ internal static class Gutterlands
         {
             Code = "DGUT",
             Title = "Gutterlands",
-            Looks = new Look[]
+            Style = Scenery.Dump,
+            // The palettes and colours most Garbage Wastes rooms use.
+            Looks = Eras(9, (8, 0.22), "Flies-0.2-20-20, ", (13, 18)),
+            // The low road, the high road and the way to the gate each have a look of their own. Everything else is dump.
+            Districts =
             {
-                // The palettes and colours most Garbage Wastes rooms use.
-                new("", 9, "Flies-0.2-20-20, ", (8, 0.22), (13, 18), true),
-                new("-downstreamheirwest", 13, "Fog-0.3-20-20, Desaturation-0.2-20-20, ", null, (13, 18), true),
-                new("-downstreamheireast", 14, "Fog-0.35-20-20, ", null, (13, 18), true),
+                (Scenery.Drains, Eras(9, (13, 0.6), "", (5, 3)), new[] { "dgut_a05", "dgut_a07", "dgut_a09", "dgut_s02" }),
+                (Scenery.Rooftops, Eras(0, (8, 0.25), "Flies-0.1-20-20, ", (6, 14)), new[] { "dgut_b01", "dgut_b02", "dgut_b03", "dgut_s03" }),
+                (Scenery.Works, Eras(6, (15, 0.3), "", (10, 15)), new[] { "dgut_a03", "dgut_a04", "dgut_c01", GateName }),
             },
             Rooms =
             {
@@ -44,6 +47,14 @@ internal static class Gutterlands
         Live($"{Forebear},{HeirWest},{HeirEast}", ("DGUT_A04", "{0}-Scavenger-2"), ("OFFSCREEN", "0-Scavenger-3"));
         return region;
     }
+
+    /// <summary>The Forebear's colours for one part of the region. For the Heir it is all cold and grey, or all wet and green.</summary>
+    private static Look[] Eras(int palette, (int, double) fade, string effects, (int, int) plants) => new Look[]
+    {
+        new("", palette, effects, fade, plants, true),
+        new("-downstreamheirwest", 13, "Fog-0.3-20-20, Desaturation-0.2-20-20, ", null, plants, true),
+        new("-downstreamheireast", 14, "Fog-0.35-20-20, ", null, plants, true),
+    };
 
     /// <summary>Rounds off corners and turns single steps into slopes. Crawlways are cut afterwards, so they keep their shape.</summary>
     private static Layout Weathered(Layout room, int largest = 4)
@@ -68,286 +79,343 @@ internal static class Gutterlands
         room.Place("Downstream" + type, x, y);
     }
 
-    /// <summary>Washout: where the flood leaves the Forebear, dropped in at (15, 25). The way on is plain. The drain in the floor is not.</summary>
+    /// <summary>A way down out of the room, with a hatch over it so nobody falls in by accident. The floor is its first open row.</summary>
+    private static void Drop(Layout room, string target, int x, int floor)
+    {
+        room.Carve(x, 4, x, floor - 1).Platform(x, x, floor - 1);
+        Exit(room, target, x, 4, 0, -1);
+    }
+
+    // How these rooms are shaped, after studying the game's own:
+    //   Passages come first. Rock is what is left between them, so there is always something to go round.
+    //   How tight they are varies on purpose. A06, A09, B02 and C01 are open, A05, A07 and B03 are all squeezing through, and the rest are in between.
+    //   Every room has a second way through, usually a crawlway, and a pocket or two worth finding.
+    //   Exits open within 3 tiles of the edge of the screen, and nothing drops out of sight into the next screen. check_rooms.py insists on both.
+
+    /// <summary>Washout: where the flood leaves the Forebear, dropped in at (15, 25). A gully winds down to the right, over a cellar with a way out below.</summary>
     private static Layout A01()
     {
         Layout room = Screens("dgut_a01", 1, 1);
-        room.Cave(new[] { (5, 15), (13, 14), (20, 9), (28, 6), (34, 6), (42, 9), (50, 8), (62, 7) }, new[] { (5, 21), (10, 29), (22, 31), (40, 29), (50, 25), (57, 18), (62, 14) });
-        room.Ledge(36, 18, 46, 19);
-        Pole(room, 34, 8, 21);
-        Exit(room, "DGUT_A02", 62, 7, 1, 0);
-        Exit(room, "DGUT_A05", 30, 6, 0, -1);
-        Spear(room, 9, 15);
-        room.Fruit((22, 22), (41, 21), (52, 14));
-        return Weathered(room);
+        room.Way(8, (10, 23), (19, 23)).Way(8, (19, 23), (30, 17), (38, 13), (50, 13)).Way(4, (52, 13), (58, 16), (62, 16));
+        room.Way(5, (28, 5), (46, 5)).Carve(45, 5, 47, 13).Carve(31, 27, 37, 31);
+        Pole(room, 46, 5, 16);
+        Exit(room, "DGUT_A02", 63, 16, 1, 0);
+        Drop(room, "DGUT_A05", 31, 5);
+        Spear(room, 10, 24);
+        room.Fruit((12, 26), (34, 29), (41, 15), (38, 7));
+        Weathered(room, 3);
+        // Over the top, and back up from the cellar to where he started.
+        room.Tunnel(21, 28, 50, 28).Tunnel(50, 18, 50, 28);
+        room.Tunnel(12, 7, 25, 7).Tunnel(12, 7, 12, 22).Platform(12, 12, 22);
+        return room;
     }
 
-    /// <summary>Terraces: two screens round a pool, with ways off in every direction.</summary>
+    /// <summary>Terraces: down one side of a pool and up the other, with a gallery running over the top.</summary>
     private static Layout A02()
     {
         Layout room = Screens("dgut_a02", 2, 1);
-        room.Cave(new[] { (4, 9), (24, 9), (31, 6), (54, 6), (58, 2), (76, 2), (81, 6), (98, 8), (112, 11), (124, 8), (131, 8) },
-            new[] { (4, 19), (12, 28), (34, 30), (46, 32), (60, 27), (74, 26), (90, 31), (118, 32), (131, 29) });
-        room.Ledge(13, 16, 26, 17).Ledge(37, 19, 52, 20).Ledge(84, 14, 97, 15).Block(108, 20, 131, 21);
-        room.WaterLevel = 4;
-        Pole(room, 32, 7, 22);
-        Pole(room, 82, 7, 17);
-        Pole(room, 103, 9, 24);
-        Pole(room, 45, 21, 31);
-        Rail(room, 55, 80, 11);
-        Rail(room, 53, 83, 20);
-        Exit(room, "DGUT_A01", 4, 9, -1, 0);
+        room.Way(5, (6, 20), (16, 20)).Way(6, (16, 20), (24, 14), (36, 14), (43, 9)).Way(9, (43, 9), (80, 9)).Way(6, (80, 9), (90, 14)).Way(5, (90, 14), (108, 14), (117, 8), (129, 8));
+        room.Carve(50, 5, 62, 8);
+        room.WaterLevel = 7;
+        room.Way(5, (22, 27), (50, 27)).Way(4, (50, 27), (56, 24), (84, 24), (90, 27), (112, 27), (120, 22), (130, 22)).Way(4, (8, 29), (12, 29));
+        room.Carve(29, 19, 31, 27).Carve(39, 31, 41, 33).Carve(99, 18, 101, 27);
+        room.Platform(52, 60, 12).Platform(104, 110, 18);
+        Pole(room, 30, 14, 30);
+        Pole(room, 40, 27, 33);
+        Pole(room, 100, 14, 29);
+        Exit(room, "DGUT_A01", 4, 20, -1, 0);
         Exit(room, "DGUT_S01", 131, 22, 1, 0);
         Exit(room, "DGUT_A03", 131, 8, 1, 0);
-        Exit(room, "DGUT_A06", 45, 31, 0, 1);
-        Den(room, 119, 9, 0, -1);
-        Spear(room, 90, 16);
-        room.Fruit((20, 10), (42, 10), (68, 21), (91, 9), (114, 13), (122, 25));
-        return Weathered(room);
+        Exit(room, "DGUT_A06", 40, 33, 0, 1);
+        Den(room, 122, 8, 0, -1);
+        Spear(room, 95, 15);
+        room.Fruit((10, 30), (26, 29), (46, 11), (70, 12), (94, 16), (124, 10));
+        Weathered(room, 3);
+        room.Tunnel(14, 30, 20, 30).Tunnel(74, 16, 74, 23).Platform(74, 74, 23);
+        return room;
     }
 
-    /// <summary>Drain: two screens tall, climbed by poles or by rope. The straight way to the gate.</summary>
+    /// <summary>Drain: an old pump house, two screens tall. Two shafts climb it side by side. The straight way to the gate.</summary>
     private static Layout A03()
     {
         Layout room = Screens("dgut_a03", 1, 2);
-        room.Chimney(new[] { (6, 12), (18, 15), (32, 11), (46, 16), (60, 12), (69, 18) }, new[] { (6, 56), (18, 52), (34, 57), (50, 51), (62, 56), (69, 48) });
-        room.Block(8, 15, 26, 16).Block(41, 24, 60, 25).Block(8, 34, 27, 35).Block(39, 44, 58, 45).Block(8, 54, 27, 55).Block(38, 62, 60, 62);
-        Pole(room, 29, 6, 19);
-        Pole(room, 37, 14, 28);
-        Pole(room, 31, 23, 38);
-        Pole(room, 35, 33, 48);
-        Pole(room, 31, 43, 58);
-        Pole(room, 34, 53, 66);
-        Exit(room, "DGUT_A02", 14, 6, -1, 0);
-        Exit(room, "DGUT_A04", 50, 26, 1, 0);
-        Exit(room, "DGUT_C01", 44, 68, 0, 1);
-        Pole(room, 44, 63, 69);
-        Den(room, 52, 6, 1, 0);
-        Gear(room, "TetherSpool", 20, 17);
-        Gear(room, "TetherSpool", 24, 36);
-        room.Fruit((20, 8), (48, 18), (20, 28), (46, 38));
-        return Weathered(room);
+        room.Carve(4, 6, 40, 11).Carve(18, 12, 34, 14).Carve(41, 6, 56, 9).Carve(52, 10, 55, 24).Carve(34, 22, 63, 26).Carve(14, 12, 17, 30).Carve(8, 28, 30, 33).Carve(23, 34, 25, 42);
+        room.Carve(14, 42, 57, 47).Carve(54, 48, 57, 58).Carve(20, 57, 60, 62).Carve(14, 48, 17, 60).Carve(14, 58, 20, 62).Carve(43, 63, 45, 71);
+        room.Block(22, 6, 25, 8).Block(30, 6, 32, 7).Block(34, 42, 37, 44).Block(26, 60, 34, 62).Block(42, 25, 47, 26);
+        room.Platform(26, 29, 10).Platform(40, 46, 45).Platform(18, 24, 44).Platform(23, 25, 38).Platform(52, 55, 21);
+        Pole(room, 16, 6, 32);
+        Pole(room, 53, 6, 25);
+        Pole(room, 24, 28, 46);
+        Pole(room, 55, 42, 61);
+        Pole(room, 15, 42, 61);
+        Pole(room, 44, 57, 71);
+        Exit(room, "DGUT_A02", 4, 6, -1, 0);
+        Exit(room, "DGUT_A04", 63, 22, 1, 0);
+        Exit(room, "DGUT_C01", 44, 71, 0, 1);
+        Den(room, 56, 6, 1, 0);
+        Gear(room, "TetherSpool", 12, 29);
+        Gear(room, "TetherSpool", 38, 58);
+        room.Fruit((36, 8), (28, 31), (58, 24), (50, 45), (22, 60));
+        Weathered(room, 2);
+        room.Tunnel(31, 30, 38, 30).Tunnel(38, 27, 38, 30);
+        room.Tunnel(49, 27, 49, 41).Platform(49, 49, 41);
+        room.Tunnel(29, 48, 29, 56).Platform(29, 29, 56);
+        return room;
     }
 
-    /// <summary>Camp: scavengers, spears and a way down to the tank.</summary>
+    /// <summary>Camp: three floors the scavengers have moved into, spears and a way down to the tank.</summary>
     private static Layout A04()
     {
         Layout room = Screens("dgut_a04", 1, 1);
-        room.Cave(new[] { (6, 6), (18, 6), (24, 9), (35, 9), (41, 6), (61, 6) }, new[] { (6, 21), (16, 25), (40, 26), (61, 22) });
-        room.Block(3, 14, 16, 15).Block(46, 13, 64, 14);
-        // Right beside the ledges, because scavengers won't jump to a pole.
-        Pole(room, 17, 6, 18);
-        Pole(room, 45, 6, 17);
-        Exit(room, "DGUT_A03", 6, 6, -1, 0);
-        Exit(room, "DGUT_B03", 61, 15, 1, 0);
-        Exit(room, "DGUT_A09", 53, 6, 0, -1);
-        Den(room, 61, 6, 1, 0);
-        room.Door(PipeKind.ScavengerHole, "", 6, 16, -1, 0);
-        foreach ((int x, int y) in new[] { (28, 9), (31, 9), (56, 15) }) Spear(room, x, y);
-        room.Fruit((12, 8), (56, 7), (40, 16));
-        return Weathered(room);
+        room.Carve(4, 8, 63, 12).Carve(12, 17, 63, 21).Carve(18, 26, 50, 30).Carve(33, 5, 39, 8);
+        room.Carve(14, 13, 16, 16).Carve(50, 13, 52, 16).Carve(24, 22, 26, 25).Carve(44, 22, 46, 25);
+        room.Block(20, 8, 23, 9).Block(30, 20, 40, 21).Block(33, 29, 37, 30);
+        // The hatches keep every pole joined to the floors, because scavengers won't jump to one.
+        room.Platform(54, 59, 11).Platform(28, 33, 28).Platform(14, 16, 16).Platform(50, 52, 16).Platform(24, 26, 25).Platform(44, 46, 25);
+        Pole(room, 15, 8, 20);
+        Pole(room, 51, 8, 20);
+        Pole(room, 25, 17, 29);
+        Pole(room, 45, 17, 29);
+        Exit(room, "DGUT_A03", 4, 8, -1, 0);
+        Exit(room, "DGUT_B03", 63, 17, 1, 0);
+        Drop(room, "DGUT_A09", 36, 5);
+        Den(room, 63, 8, 1, 0);
+        room.Door(PipeKind.ScavengerHole, "", 18, 26, -1, 0);
+        foreach ((int x, int y) in new[] { (28, 26), (40, 26), (56, 17) }) Spear(room, x, y);
+        room.Fruit((10, 10), (46, 10), (42, 19), (48, 28));
+        Weathered(room, 2);
+        room.Tunnel(7, 13, 7, 19).Tunnel(7, 19, 11, 19);
+        return room;
     }
 
-    /// <summary>Undertow: a flooded tunnel in three dips. From the island in the middle, left goes back up and right goes on.</summary>
+    /// <summary>Undertow: flooded pipes with a pocket of air in the middle of each dive. Those who look up find a dry way over.</summary>
     private static Layout A05()
     {
         Layout room = Screens("dgut_a05", 2, 1);
-        room.Cave(new[] { (5, 19), (14, 17), (24, 8), (42, 6), (54, 12), (62, 19), (76, 19), (86, 11), (100, 7), (114, 9), (124, 19), (131, 19) },
-            new[] { (5, 27), (16, 26), (28, 17), (42, 14), (54, 21), (62, 29), (74, 31), (86, 21), (100, 15), (114, 18), (124, 28), (131, 27) });
-        room.WaterLevel = 17;
-        Pole(room, 69, 20, 29);
-        Exit(room, "DGUT_A08", 5, 19, -1, 0);
-        Exit(room, "DGUT_A01", 69, 29, 0, 1);
-        Exit(room, "DGUT_A07", 131, 19, 1, 0);
-        Den(room, 44, 7, 0, -1);
-        room.Fruit((12, 21), (72, 24), (126, 22));
-        return Weathered(room, 3);
+        room.Way(5, (6, 18), (14, 18), (24, 9), (38, 9), (46, 14), (52, 9), (60, 17)).Way(6, (60, 17), (76, 17)).Way(5, (76, 17), (85, 8), (96, 8), (104, 14), (112, 8), (121, 17), (129, 17));
+        room.Carve(63, 23, 65, 33).Way(4, (30, 3), (36, 3)).Way(5, (32, 26), (38, 26)).Way(5, (98, 27), (104, 27));
+        room.WaterLevel = 15;
+        Pole(room, 64, 17, 33);
+        Exit(room, "DGUT_A08", 4, 18, -1, 0);
+        Exit(room, "DGUT_A01", 64, 33, 0, 1);
+        Exit(room, "DGUT_A07", 131, 17, 1, 0);
+        Den(room, 28, 3, -1, 0);
+        room.Fruit((10, 20), (35, 28), (70, 20), (101, 29), (126, 19));
+        Weathered(room, 3);
+        room.Tunnel(10, 23, 10, 28).Tunnel(10, 28, 58, 28).Tunnel(58, 22, 58, 28);
+        room.Tunnel(77, 23, 77, 29).Tunnel(77, 29, 125, 29).Tunnel(125, 22, 125, 29);
+        room.Tunnel(33, 7, 33, 8);
+        return room;
     }
 
-    /// <summary>Heaps: three screens of open rubbish. Over the top is quick and exposed. A crawlway runs through the biggest heap.</summary>
+    /// <summary>Heaps: three screens of rubbish under open sky. Over the top is quick and exposed. Underneath, the heaps are hollow.</summary>
     private static Layout A06()
     {
         Layout room = Screens("dgut_a06", 3, 1);
-        var ground = new[] { (5, 8), (13, 9), (28, 20), (37, 22), (50, 12), (62, 8), (70, 8), (80, 14), (93, 25), (104, 26), (116, 17), (127, 8), (146, 9), (160, 18), (171, 19), (186, 10), (198, 9) };
-        var sky = new[] { (5, 37), (198, 37) };
-        room.Cave(ground, sky);
-        room.Ledge(52, 20, 60, 21).Ledge(134, 19, 144, 20);
-        Pole(room, 62, 9, 23);
-        Pole(room, 132, 9, 22);
-        Pole(room, 98, 26, 33);
-        Exit(room, "DGUT_A08", 5, 8, -1, 0);
-        Exit(room, "DGUT_A02", 66, 8, 0, -1);
-        Exit(room, "DGUT_B01", 198, 9, 1, 0);
-        Den(room, 137, 8, 0, -1);
-        Spear(room, 100, 26);
-        Spear(room, 170, 19);
-        room.Fruit((56, 13), (139, 12));
+        room.Cave(new[] { (4, 16), (14, 17), (28, 25), (38, 26), (50, 18), (62, 14), (74, 14), (84, 20), (96, 29), (106, 29), (118, 20), (128, 14), (146, 15), (160, 23), (172, 24), (186, 16), (199, 15) }, new[] { (4, 37), (199, 37) });
+        room.Way(5, (24, 15), (36, 15)).Way(4, (36, 7), (44, 7)).Way(5, (60, 6), (76, 6)).Carve(70, 11, 72, 14);
+        room.Way(5, (92, 20), (106, 20)).Way(5, (88, 9), (114, 9)).Carve(103, 14, 105, 19).Way(5, (160, 14), (172, 14));
+        room.Ledge(54, 22, 62, 23).Ledge(130, 22, 140, 23).Platform(70, 72, 13);
+        Pole(room, 64, 14, 26);
+        Pole(room, 71, 6, 17);
+        Pole(room, 104, 9, 24);
+        Pole(room, 142, 15, 26);
+        Exit(room, "DGUT_A08", 4, 16, -1, 0);
+        Drop(room, "DGUT_A02", 64, 6);
+        Exit(room, "DGUT_B01", 199, 15, 1, 0);
+        Den(room, 166, 14, 0, -1);
+        Spear(room, 100, 29);
+        Spear(room, 33, 15);
+        room.Fruit((28, 18), (40, 9), (96, 23), (110, 12), (170, 17));
         Weathered(room, 3);
-        // Through the heap, out of sight.
-        room.Tunnel(74, 11, 123, 11).Tunnel(96, 11, 102, 14);
+        // In at the foot of each heap, and out at the other side.
+        room.Tunnel(12, 12, 12, 16).Platform(12, 12, 16).Tunnel(12, 12, 22, 12).Tunnel(22, 12, 22, 15).Tunnel(38, 15, 60, 15).Tunnel(36, 11, 36, 14);
+        room.Tunnel(46, 8, 58, 8).Tunnel(78, 9, 86, 9).Tunnel(80, 20, 90, 20).Tunnel(108, 20, 119, 20).Tunnel(98, 25, 98, 28).Platform(98, 98, 28);
+        room.Tunnel(116, 10, 144, 10).Tunnel(144, 10, 144, 14).Platform(144, 144, 14).Tunnel(146, 15, 158, 15).Tunnel(174, 16, 187, 16);
         return room;
     }
 
-    /// <summary>Crawlways: three small chambers and the tunnels between them. Too tight for lizards, not for centipedes.</summary>
+    /// <summary>Crawlways: small chambers and the pipes between them. Too tight for lizards, not for centipedes.</summary>
     private static Layout A07()
     {
         Layout room = Screens("dgut_a07", 1, 1);
-        room.Cave(new[] { (6, 14), (17, 13) }, new[] { (6, 19), (11, 21), (17, 18) });
-        room.Cave(new[] { (45, 22), (61, 21) }, new[] { (45, 28), (52, 31), (61, 27) });
-        room.Cave(new[] { (26, 6), (41, 6) }, new[] { (26, 10), (33, 12), (41, 9) });
-        Exit(room, "DGUT_A05", 6, 14, -1, 0);
-        Exit(room, "DGUT_A09", 61, 21, 1, 0);
-        Exit(room, "DGUT_S02", 38, 6, 0, -1);
-        Den(room, 26, 6, -1, 0);
-        room.Fruit((12, 16), (53, 26), (33, 8));
+        room.Cave(new[] { (4, 16), (17, 14) }, new[] { (4, 20), (10, 23), (17, 19) });
+        room.Cave(new[] { (45, 22), (63, 21) }, new[] { (45, 27), (54, 31), (63, 26) });
+        room.Cave(new[] { (24, 5), (42, 5) }, new[] { (24, 9), (33, 11), (42, 8) });
+        room.Way(4, (32, 20), (39, 20));
+        Exit(room, "DGUT_A05", 4, 16, -1, 0);
+        Exit(room, "DGUT_A09", 63, 21, 1, 0);
+        Drop(room, "DGUT_S02", 38, 5);
+        Den(room, 24, 5, -1, 0);
+        room.Fruit((10, 18), (54, 26), (30, 7), (35, 22));
         Weathered(room, 2);
         // Low road, with a drop to the chamber above the shelter.
-        room.Tunnel(18, 14, 51, 14).Tunnel(34, 12, 34, 14).Tunnel(51, 14, 51, 21);
-        // High road.
-        room.Tunnel(12, 20, 12, 27).Tunnel(12, 27, 44, 27).Tunnel(24, 14, 24, 27);
+        room.Tunnel(15, 14, 51, 14).Tunnel(34, 12, 34, 14).Tunnel(51, 14, 51, 21);
+        // High road, and a store between the two.
+        room.Tunnel(12, 22, 12, 27).Tunnel(12, 27, 45, 27).Tunnel(24, 14, 24, 27).Tunnel(37, 14, 37, 19).Tunnel(32, 24, 32, 27);
+        room.Tunnel(24, 21, 29, 21).Tunnel(41, 22, 44, 22);
+        // Round the bottom, on both sides.
+        room.Tunnel(43, 6, 58, 6).Tunnel(58, 6, 58, 20).Platform(58, 58, 20);
+        room.Tunnel(8, 7, 23, 7).Tunnel(8, 7, 8, 14).Platform(8, 8, 14);
         return room;
     }
 
-    /// <summary>Chimney: two screens tall. It joins the heaps to the undertow, and something is tucked away halfway up.</summary>
+    /// <summary>Chimney: a crooked flue, two screens tall. It joins the heaps to the undertow, and something is tucked away halfway up.</summary>
     private static Layout A08()
     {
         Layout room = Screens("dgut_a08", 1, 2);
-        room.Chimney(new[] { (6, 22), (20, 15), (40, 21), (58, 13), (69, 20) }, new[] { (6, 46), (20, 51), (40, 43), (58, 53), (69, 46) });
-        room.Ledge(24, 15, 36, 16).Block(35, 27, 54, 28).Block(12, 39, 31, 40).Block(35, 51, 56, 52).Block(10, 61, 30, 62);
-        Pole(room, 39, 7, 19);
-        Pole(room, 32, 17, 31);
-        Pole(room, 34, 26, 43);
-        Pole(room, 32, 38, 55);
-        Pole(room, 33, 50, 65);
-        room.Block(44, 62, 56, 63);
-        Rail(room, 31, 43, 64);
-        Exit(room, "DGUT_A05", 46, 6, 1, 0);
-        Exit(room, "DGUT_B04", 21, 41, -1, 0);
-        Exit(room, "DGUT_A06", 49, 64, 1, 0);
-        Gear(room, "TetherSpool", 46, 29);
-        room.Fruit((29, 8), (44, 18), (22, 31), (45, 42));
-        return Weathered(room);
+        room.Way(5, (61, 6), (40, 6)).Way(6, (40, 6), (24, 12)).Carve(20, 12, 25, 26).Way(6, (23, 25), (40, 29)).Carve(39, 29, 43, 46);
+        room.Way(5, (41, 45), (28, 45), (18, 43), (6, 43)).Carve(28, 46, 32, 60).Way(6, (30, 60), (48, 64)).Way(5, (48, 64), (61, 64)).Way(4, (52, 24), (57, 24));
+        room.Platform(39, 43, 38).Platform(28, 32, 54);
+        Pole(room, 22, 12, 28);
+        Pole(room, 41, 29, 47);
+        Pole(room, 30, 45, 63);
+        Exit(room, "DGUT_A05", 63, 6, 1, 0);
+        Exit(room, "DGUT_B04", 4, 43, -1, 0);
+        Exit(room, "DGUT_A06", 63, 64, 1, 0);
+        Gear(room, "TetherSpool", 56, 24);
+        room.Fruit((50, 8), (32, 30), (12, 45), (40, 65));
+        Weathered(room, 3);
+        room.Tunnel(52, 11, 52, 23).Tunnel(55, 28, 55, 31).Tunnel(44, 31, 55, 31);
+        room.Tunnel(44, 46, 55, 46).Tunnel(55, 46, 55, 63).Platform(55, 55, 63);
+        return room;
     }
 
-    /// <summary>Settling tank: a cavern four screens in size, half full of water. Cross on the cables, or swim with whatever lives there.</summary>
+    /// <summary>Settling tank: one of the big open ones. A vault over two deep tanks, with a pump tower between them and a thin catwalk across the middle.</summary>
     private static Layout A09()
     {
         Layout room = Screens("dgut_a09", 2, 2);
-        room.Cave(new[] { (6, 38), (17, 37), (19, 10), (34, 5), (62, 4), (90, 5), (112, 9), (117, 26), (130, 26) },
-            new[] { (6, 46), (20, 58), (44, 68), (72, 70), (98, 65), (116, 52), (130, 40) });
+        room.Carve(18, 5, 58, 56).Carve(78, 5, 118, 56).Carve(59, 45, 77, 60).Carve(30, 57, 106, 61).Carve(4, 41, 17, 46).Carve(99, 62, 101, 71);
+        room.Carve(59, 16, 77, 20).Carve(59, 7, 77, 10).Carve(62, 25, 74, 29);
+        room.Block(52, 11, 58, 15).Block(78, 11, 84, 15);
+        // The catwalk runs along the join between the upper and lower screens, so nobody falls from one into the other.
+        room.Platform(18, 58, 38).Platform(78, 118, 38);
         room.WaterLevel = 14;
-        room.Block(38, 0, 46, 28).Block(76, 0, 86, 23);
-        room.Ledge(55, 33, 67, 34).Ledge(96, 29, 106, 30).Ledge(40, 44, 54, 45);
-        Rail(room, 18, 37, 35);
-        Rail(room, 47, 75, 25);
-        Rail(room, 87, 116, 25);
-        Pole(room, 28, 8, 40);
-        Pole(room, 57, 7, 32);
-        Pole(room, 92, 7, 33);
-        Pole(room, 37, 28, 48);
-        Pole(room, 53, 25, 43);
-        Pole(room, 124, 26, 46);
-        Exit(room, "DGUT_A07", 6, 38, -1, 0);
-        Exit(room, "DGUT_A04", 124, 40, 0, 1);
-        Den(room, 58, 5, 0, -1);
-        Spear(room, 48, 46);
-        Gear(room, "TetherSpool", 82, 24);
-        room.Fruit((12, 41), (50, 36), (61, 26), (82, 50), (101, 40), (112, 46));
-        return Weathered(room);
+        Pole(room, 25, 10, 41);
+        Pole(room, 56, 16, 48);
+        Pole(room, 80, 16, 48);
+        Pole(room, 111, 10, 41);
+        Pole(room, 100, 39, 71);
+        Exit(room, "DGUT_A07", 4, 41, -1, 0);
+        Exit(room, "DGUT_A04", 100, 71, 0, 1);
+        Den(room, 42, 5, 0, -1);
+        Spear(room, 64, 45);
+        Gear(room, "TetherSpool", 72, 25);
+        room.Fruit((12, 44), (40, 52), (66, 28), (92, 52));
+        Weathered(room, 4);
+        room.Tunnel(68, 21, 68, 24).Platform(68, 68, 24).Tunnel(68, 30, 68, 44).Platform(68, 68, 44);
+        return room;
     }
 
-    /// <summary>Pipeyard: where the high road splits, low to the gatehouse or up to the rooftops.</summary>
+    /// <summary>Pipeyard: a street with houses over it. The high road splits here, along the street to the gatehouse or up through the attics to the rooftops.</summary>
     private static Layout B01()
     {
         Layout room = Screens("dgut_b01", 1, 1);
-        room.Cave(new[] { (5, 6), (16, 9), (26, 8), (32, 6), (62, 6) }, new[] { (5, 20), (12, 29), (36, 31), (62, 29) });
-        room.Ledge(14, 17, 26, 18).Ledge(34, 13, 46, 14).Block(50, 21, 64, 22);
-        Pole(room, 30, 8, 21);
-        Pole(room, 48, 7, 25);
-        Rail(room, 27, 47, 19);
-        Exit(room, "DGUT_A06", 5, 6, -1, 0);
-        Exit(room, "DGUT_C01", 62, 6, 1, 0);
-        Exit(room, "DGUT_B02", 62, 23, 1, 0);
-        Den(room, 20, 27, 0, 1);
-        Spear(room, 40, 15);
-        room.Fruit((20, 12), (56, 14), (40, 23));
-        return Weathered(room);
+        room.Carve(4, 6, 63, 10).Carve(8, 15, 24, 19).Carve(32, 15, 46, 18).Carve(14, 24, 40, 28).Carve(50, 22, 63, 28).Carve(47, 16, 55, 18);
+        room.Carve(12, 11, 14, 14).Carve(42, 11, 44, 14).Carve(18, 20, 20, 23).Carve(53, 19, 55, 21);
+        room.Block(24, 27, 30, 28).Block(56, 27, 60, 28);
+        room.Platform(26, 33, 9).Platform(32, 36, 26);
+        Pole(room, 13, 6, 18);
+        Pole(room, 43, 6, 17);
+        Pole(room, 19, 15, 26);
+        Pole(room, 54, 16, 25);
+        Exit(room, "DGUT_A06", 4, 6, -1, 0);
+        Exit(room, "DGUT_C01", 63, 6, 1, 0);
+        Exit(room, "DGUT_B02", 63, 22, 1, 0);
+        Den(room, 38, 28, 0, 1);
+        Spear(room, 36, 15);
+        room.Fruit((22, 8), (10, 17), (50, 8), (16, 26));
+        Weathered(room, 2);
+        room.Tunnel(25, 16, 31, 16).Tunnel(41, 25, 49, 25);
+        return room;
     }
 
-    /// <summary>Rooftops: jump the gaps, or climb down into them. Two of them lead somewhere.</summary>
+    /// <summary>Rooftops: over the top and jump the gaps, or go in through the windows. Two of the alleys lead somewhere.</summary>
     private static Layout B02()
     {
         Layout room = Screens("dgut_b02", 2, 1);
-        room.Cave(new[] { (4, 5), (131, 5) }, new[] { (4, 37), (131, 37) });
-        room.Block(0, 0, 24, 12).Block(33, 0, 52, 16).Block(60, 0, 82, 13).Block(90, 0, 109, 18).Block(118, 0, 135, 15);
-        Pole(room, 26, 6, 16);
-        Pole(room, 58, 6, 20);
-        Pole(room, 84, 6, 17);
-        Pole(room, 88, 12, 22);
-        Pole(room, 111, 6, 22);
-        Rail(room, 25, 32, 14);
-        Rail(room, 53, 59, 17);
-        Exit(room, "DGUT_B01", 4, 13, -1, 0);
-        Exit(room, "DGUT_C01", 29, 5, 0, -1);
-        Exit(room, "DGUT_B03", 114, 5, 0, -1);
-        Exit(room, "DGUT_S03", 131, 16, 1, 0);
-        room.Ledge(66, 22, 78, 23);
-        Pole(room, 64, 14, 26);
-        Spear(room, 42, 17);
+        room.Carve(4, 17, 24, 37).Carve(25, 5, 31, 37).Carve(32, 21, 56, 37).Carve(57, 9, 60, 37).Carve(61, 18, 84, 37).Carve(85, 6, 88, 37).Carve(89, 23, 109, 37).Carve(110, 5, 116, 37).Carve(117, 19, 131, 37);
+        room.Carve(36, 9, 52, 13).Carve(64, 6, 82, 11).Carve(92, 8, 106, 11).Carve(92, 15, 106, 18).Carve(98, 12, 100, 14);
+        room.Block(10, 17, 13, 19).Block(42, 21, 45, 22).Block(100, 23, 102, 25).Block(72, 6, 75, 7);
+        room.Ledge(66, 22, 78, 23).Platform(40, 48, 11);
+        Pole(room, 26, 5, 19);
+        Pole(room, 30, 8, 23);
+        Pole(room, 58, 9, 23);
+        Pole(room, 80, 18, 27);
+        Pole(room, 86, 6, 25);
+        Pole(room, 99, 8, 17);
+        Pole(room, 111, 5, 25);
+        Pole(room, 115, 5, 21);
+        Exit(room, "DGUT_B01", 4, 17, -1, 0);
+        Drop(room, "DGUT_C01", 28, 5);
+        Drop(room, "DGUT_B03", 113, 5);
+        Exit(room, "DGUT_S03", 131, 19, 1, 0);
+        Spear(room, 50, 21);
         Gear(room, "SailSeed", 72, 24);
-        Gear(room, "TetherSpool", 100, 19);
-        room.Fruit((70, 17), (76, 16));
-        return Weathered(room, 3);
+        Gear(room, "TetherSpool", 104, 15);
+        room.Fruit((38, 11), (68, 9), (78, 9), (94, 10));
+        Weathered(room, 2);
+        room.Tunnel(32, 10, 35, 10).Tunnel(53, 10, 56, 10).Tunnel(61, 10, 63, 10).Tunnel(83, 8, 84, 8).Tunnel(89, 9, 91, 9).Tunnel(107, 9, 109, 9).Tunnel(107, 16, 109, 16);
+        room.Tunnel(70, 12, 70, 17).Platform(70, 70, 17).Tunnel(95, 19, 95, 22).Platform(95, 95, 22);
+        return room;
     }
 
-    /// <summary>Chute: a slanting shaft that drops from the rooftops to the camp.</summary>
+    /// <summary>Stairwell: five floors down from the rooftops to the camp, or straight down the old chute behind them.</summary>
     private static Layout B03()
     {
         Layout room = Screens("dgut_b03", 1, 2);
-        room.Chimney(new[] { (6, 8), (30, 18), (50, 33), (69, 35) }, new[] { (6, 31), (30, 43), (50, 57), (69, 60) });
-        room.Ledge(15, 15, 25, 16).Ledge(31, 26, 38, 27).Ledge(27, 38, 36, 39).Ledge(45, 49, 53, 50).Ledge(38, 60, 46, 61);
-        Pole(room, 28, 7, 30);
-        Pole(room, 40, 27, 42);
-        Pole(room, 42, 39, 53);
-        Pole(room, 49, 52, 65);
-        Exit(room, "DGUT_A04", 8, 6, -1, 0);
-        Exit(room, "DGUT_B02", 42, 68, 0, 1);
-        Pole(room, 42, 62, 69);
-        Den(room, 31, 6, 1, 0);
-        room.Fruit((20, 8), (34, 19), (32, 31), (49, 42));
-        return Weathered(room);
+        room.Carve(4, 6, 40, 10).Carve(36, 11, 40, 18).Carve(14, 19, 40, 23).Carve(14, 24, 18, 30).Carve(14, 31, 50, 35).Carve(46, 36, 50, 42).Carve(24, 43, 54, 47).Carve(24, 48, 28, 54).Carve(24, 55, 60, 60).Carve(51, 61, 53, 71);
+        room.Carve(52, 7, 62, 11).Carve(8, 44, 14, 48).Carve(58, 43, 62, 47);
+        room.Block(22, 6, 25, 6).Block(24, 22, 28, 23).Block(28, 31, 31, 32).Block(38, 46, 41, 47).Block(36, 55, 39, 56);
+        room.Platform(46, 50, 38).Platform(30, 35, 21).Platform(20, 24, 33).Platform(42, 47, 57);
+        Pole(room, 38, 6, 22);
+        Pole(room, 16, 19, 34);
+        Pole(room, 48, 31, 46);
+        Pole(room, 26, 43, 59);
+        Pole(room, 52, 55, 71);
+        Exit(room, "DGUT_A04", 4, 6, -1, 0);
+        Exit(room, "DGUT_B02", 52, 71, 0, 1);
+        Den(room, 62, 7, 1, 0);
+        room.Fruit((12, 8), (34, 22), (42, 33), (11, 46), (34, 58), (58, 9));
+        Weathered(room, 2);
+        room.Tunnel(41, 7, 51, 7).Tunnel(56, 12, 56, 33).Tunnel(51, 33, 56, 33).Tunnel(15, 45, 23, 45);
+        room.Tunnel(8, 11, 8, 21).Tunnel(8, 21, 13, 21).Tunnel(41, 20, 56, 20).Tunnel(55, 44, 57, 44).Tunnel(60, 48, 60, 54).Platform(60, 60, 54);
+        return room;
     }
 
     /// <summary>Larder: nothing leads here but curiosity.</summary>
     private static Layout B04()
     {
         Layout room = Screens("dgut_b04", 1, 1);
-        room.Cave(new[] { (10, 10), (20, 7), (32, 11), (44, 8), (58, 8) }, new[] { (10, 15), (22, 24), (40, 26), (52, 20), (58, 14) });
-        room.Ledge(26, 17, 34, 18);
-        Pole(room, 37, 10, 21);
-        Exit(room, "DGUT_A08", 58, 8, 1, 0);
-        Spear(room, 14, 9);
-        Gear(room, "SailSeed", 30, 19);
-        room.Fruit((16, 13), (22, 18), (40, 20), (45, 18), (50, 15));
-        return Weathered(room);
+        room.Way(5, (61, 8), (48, 9)).Way(7, (16, 9), (24, 7), (32, 10)).Way(5, (16, 21), (28, 22)).Carve(21, 14, 23, 21);
+        Pole(room, 22, 8, 24);
+        Exit(room, "DGUT_A08", 63, 8, 1, 0);
+        Spear(room, 15, 9);
+        Gear(room, "SailSeed", 27, 22);
+        room.Fruit((15, 13), (19, 12), (27, 11), (31, 14), (17, 23), (54, 11));
+        Weathered(room, 3);
+        room.Tunnel(35, 11, 46, 11).Tunnel(31, 23, 50, 23).Tunnel(50, 13, 50, 23);
+        return room;
     }
 
-    /// <summary>Gatehouse: the middle and high roads meet in front of the gate.</summary>
+    /// <summary>Gatehouse: every road ends up in this one great hall, in front of the gate.</summary>
     private static Layout C01()
     {
         Layout room = Screens("dgut_c01", 1, 1);
-        room.Cave(new[] { (5, 6), (24, 6), (30, 8), (40, 8), (46, 6), (62, 6) }, new[] { (5, 27), (16, 30), (48, 31), (62, 26) });
-        room.Block(3, 15, 15, 16).Ledge(26, 18, 42, 19);
-        Pole(room, 17, 7, 20);
-        Pole(room, 23, 13, 23);
-        Pole(room, 44, 8, 23);
-        Pole(room, 34, 20, 31);
-        Exit(room, "DGUT_A03", 12, 6, 0, -1);
-        Exit(room, "DGUT_B01", 5, 17, -1, 0);
-        Exit(room, "DGUT_B02", 34, 29, 0, 1);
-        Exit(room, GateName.ToUpperInvariant(), 62, 6, 1, 0);
-        Spear(room, 38, 20);
-        room.Fruit((9, 9), (35, 11), (54, 16));
-        return Weathered(room);
+        room.Carve(18, 6, 63, 26).Carve(4, 17, 17, 21).Carve(5, 5, 14, 10).Carve(15, 6, 17, 9).Carve(9, 11, 11, 16).Carve(39, 27, 41, 33);
+        room.Block(18, 14, 24, 16).Block(57, 20, 63, 26);
+        room.Platform(33, 47, 18).Platform(9, 11, 16);
+        Pole(room, 10, 5, 19);
+        Pole(room, 26, 6, 19);
+        Pole(room, 40, 19, 33);
+        Pole(room, 48, 6, 21);
+        Drop(room, "DGUT_A03", 7, 5);
+        Exit(room, "DGUT_B01", 4, 17, -1, 0);
+        Exit(room, "DGUT_B02", 40, 33, 0, 1);
+        Exit(room, GateName.ToUpperInvariant(), 63, 6, 1, 0);
+        Spear(room, 21, 17);
+        room.Fruit((7, 19), (30, 22), (53, 22));
+        Weathered(room, 4);
+        return room;
     }
 }

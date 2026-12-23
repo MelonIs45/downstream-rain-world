@@ -10,14 +10,15 @@ If you use Claude on the new PC, open it in this folder and ask it to read this 
 
 ## Where things stand
 
-- **Version 0.5.1 is built, but nobody has played it.** The last version played was 0.5.0. In that one the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Version 0.5.2 is built, but nobody has played it.** 0.5.1 was played on December 23, 2026, and 0.5.2 answers what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
 - **Playable:** 17 Gutterlands rooms, one karma gate, and 4 West Wall rooms ending in a stand-in tower. The Forebear climbs it, and the Heir starts at the top.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
+- **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
 
 ### Next
 
-1. Install 0.5.1 and restart the Forebear. The rooms have changed shape, so his old spears and ropes may be in odd places.
-2. Play it and answer three things: does it still feel linear, is any room too dark to read, and is the flooded tunnel too long a swim?
+1. Install 0.5.2 and restart the Forebear. The rooms have changed shape, so his old spears and ropes may be in odd places.
+2. Play it and check whether any room is too dark to read.
 3. Then either build the other 33 or so Gutterlands rooms (milestone 5b) or stop at a smaller size, and move on to milestone 6.
 4. Milestones 3, 4 and 5 in the outline have test lists with boxes still to tick.
 
@@ -112,7 +113,10 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 - Nothing goes on the Steam Workshop until every milestone is done.
 - Any two regions share one connection at most.
 - Regions should feel organic and loop back on themselves, not run in a line or look like boxes.
-- The Gutterlands should look like Garbage Wastes.
+- The Gutterlands start out like Garbage Wastes, but aren't a copy of it. The dump keeps that look, and the drains, the rooftops and the works near the gate each have their own.
+- Rooms are built from passages, with rock to go round, a second way through and pockets to find. How tight they are varies: a few are big and open, some are nearly all crawlways.
+- Exits open within 3 tiles of the edge of the screen, and nobody falls further than they can see. `check_rooms.py` checks both in the Gutterlands.
+- A shelter's door faces the way you arrive. The room tool turns it by itself, and `check_rooms.py` checks it.
 - Gear is explained by meeting it somewhere safe first, not with text.
 - The Heir ignores Downpour's "unlock all campaigns" setting on purpose.
 - The gate from the Gutterlands straight to the West Wall is a stand-in until the Middens go in between, and so is the tower.

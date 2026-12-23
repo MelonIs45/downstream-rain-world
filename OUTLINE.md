@@ -312,7 +312,9 @@ About 50 rooms and 70 screens in all. Added after the first play of milestone 5,
 
 - [x] A look after Garbage Wastes: rubbish heaps, black inside, rust and dead growth, and real light and shadow. Built in 0.5.1
 - [x] The first 17 rooms, in loops, with 3 shelters. Built in 0.5.1
-- [ ] Does it still feel linear? Settle that before building more
+- [x] All 14 ordinary rooms reshaped after studying how the game's own are laid out: tighter, with a second way through each. Built in 0.5.2
+- [x] Four looks instead of one: the dump (`A01`, `A02`, `A06`, `A08`, `B04`), drains (`A05`, `A07`, `A09`), rooftops (`B01`, `B02`, `B03`) and works (`A03`, `A04`, `C01`, the gate). Built in 0.5.2
+- [x] Does it still feel linear? No, settled by playing it on December 23, 2026
 - [ ] The remaining 33 or so rooms, including the ways to the Sluiceworks, the Cable Canopy and the Rootdeep
 
 Three ways lead from the start to the gatehouse, `DGUT_C01`:

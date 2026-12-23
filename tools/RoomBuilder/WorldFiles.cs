@@ -59,7 +59,10 @@ internal static class WorldFiles
     private static Layout Find(RegionPlan region, string name) =>
         region.Rooms.First(r => string.Equals(r.Room.Name, name, StringComparison.OrdinalIgnoreCase)).Room;
 
-    /// <summary>One pixel per tile, three layers stacked. Green is off the map, red is open and black is solid.</summary>
+    /// <summary>
+    /// One pixel per tile, three layers stacked, in the colours the game's own maps use. Green is off the map, black is solid and bright red is open.
+    /// Dim red is for poles, slopes and thin floors, which the game draws as white lines, so open space must never be dim. Blue is added under water.
+    /// </summary>
     private static void WriteMap(RegionPlan region, string folder, string code)
     {
         const int Margin = 10;
@@ -71,16 +74,18 @@ internal static class WorldFiles
         using (var graphics = Graphics.FromImage(map)) graphics.Clear(Color.FromArgb(0, 255, 0));
 
         var text = new List<string>();
+        // Each room is a full black box with its open space cut out. All the boxes go down first, so that one can't cover another room's space.
+        foreach (bool solid in new[] { true, false })
         foreach ((Layout room, int x, int y) in region.Rooms)
         {
             // The game measures map positions in thirds of a tile. The first pair is the player's map, the second the developer one.
-            text.Add($"{room.Name.ToUpperInvariant()}: {x * 3}><{y * 3}><{x * 3}><{y * 3}><0><{(room.Gate ? "" : region.Title)}");
+            if (solid) text.Add($"{room.Name.ToUpperInvariant()}: {x * 3}><{y * 3}><{x * 3}><{y * 3}><0><{(room.Gate ? "" : region.Title)}");
             int fromX = x - room.Width / 2 - left + Margin, fromY = y - room.Height / 2 - bottom + Margin;
             for (int tx = 0; tx < room.Width; tx++)
                 for (int ty = 0; ty < room.Height; ty++)
                 {
-                    if (!NearOpen(room, tx, ty)) continue;
-                    Color colour = room.Solid[tx, ty] ? Color.Black : Color.FromArgb(room.Backing[tx, ty] ? 153 : 255, 0, ty <= room.WaterLevel ? 255 : 0);
+                    if (room.Solid[tx, ty] != solid) continue;
+                    Color colour = solid ? Color.Black : Color.FromArgb(room.VerticalPole[tx, ty] || room.HorizontalPole[tx, ty] || room.Slope[tx, ty] || room.Thin[tx, ty] ? 153 : 255, 0, ty <= room.WaterLevel ? 255 : 0);
                     // Images count down from the top. The game counts up, with the first layer at the bottom.
                     map.SetPixel(fromX + tx, height * 3 - 1 - (fromY + ty), colour);
                 }
@@ -106,19 +111,6 @@ internal static class WorldFiles
     {
         int dx = pipe.Path[0].X - pipe.Path[1].X, dy = pipe.Path[0].Y - pipe.Path[1].Y;
         return dx < 0 ? 0 : dy < 0 ? 1 : dx > 0 ? 2 : 3;
-    }
-
-    /// <summary>Only a thin shell of solid ground is drawn, so rooms keep their shape on the map.</summary>
-    private static bool NearOpen(Layout room, int x, int y)
-    {
-        if (!room.Solid[x, y]) return true;
-        for (int dx = -2; dx <= 2; dx++)
-            for (int dy = -2; dy <= 2; dy++)
-            {
-                int nx = x + dx, ny = y + dy;
-                if (nx >= 0 && ny >= 0 && nx < room.Width && ny < room.Height && !room.Solid[nx, ny]) return true;
-            }
-        return false;
     }
 
     public static void WriteLines(string path, IEnumerable<string> lines)

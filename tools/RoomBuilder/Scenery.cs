@@ -34,8 +34,8 @@ internal static class Scenery
     // The border the level editor keeps around a room: left, top, right, bottom.
     private const int Left = 12, Top = 3, Right = 12, Bottom = 5;
 
-    /// <summary>After the game's own Garbage Wastes: heaps of rubbish and broken concrete, black inside, with rust and dead growth on top.</summary>
-    public static readonly Style Gutterlands = new()
+    /// <summary>Where the flood leaves everything. After the game's own Garbage Wastes: heaps of rubbish and broken concrete, black inside, with rust and dead growth on top.</summary>
+    public static readonly Style Dump = new()
     {
         Walls = new[] { "Concrete", "Chaotic Stone", "Bricks" },
         Back = new[] { "Concrete", "LargeTrash", "Chaotic Stone", "Trash" },
@@ -56,6 +56,67 @@ internal static class Scenery
             ("Hang Roots", 50, "All", null, Where.Ceilings),
             ("Wires", 35, "All", null, Where.Ceilings),
             ("Slime", 55, "All", null, Where.Everywhere),
+        },
+    };
+
+    /// <summary>Under the dump: old brick drains, slimy and green, with big pipes in the walls.</summary>
+    public static readonly Style Drains = new()
+    {
+        Walls = new[] { "Bricks", "3DBricks", "RainStone" },
+        Back = new[] { "Bricks", "Small Pipes", "RainStone", "Concrete" },
+        Far = new[] { "RainStone", "Bricks", "Concrete" },
+        Landmarks = new[] { ("Big Inwards Pipe", 3, 3, 1, 1), ("Round Exhaust Open", 3, 3, 1, 1), ("vent big hub", 6, 6, 2, 2), ("Wall Exhaust", 3, 3, 1, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Erode", 25, "All", null, Where.Everywhere),
+            ("Barnacles", 25, "All", null, Where.Everywhere),
+            ("Rain Moss", 60, "All", "Color1", Where.Everywhere),
+            ("Horse Tails", 35, "2+3", "Color1", Where.Floors),
+            ("Root Grass", 40, "All", "Color1", Where.Floors),
+            ("Hang Roots", 40, "All", null, Where.Ceilings),
+            ("Slime", 75, "All", null, Where.Everywhere),
+        },
+    };
+
+    /// <summary>Above the dump: the tops of drowned houses, tiled and crumbling, with signs, windows and dry weeds.</summary>
+    public static readonly Style Rooftops = new()
+    {
+        Walls = new[] { "Tiled Stone", "Concrete", "RainStone" },
+        Back = new[] { "Tiled Stone", "Scaffolding", "Concrete", "Tiny Signs" },
+        Far = new[] { "Concrete", "Standard", "Tiled Stone" },
+        Landmarks = new[] { ("Strange Window", 5, 3, 2, 1), ("Big Sign", 3, 3, 1, 1), ("Larger Sign", 4, 5, 1, 2), ("cage", 5, 2, 2, 0), ("Disc Antenna", 3, 3, 1, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Erode", 40, "All", null, Where.Everywhere),
+            ("Rubble", 40, "All", null, Where.Floors),
+            ("Rain Moss", 25, "All", "Dead", Where.Everywhere),
+            ("Cacti", 25, "2+3", "Color1", Where.Floors),
+            ("Grass", 40, "All", "Color1", Where.Floors),
+            ("Chains", 25, "2+3", null, Where.Ceilings),
+            ("Wires", 40, "2+3", null, Where.Ceilings),
+        },
+    };
+
+    /// <summary>Towards the gate: rusting machines and pipework, a first taste of the West Wall.</summary>
+    public static readonly Style Works = new()
+    {
+        Walls = new[] { "Standard", "BigMetal", "Concrete" },
+        Back = new[] { "Dense Pipes", "BigMetal", "Random Machines", "Standard" },
+        Far = new[] { "Standard", "Dense Pipes", "Concrete" },
+        Landmarks = new[] { ("Giant Screw", 4, 4, 1, 1), ("Piston Head", 4, 5, 1, 2), ("machine box B", 3, 3, 1, 1), ("Crossbox B", 4, 4, 1, 1), ("Big Wheel", 4, 4, 1, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 80, "All", null, Where.Everywhere),
+            ("Melt", 12, "All", null, Where.Everywhere),
+            ("Rubble", 25, "All", null, Where.Floors),
+            ("Circuit Plants", 18, "2+3", "Color2", Where.Floors),
+            ("Grass", 20, "All", "Color2", Where.Floors),
+            ("Hang Roots", 20, "All", null, Where.Ceilings),
+            ("Wires", 40, "2+3", null, Where.Ceilings),
+            ("Slime", 20, "All", null, Where.Everywhere),
         },
     };
 
@@ -148,8 +209,8 @@ internal static class Scenery
         // "force" keeps the shape of the room as it is.
         if (room.Shelter)
         {
-            yield return ("shelter gate W", 28, 18, 1, "force");
-            yield return ("medium shelter E", 22, 18, 1, "force");
+            yield return room.DoorOnLeft ? ("shelter gate E", 17, 18, 1, "force") : ("shelter gate W", 28, 18, 1, "force");
+            yield return room.DoorOnLeft ? ("medium shelter W", 23, 18, 1, "force") : ("medium shelter E", 22, 18, 1, "force");
             yield break;
         }
         if (room.Gate)
@@ -210,12 +271,14 @@ internal static class Scenery
 
     private static string Cell(Layout room, int x, int y) => $"{x + Left}, {room.Height - 1 - y + Top}";
 
-    /// <summary>Rained's own numbers for shapes: 0 air, 1 solid, 2 to 5 slopes, 7 a pipe opening.</summary>
+    /// <summary>Rained's own numbers for shapes: 0 air, 1 solid, 2 to 5 slopes, 6 a thin floor, 7 a pipe opening.</summary>
     private static char Front(Layout room, int x, int y)
     {
         if (room.Pipes.Any(p => p.Mouth == (x, y))) return '7';
         if (Layout.At(room.Solid, x, y)) return '1';
-        if (x < 0 || y < 0 || x >= room.Width || y >= room.Height || !room.Slope[x, y]) return '0';
+        if (x < 0 || y < 0 || x >= room.Width || y >= room.Height) return '0';
+        if (room.Thin[x, y]) return '6';
+        if (!room.Slope[x, y]) return '0';
         bool wallLeft = Layout.At(room.Solid, x - 1, y), floor = Layout.At(room.Solid, x, y - 1);
         return floor ? (wallLeft ? '2' : '3') : (wallLeft ? '4' : '5');
     }

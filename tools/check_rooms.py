@@ -41,7 +41,7 @@ for path in files:
                 problems.append(f"{name}: broken slope at {x},{y}")
 
     mouths = [(x, y) for x in range(width) for y in range(height) if at(x, y)[0] == "4"]
-    ends = {}
+    ends, heading = {}, {}
     for m in mouths:
         here, seen = m, {m}
         while True:
@@ -50,6 +50,7 @@ for path in files:
             if len(step) != 1: break
             here = step[0]; seen.add(here)
         ends[m] = here
+        heading[here] = ((here[0] > m[0]) - (here[0] < m[0]), (here[1] > m[1]) - (here[1] < m[1]))
         openings = [(m[0]+dx, m[1]+dy) for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)) if at(m[0]+dx, m[1]+dy)[0] != "1"]
         if len(openings) != 1: problems.append(f"{name}: pipe at {m} has {len(openings)} open sides")
     # Everything open should be one connected space.
@@ -71,7 +72,7 @@ for path in files:
             tile = at(x, y)
             if not free(x, y): return False
             tight = (not free(x-1, y) and not free(x+1, y)) or (not free(x, y-1) and not free(x, y+1))
-            return tile[0] in "24" or "1" in tile[1:] or "2" in tile[1:] or not free(x, y-1) or y <= water or tight
+            return tile[0] in "24" or "1" in tile[1:] or "2" in tile[1:] or not free(x, y-1) or at(x, y-1)[0] == "3" or y <= water or tight
         def moves(start):
             x0, y0 = start
             seen_air, air = {start}, deque([start])
@@ -82,6 +83,33 @@ for path in files:
                     if (nx, ny) in seen_air or not free(nx, ny): continue
                     if ny > y0 + 3 or abs(nx - x0) > 6 + max(0, y0 - ny) // 2: continue
                     seen_air.add((nx, ny)); air.append((nx, ny))
+        if not re.search(r"_s\d", name):
+            # Pipes to other rooms open near the edge of the screen, so it is clear they lead off it.
+            for m in mouths:
+                if "4" in at(*ends[m])[1:] and min(m[0], width - 1 - m[0], m[1], height - 1 - m[1]) > 3: problems.append(f"{name}: the way out at {m} is more than 3 tiles from the edge")
+            # Nobody should fall further than they can see. A screen is 68 by 38 tiles.
+            climb = lambda x, y: "1" in at(x, y)[1:]
+            def fall(x, y):
+                """How far down it is to anything that would stop a fall, crawlways included, or 0 if there is a pole to catch."""
+                far = 0
+                while free(x, y) and at(x, y)[0] not in "234" and y > water and (free(x-1, y) or free(x+1, y)):
+                    if climb(x, y): return 0
+                    y -= 1; far += 1
+                return far
+            hidden = set()
+            for edge in range(38, height, 38):
+                for x in range(width):
+                    crawl = not free(x-1, edge) and not free(x+1, edge)
+                    if free(x, edge) and free(x, edge-1) and at(x, edge)[0] != "3" and not crawl and fall(x, edge-1) > 6: hidden.add((x, edge))
+            for edge in range(68, width, 68):
+                for near, step in ((edge-1, 1), (edge, -1)):
+                    for y in range(1, height):
+                        if not free(near, y) or (free(near, y-1) and at(near, y-1)[0] != "3"): continue
+                        for i in range(1, 6):
+                            x = near + step * i
+                            if not free(x, y): break
+                            if fall(x, y) - 1 > 6: hidden.add((x, y))
+            if hidden: problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
         cache = {}
         def reach(m):
             done, queue = {m}, deque([m])
@@ -127,14 +155,15 @@ for path in files:
     # The game drops a new player at this tile. It must be open, with ground somewhere below.
     if name in ("dgut_a01", "dwwl_t01") and (at(15, 25)[0] != "0" or (15, 25) not in seen): problems.append(f"{name}: a new player would start inside a wall")
     order = lambda kind: sorted((e for e in ends.values() if kind in at(*e)[1:]), key=lambda e: (-e[1], e[0]))
-    rooms[name.upper()] = {"exits": len(order("4")), "dens": len(order("5")), "all": len(ends)}
+    rooms[name.upper()] = {"exits": len(order("4")), "dens": len(order("5")), "all": len(ends), "headings": [heading[e] for e in order("4")]}
 
-links = {}
+links, shelters = {}, set()
 for region in ("dgut", "dwwl"):
     text = open(f"{root}/{region}/world_{region}.txt").read()
     for line in re.search(r"ROOMS\n(.*?)\nEND ROOMS", text, re.S).group(1).split("\n"):
         name, exits = [p.strip() for p in line.split(" : ")][:2]
         exits = exits.split(", ")
+        if line.endswith(": SHELTER"): shelters.add(name)
         if len(exits) != rooms[name]["exits"]: problems.append(f"{name}: {len(exits)} connections for {rooms[name]['exits']} exits")
         links[(region, name)] = exits
     for name, spawner in re.findall(r"\)(\w+) : (\d+)-", text):
@@ -144,6 +173,10 @@ for region in ("dgut", "dwwl"):
 for (region, name), exits in links.items():
     for other in exits:
         if other != "DISCONNECTED" and name not in links.get((region, other), []): problems.append(f"{name} leads to {other}, but not back")
+    # Go into a pipe heading right, and you should come out of the shelter's pipe heading right too.
+    if name in shelters and name in links.get((region, exits[0]), []):
+        towards = rooms[exits[0]]["headings"][links[(region, exits[0])].index(name)]
+        if towards == rooms[name]["headings"][0]: problems.append(f"{name}: its door is on the wrong side for the pipe from {exits[0]}")
 
 print(f"{len(files)} rooms checked, {len(problems)} problems")
 for p in problems: print(" ", p)

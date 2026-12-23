@@ -6,8 +6,8 @@ Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
 Palette: 14
-EffectColorA: 13
-EffectColorB: 18
+EffectColorA: 5
+EffectColorB: 3
 Effects: Fog-0.35-20-20, 
-PlacedObjects: DangleFruit><250><450><0~0~2~3, DangleFruit><1450><550><0~0~2~3, DangleFruit><2530><490><0~0~2~3, 
+PlacedObjects: DangleFruit><210><410><0~0~2~3, DangleFruit><710><570><0~0~2~3, DangleFruit><1410><410><0~0~2~3, DangleFruit><2030><590><0~0~2~3, DangleFruit><2530><390><0~0~2~3, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
