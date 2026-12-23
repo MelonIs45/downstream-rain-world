@@ -1,0 +1,106 @@
+# Handoff
+
+Written on December 23, 2026, for picking Downstream up on another PC. It covers setup, where things stand, and what isn't obvious from the code.
+
+- [Game plan](Downstream%20a%20Rain%20World%20successor%20game%20plan.md): the original design
+- [OUTLINE.md](OUTLINE.md): the living plan, with milestones, region sizes, gate karma, and what is built and tested
+- [docs/region-map.svg](docs/region-map.svg): the draft map of every region
+
+If you use Claude on the new PC, open it in this folder and ask it to read this file and `OUTLINE.md` first. It won't remember any earlier conversations.
+
+## Where things stand
+
+- **Version 0.5.1 is built, but nobody has played it.** The last version played was 0.5.0. In that one the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Playable:** 17 Gutterlands rooms, one karma gate, and 4 West Wall rooms ending in a stand-in tower. The Forebear climbs it, and the Heir starts at the top.
+- **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
+
+### Next
+
+1. Install 0.5.1 and restart the Forebear. The rooms have changed shape, so his old spears and ropes may be in odd places.
+2. Play it and answer three things: does it still feel linear, is any room too dark to read, and is the flooded tunnel too long a swim?
+3. Then either build the other 33 or so Gutterlands rooms (milestone 5b) or stop at a smaller size, and move on to milestone 6.
+4. Milestones 3, 4 and 5 in the outline have test lists with boxes still to tick.
+
+## Setting up the other PC
+
+1. Install Rain World from Steam, then subscribe to these on the Workshop and run the game once:
+   - SlugBase (2933196558), required
+   - Dev Console (2920528044), for testing. The mod runs without it, but the build needs it
+2. Install Git for Windows, which includes the bash that the room script uses, the .NET SDK (8.0 was used), the .NET Framework 4.8 Developer Pack, and Python 3.
+3. Clone this repository.
+4. Quit Rain World, then build and install:
+
+   ```powershell
+   dotnet build src/Downstream.csproj -t:Install
+   ```
+
+   If Steam's library isn't in `C:\Program Files (x86)\Steam`, add its location:
+
+   ```powershell
+   dotnet build src/Downstream.csproj -t:Install -p:SteamApps="D:\SteamLibrary\steamapps"
+   ```
+
+5. Turn on SlugBase, Dev Console and Downstream in the game's Remix menu.
+
+**Not in this repository:** campaign saves, Rained, and the decompiled copy of the game used for looking things up. You only need Rained to redraw rooms, because the finished pictures are included.
+
+### Rained, for changing rooms
+
+Version 2.5.1 was used, with its tile data downloaded from inside the app, about 4.7 GB in all. Either set it up again or copy the whole folder across. If you copy it, open it once and check the data folder in its settings, because it remembers the old PC's full path.
+
+### The decompiled game
+
+It is only for reference. To make one, install `ilspycmd` and run it on `RainWorld_Data\Managed\Assembly-CSharp.dll` in the game's folder. Keep the result out of this repository, because it is the game's code.
+
+## Everyday commands
+
+Run these from the project folder.
+
+| To do this | Run this |
+| --- | --- |
+| Build and install the mod | `dotnet build src/Downstream.csproj -t:Install` |
+| Test the mod outside the game | `powershell -ExecutionPolicy Bypass -File tools\tests\run_all.ps1` |
+| Redraw every room (about 5 minutes) | `bash tools/build_rooms.sh <Rained folder> <work folder>` |
+| Redraw some rooms | the same, followed by room names such as `dgut_a01 dgut_b02` |
+| Check every room | `python tools/check_rooms.py <work folder>` |
+| Redraw the region map | `python tools/region_map.py` |
+
+- The **work folder** can be any empty folder outside the project. The room check compares the finished rooms with what Rained left there, so redraw every room into a new work folder before checking them all.
+- For the tests, a Steam library somewhere else goes in `$env:STEAMAPPS`.
+- To see a room in the game's colours without starting the game: `RoomBuilder.exe preview <room> <folder of pictures> <palette image> <output image>`, then optionally a second palette and how much of it to mix in. The Gutterlands use palette 9 with 0.22 of palette 8. The palettes are in the game's `StreamingAssets\palettes`.
+
+In the game, Dev Console has:
+
+- `downstream_history`: lists everything recorded, locked and inherited
+- `downstream_forebear finished west` (or `east`): ends the Forebear's story from anywhere
+- `downstream_give rope` (or `sail`): drops climbing gear
+- `downstream_wall`: goes to the old test wall. Only works in Outskirts
+
+## How it fits together
+
+- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds and updrafts, `Towers/` is the lamp, and `Eras/` picks which version of the world each save uses.
+- `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
+- `tools/RoomBuilder/`: `Gutterlands.cs` and `Slice.cs` hold the room layouts and creatures, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
+
+A Forebear's history goes through three stages: **recording** in his own save, so dying undoes it, **locked** in the save slot when he lights the lamp, and **inherited** when an Heir's campaign starts. An Heir never sees a newer history until his campaign is restarted.
+
+## Decisions already made
+
+- Nothing goes on the Steam Workshop until every milestone is done.
+- Any two regions share one connection at most.
+- Regions should feel organic and loop back on themselves, not run in a line or look like boxes.
+- The Gutterlands should look like Garbage Wastes.
+- Gear is explained by meeting it somewhere safe first, not with text.
+- The Heir ignores Downpour's "unlock all campaigns" setting on purpose.
+- The gate from the Gutterlands straight to the West Wall is a stand-in until the Middens go in between, and so is the tower.
+
+## Things that cost time to find out
+
+- **Close the game before installing,** or it keeps the mod's file locked.
+- **Version numbers** are in both `src/Plugin.cs` and `mod/modinfo.json`. Change them together. A new version is also what makes the game merge the region files again.
+- **SlugBase matches save keys by how they start,** so no key may begin with another. A test checks this.
+- **Rained reports success even when it fails.** `build_rooms.sh` looks for the results instead. A crash message at the very end of its log is harmless if the line above says `0 failed`.
+- **Rained's `placeTile` doesn't work from the command line,** so `build_levels.lua` fills in tiles itself. Its scripts can't set the light either, so the script swaps in a painted light map. Without one, every surface is evenly lit.
+- **New players appear at tile (15, 25)** of the starting room, so it has to be open there.
+- **Scavengers and lizards mostly don't jump.** Poles have to touch the ledges they lead to, or creatures get stuck in their dens.
+- **Gates and shelters need exact shapes,** because the game draws their doors at fixed places. The numbers in `Slice.cs` match the game's own rooms.
