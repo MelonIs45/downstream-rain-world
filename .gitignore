@@ -2,5 +2,3 @@ bin/
 obj/
 # Built by dotnet build
 mod/plugins/
-# Made by tools/map/build_map.py
-/map/

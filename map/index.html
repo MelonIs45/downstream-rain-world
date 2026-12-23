@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downstream map</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #121114; color: #e9e4da; font: 14px/1.4 system-ui, sans-serif; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  form { position: absolute; top: 12px; left: 12px; width: 190px; padding: 12px; background: #1d1b20ee; border: 1px solid #3a3640; border-radius: 6px; }
+  select, button { width: 100%; padding: 6px 8px; font: inherit; color: inherit; background: #2a272f; border: 1px solid #48434f; border-radius: 4px; text-align: left; cursor: pointer; }
+  button:hover, select:hover { background: #37333d; }
+  button { margin-top: 4px; }
+  :focus-visible { outline: 2px solid #e0b36a; outline-offset: 1px; }
+  label { display: block; margin-top: 6px; cursor: pointer; }
+  p { margin: 8px 0 0; color: #a39c92; }
+  #layers { margin: 10px 0; padding: 4px 0 8px; border-block: 1px solid #3a3640; }
+</style>
+<canvas id="map" aria-label="Map of Downstream's regions"></canvas>
+<form onsubmit="return false">
+  <select id="era" aria-label="Whose world"></select>
+  <div id="layers">
+    <label><input type="checkbox" id="names" checked> Room names</label>
+    <label><input type="checkbox" id="links" checked> Connections</label>
+    <label><input type="checkbox" id="dens"> Creatures</label>
+    <label><input type="checkbox" id="shapes"> Room shapes</label>
+  </div>
+  <div id="regions"></div>
+  <p id="version"></p>
+</form>
+<script src="data.js"></script>
+<script>
+// World positions are in room pixels with y going up. The screen's y goes down.
+const canvas = document.getElementById("map"), ctx = canvas.getContext("2d"), box = id => document.getElementById(id);
+const images = new Map(), colour = c => `rgb(${c.map(v => Math.min(255, Math.round(v * 0.5 + 110))).join()})`;
+let view = { x: 0, y: 0, zoom: 0.1 }, queued = false;
+
+for (const [id, era] of Object.entries(MAP)) box("era").add(new Option(era.title, id));
+const regions = () => Object.entries(MAP[box("era").value].regions);
+const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+const shown = point => [(point[0] - view.x) * view.zoom + innerWidth / 2, (view.y - point[1]) * view.zoom + innerHeight / 2];
+
+function bounds(list) {
+  const points = list.flatMap(([, r]) => r.room_features.flatMap(f => f.geometry.coordinates[0].map(p => [p[0] + r.at[0], p[1] + r.at[1]])));
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+function fit(list) {
+  const [left, bottom, right, top] = bounds(list), panel = innerWidth > 600 ? 215 : 0;
+  view.zoom = Math.min((innerWidth - panel - 40) / (right - left), (innerHeight - 60) / (top - bottom));
+  view.x = (left + right) / 2 - panel / 2 / view.zoom; view.y = (top + bottom) / 2;
+  redraw();
+}
+function tile(path) {
+  let image = images.get(path);
+  if (!image) { image = new Image(); image.onload = redraw; image.src = path; images.set(path, image); }
+  return image.complete && image.naturalWidth ? image : null;
+}
+function line(points, at) { points.forEach((p, i) => ctx[i ? "lineTo" : "moveTo"](...shown([p[0] + at[0], p[1] + at[1]]))); }
+function text(words, point, fill) {
+  ctx.lineWidth = 4; ctx.strokeStyle = "#121114"; ctx.strokeText(words, ...point); ctx.fillStyle = fill; ctx.fillText(words, ...point);
+}
+
+function draw() {
+  queued = false;
+  const ratio = devicePixelRatio || 1;
+  canvas.width = innerWidth * ratio; canvas.height = innerHeight * ratio;
+  ctx.scale(ratio, ratio); ctx.lineJoin = "round"; ctx.textAlign = "center";
+  const era = box("era").value, level = Math.max(0, Math.min(7, Math.floor(-Math.log2(view.zoom * ratio)))), size = 256 * 2 ** level;
+
+  for (const [code, r] of regions())
+    for (const name of r.tiles[level]) {
+      const [tx, ty] = name.split("_").map(Number), [x, y] = shown([tx * size + r.at[0], -ty * size + r.at[1]]), side = size * view.zoom;
+      if (x > innerWidth || y > innerHeight || x + side < 0 || y + side < 0) continue;
+      const image = tile(`${era}/${code}/${-level}/${name}.png`);
+      if (image) ctx.drawImage(image, x, y, side + 0.5, side + 0.5);
+    }
+
+  for (const [, r] of regions()) {
+    const tint = colour(r.geocolor);
+    if (box("shapes").checked) {
+      ctx.beginPath(); ctx.strokeStyle = "#ffffffcc"; ctx.lineWidth = 1;
+      for (const f of r.geo_features) for (const part of f.geometry.coordinates) line(part, r.at);
+      ctx.stroke();
+    }
+    if (box("links").checked) {
+      ctx.beginPath(); ctx.lineWidth = 2; ctx.strokeStyle = tint;
+      for (const f of r.connection_features) {
+        const [a, b, c, d] = f.geometry.coordinates.map(p => shown([p[0] + r.at[0], p[1] + r.at[1]]));
+        ctx.moveTo(...a); ctx.bezierCurveTo(...b, ...c, ...d);
+      }
+      ctx.stroke();
+    }
+    if (box("links").checked) {
+      // Each gate is drawn in both of its regions, so join the two.
+      ctx.beginPath(); ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.strokeStyle = "#e0b36a";
+      for (const [, other] of regions()) for (const gate in r.gates) if (other !== r && other.gates[gate] && r.title < other.title) {
+        const middle = q => shown([q.gates[gate][0] + q.at[0] + 480, q.gates[gate][1] + q.at[1] + 180]);
+        ctx.moveTo(...middle(r)); ctx.lineTo(...middle(other));
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (box("dens").checked) {
+      ctx.font = "12px system-ui, sans-serif";
+      for (const f of r.spawn_features) {
+        const [x, y] = shown([f.geometry.coordinates[0] + r.at[0], f.geometry.coordinates[1] + r.at[1]]);
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fillStyle = "#e0604f"; ctx.fill();
+        text(f.properties.spawns.map(s => s.creature + (s.amount > 1 ? " ×" + s.amount : "")).join(", ") + (f.properties.room === "OFFSCREEN" ? " (off the map)" : ""), [x, y - 9], "#ffb3a6");
+      }
+    }
+    if (box("names").checked && view.zoom > 0.045) {
+      ctx.font = "600 12px system-ui, sans-serif";
+      for (const f of r.room_features) {
+        const p = f.properties.popupcoords, [x, y] = shown([p[0] + r.at[0], p[1] + r.at[1]]);
+        text(f.properties.name.toUpperCase(), [x, y - 6], "#e9e4da");
+      }
+    }
+  }
+}
+
+function zoomAt(x, y, by) {
+  const zoom = Math.max(0.01, Math.min(3, view.zoom * by)), dx = x - innerWidth / 2, dy = y - innerHeight / 2;
+  view.x += dx / view.zoom - dx / zoom; view.y -= dy / view.zoom - dy / zoom; view.zoom = zoom; redraw();
+}
+const held = new Map();
+canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]); };
+canvas.onpointerup = canvas.onpointercancel = e => held.delete(e.pointerId);
+canvas.onpointermove = e => {
+  const from = held.get(e.pointerId);
+  if (!from) return;
+  const other = [...held].find(([id]) => id !== e.pointerId)?.[1];
+  if (other) zoomAt(other[0], other[1], Math.hypot(e.clientX - other[0], e.clientY - other[1]) / Math.max(1, Math.hypot(from[0] - other[0], from[1] - other[1])));
+  else { view.x -= (e.clientX - from[0]) / view.zoom; view.y += (e.clientY - from[1]) / view.zoom; redraw(); }
+  held.set(e.pointerId, [e.clientX, e.clientY]);
+};
+canvas.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+
+for (const [name, pick] of [["Everything", () => regions()], ...regions().map(([code, r]) => [r.title, () => regions().filter(([c]) => c === code)])]) {
+  const button = document.createElement("button");
+  button.type = "button"; button.textContent = name; button.onclick = () => fit(pick());
+  box("regions").append(button);
+}
+document.querySelectorAll("input, select").forEach(input => input.onchange = redraw);
+box("version").textContent = "Downstream " + Object.values(MAP)[0].version;
+onresize = redraw;
+fit(regions());
+</script>
+</html>

@@ -93,7 +93,7 @@ Run these from the project folder.
 | Redraw some rooms | the same, followed by room names such as `dgut_a01 dgut_b02` |
 | Check every room | `python tools/check_rooms.py <work folder>`, then a region such as `dmid` to check only that |
 | Redraw the region map | `python tools/region_map.py` |
-| Make the zoomable map of every room, with the game closed (about 2 minutes) | `python tools/map/build_map.py <steamapps folder>`, then open `map/index.html` |
+| Make the zoomable map of every room, with the game closed (about 2 minutes) | `python tools/map/build_map.py <steamapps folder>`, then open `map/index.html`. The result is in the repository, so commit it only now and then: each new version can add up to 250 MB |
 
 - The **work folder** can be any empty folder outside the project. The room check compares the finished rooms with what Rained left there, so redraw every room into a new work folder before checking them all.
 - For the tests, a Steam library somewhere else goes in `$env:STEAMAPPS`.
