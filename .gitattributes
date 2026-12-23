@@ -3,3 +3,5 @@
 mod/world/**/*.txt text eol=crlf
 mod/modify/**/*.txt text eol=crlf
 *.png binary
+*.sh text eol=lf
+*.lua text eol=lf
