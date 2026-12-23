@@ -10,4 +10,4 @@ EffectColorA: 13
 EffectColorB: 8
 Effects: Fog-0.35-20-20, VoidMelt-0.4-20-20, 
 PlacedObjects: DownstreamEnding><761><121><378~158, 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_SUB-MysticCave1.ogg><830><650><0.32><1, OMNI><AM_ENV-LightWind.ogg><830><590><0.3><1, 

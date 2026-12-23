@@ -10,4 +10,4 @@ EffectColorA: 5
 EffectColorB: 3
 Effects: Fog-0.3-20-20, Desaturation-0.2-20-20, 
 PlacedObjects: 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><SO_WAT-OpenFlow.ogg><830><650><0.2><1, 

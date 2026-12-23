@@ -21,6 +21,7 @@
     <Reference Include="$(GameDir)\RainWorld_Data\Managed\UnityEngine.dll"><Private>false</Private></Reference>
     <Reference Include="$(SteamApps)\workshop\content\312520\2933196558\newest\plugins\SlugBase.dll"><Private>false</Private></Reference>
     <Reference Include="$(GameDir)\RainWorld_Data\Managed\UnityEngine.CoreModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\RainWorld_Data\Managed\UnityEngine.AudioModule.dll"><Private>false</Private></Reference>
     <Reference Include="$(GameDir)\RainWorld_Data\Managed\UnityEngine.ImageConversionModule.dll"><Private>false</Private></Reference>
     <Reference Include="$(GameDir)\RainWorld_Data\Managed\Unity.Mathematics.dll"><Private>false</Private></Reference>
   </ItemGroup>

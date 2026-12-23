@@ -10,4 +10,4 @@ EffectColorA: 13
 EffectColorB: 8
 Effects: Fog-0.35-20-20, VoidMelt-0.12-20-20, 
 PlacedObjects: DownstreamGateSymbol><390><170><, DownstreamGateSymbol><510><170><, DownstreamGateSymbol><630><170><, DownstreamGateSymbol><750><170><, DownstreamGateSymbol><870><170><, DownstreamGateSymbol><990><170><, DownstreamDeepGate><1101><161><38~118, DangleFruit><190><510><0~0~2~3, DangleFruit><610><610><0~0~2~3, 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_SUB-MysticCave1.ogg><830><650><0.32><1, OMNI><AM_SUB-BlankState.ogg><830><590><0.3><1, 

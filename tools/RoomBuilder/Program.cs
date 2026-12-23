@@ -65,7 +65,7 @@ internal static class Program
             string folder = Path.Combine(mod, "world", room.Gate ? "gates" : room.Name.Split('_')[0] + "-rooms");
             Directory.CreateDirectory(folder);
             RoomFile.Write(room, Path.Combine(folder, room.Name + ".txt"));
-            foreach (Look look in looks) RoomFile.WriteSettings(room, look, Path.Combine(folder, $"{room.Name}_settings{look.Suffix}.txt"));
+            foreach (Look look in looks) RoomFile.WriteSettings(room, style, look, Path.Combine(folder, $"{room.Name}_settings{look.Suffix}.txt"));
 
             Scenery.Write(room, style, Path.Combine(args[1], room.Name + ".lua"));
         });

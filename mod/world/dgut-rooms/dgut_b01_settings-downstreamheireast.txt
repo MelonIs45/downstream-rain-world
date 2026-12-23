@@ -10,4 +10,4 @@ EffectColorA: 6
 EffectColorB: 14
 Effects: Fog-0.35-20-20, 
 PlacedObjects: DangleFruit><450><170><0~0~2~3, DangleFruit><210><350><0~0~2~3, DangleFruit><1010><170><0~0~2~3, DangleFruit><330><530><0~0~2~3, 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_ENV-WinterTrees.ogg><830><650><0.42><1, OMNI><AM_RAIN-QuietThunder.ogg><830><590><0.26><1, 

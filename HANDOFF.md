@@ -10,7 +10,7 @@ If you use Claude on the new PC, open it in this folder and ask it to read this 
 
 ## Where things stand
 
-- **Version 0.11.0 is built, but nobody has played it, or anything since 0.6.0.** 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Version 0.12.0 is built, but nobody has played it, or anything since 0.6.0.** 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
 - **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 4 West Wall rooms and 8 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
@@ -21,11 +21,12 @@ If you use Claude on the new PC, open it in this folder and ask it to read this 
 - **0.10.0 added** the start of milestone 10: cold or violent rain for the Heir depending on the tower, two broken gates, two Middens rooms under the fallen wall, and a scavenger town or ruin. It also fixed rain, which couldn't kill anyone in the open.
 - **0.10.1 turned** the Middens and the West Wall round, so that they really are west of the start, as on the region map. The Gutterlands gatehouse moved to the west end, and a junction and a shelter were added.
 - **0.11.0 added** the start of milestone 11: cling resin for bare walls, which leaves handholds for the Heir, and the rimecoat, a lizard that hides under the snow. A script has tried both in the real game.
+- **0.12.0 added** the start of milestone 12: background sounds for each kind of place and future, and danger music, which was silent before.
 
 ### Next
 
-1. Install 0.11.0 and restart both campaigns. The rooms have changed shape, so his old spears and ropes may be in odd places.
-2. Play it and check whether any room is too dark to read, then go through the test lists under milestones 6 to 11.
+1. Install 0.12.0 and restart both campaigns. The rooms have changed shape, so his old spears and ropes may be in odd places.
+2. Play it and check whether any room is too dark to read, then go through the test lists under milestones 6 to 12.
 3. Carry on with milestones 6 to 9: the West Wall, and the rest of the Middens, the Rootdeep, the Sluiceworks and the East Wall. The other 31 or so Gutterlands rooms (milestone 5b) are still to do.
 4. Milestones 3, 4 and 5 in the outline have test lists with boxes still to tick.
 

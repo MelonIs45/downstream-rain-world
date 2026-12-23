@@ -11,4 +11,4 @@ EffectColorA: 13
 EffectColorB: 18
 Effects: Flies-0.2-20-20, 
 PlacedObjects: 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_ENV-LightWind.ogg><830><650><0.21><1, 

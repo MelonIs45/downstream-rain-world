@@ -1,6 +1,6 @@
 """Plays short scripted scenes in the real game, with all saving blocked, and writes down what happens.
 Usage, from the project folder with the game closed: python tools/playtest/run.py <steamapps folder> <output folder> <scene> ...
-Scenes: forebear (cling resin), heir and heireast (rimecoat), and look@ROOM (resin lying in that room). Each takes about a minute.
+Scenes: forebear (cling resin), heir and heireast (rimecoat), look@ROOM (resin lying in that room), and hear@ROOM or heirhear@ROOM (background sounds and danger music, muted). Each takes about a minute.
 Build first: dotnet build tools/playtest -p:SteamApps=<steamapps folder>
 """
 import hashlib,os,re,shutil,subprocess,sys,tempfile,time
@@ -21,11 +21,13 @@ def play(scene,out,limit=150):
     with tempfile.TemporaryDirectory(prefix="downstream-playtest-") as t:
         for n,dll in (("test",os.path.join(S,r"bin\Debug\PlayTest.dll")),("dev",os.path.join(mod,r"plugins\Downstream.dll"))):
             os.makedirs(os.path.join(t,n,"plugins")); shutil.copy(dll,os.path.join(t,n,"plugins"))
+        # The game writes what it works out about each room back into the room's file, so give it a copy.
+        shutil.copytree(os.path.join(mod,"world"),os.path.join(t,"rooms","world"))
         lines=before.decode().splitlines(); assert "downstream" in lines
         lines=[("[WORKSHOP]"+os.path.join(t,"dev")) if l=="downstream" else l for l in lines]+["[WORKSHOP]"+os.path.join(t,"test")]
         try:
             open(listed,"wb").write("\r\n".join(lines).encode())
-            process=subprocess.Popen([os.path.join(game,"RainWorld.exe"),"-screen-fullscreen","0"],cwd=game,env={**os.environ,"PLAYTEST_MOD":mod,"PLAYTEST":scene.split("@")[0],**({"PLAYTEST_ROOM":scene.split("@")[1]} if "@" in scene else {}),"PLAYTEST_OUT":out})
+            process=subprocess.Popen([os.path.join(game,"RainWorld.exe"),"-screen-fullscreen","0"],cwd=game,env={**os.environ,"PLAYTEST_MOD":os.path.join(t,"rooms"),"PLAYTEST":scene.split("@")[0],**({"PLAYTEST_ROOM":scene.split("@")[1]} if "@" in scene else {}),"PLAYTEST_OUT":out})
             end=time.time()+limit
             while process.poll() is None and time.time()<end: time.sleep(0.5)
             if process.poll() is None: print("took too long, so it was closed")

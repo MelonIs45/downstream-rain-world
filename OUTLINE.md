@@ -555,9 +555,20 @@ To test:
 **Pass:** testers use or notice each one without being told what it does. Drop any that don't earn their place.
 
 ### 12. Art, sound and story
-- [ ] Final art, palettes and sound for each region, in both eras
+Started in 0.12.0 with sound, for the regions that exist so far. A script checked in the real game that it loads and plays, but nobody has listened to it in play yet.
+
+- [x] Background sounds and danger music for the first six regions, in both eras. The rules are in `tools/RoomBuilder/Sounds.cs`
+- [ ] Final art and palettes for each region, in both eras, and sound for the last two
+- [ ] Songs that play on reaching a new region
 - [ ] Opening, tower and ending scenes, plus campaign menu art
 - [ ] Final balance pass, then the first public release, on the Steam Workshop. Nothing is uploaded before every milestone is done
+
+Each kind of place has a voice that stays the same for the Heir, and a second sound over it that shows the future: winter hum and near silence in the west, howling wind and far thunder in the east. Danger music is borrowed from the game: Garbage Wastes for the Gutterlands, Farm Arrays for the Middens, Industrial Complex for the Sluiceworks, Five Pebbles for the Rootdeep, Sky Islands for the West Wall and Chimney Canopy for the East Wall.
+
+To test:
+
+- [ ] Each region's danger music suits it
+- [ ] The Heir can still hear each place's own voice under the wind and thunder
 
 **Pass:** testers recognise a place from the first era when they reach it in the second.
 

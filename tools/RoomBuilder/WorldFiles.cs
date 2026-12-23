@@ -57,6 +57,7 @@ internal static class WorldFiles
             "overseersMax: 0",
             "playerGuideOverseerSpawnChance: 0.0",
             $"Subregion: {region.Title}",
+            $"proceduralMusicBank: {Sounds.DangerMusic[region.Code]}",
         });
         WriteMap(region, folder, code);
     }

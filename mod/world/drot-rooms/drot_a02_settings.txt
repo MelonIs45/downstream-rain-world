@@ -11,4 +11,4 @@ EffectColorA: 13
 EffectColorB: 8
 Effects: 
 PlacedObjects: DownstreamWornPainting3><910><350><, DangleFruit><290><430><0~0~2~3, DangleFruit><530><550><0~0~2~3, DangleFruit><810><530><0~0~2~3, DangleFruit><1730><570><0~0~2~3, DangleFruit><2010><510><0~0~2~3, DangleFruit><2370><390><0~0~2~3, 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_SUB-BlankState.ogg><830><650><0.42><1, OMNI><AM_SUB-MysticCave2.ogg><830><590><0.27><1, 

@@ -10,4 +10,4 @@ EffectColorA: 10
 EffectColorB: 15
 Effects: Fog-0.3-20-20, Desaturation-0.2-20-20, 
 PlacedObjects: DownstreamTetherSpool><750><290><, DangleFruit><210><250><0~0~2~3, DangleFruit><690><310><0~0~2~3, DangleFruit><870><170><0~0~2~3, DangleFruit><1050><470><0~0~2~3, 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_IND-Utility02.ogg><830><650><0.36><1, OMNI><SO_NAT-LilDrips.ogg><830><590><0.24><1, 

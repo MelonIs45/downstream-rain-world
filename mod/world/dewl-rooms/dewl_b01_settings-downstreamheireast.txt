@@ -10,4 +10,4 @@ EffectColorA: 5
 EffectColorB: 3
 Effects: Fog-0.4-20-20, 
 PlacedObjects: DownstreamSailSeed><930><170><, DownstreamClingResin><350><450><, DownstreamSailSeed><490><170><, DownstreamTetherSpool><1330><410><, DownstreamTetherSpool><1350><410><, DownstreamTetherSpool><1850><770><, DownstreamSailSeed><1930><770><, DangleFruit><190><270><0~0~2~3, DangleFruit><1150><330><0~0~2~3, DangleFruit><1610><690><0~0~2~3, DangleFruit><2250><830><0~0~2~3, DangleFruit><2030><1070><0~0~2~3, DangleFruit><2250><1250><0~0~2~3, DownstreamUpdraft><601><181><178~718, DownstreamUpdraft><1741><761><138~618, 
-AmbientSounds: OMNI><AM_ENV-NatWind.ogg><838><650><0.45><1, OMNI><AM_ENV-LightWind.ogg><660><650><0.42><0.9, 
+AmbientSounds: OMNI><AM_WIN-NiceWnd.ogg><830><650><0.42><1, OMNI><AM_RAIN-QuietThunder.ogg><830><590><0.26><1, 

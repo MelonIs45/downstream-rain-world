@@ -10,4 +10,4 @@ EffectColorA: 5
 EffectColorB: 3
 Effects: Fog-0.2-20-20, 
 PlacedObjects: DownstreamSailSeed><1610><370><, DangleFruit><690><250><0~0~2~3, DangleFruit><1210><250><0~0~2~3, DangleFruit><1570><250><0~0~2~3, DangleFruit><730><490><0~0~2~3, DangleFruit><2170><570><0~0~2~3, DangleFruit><2450><570><0~0~2~3, 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_ENV-WallHum.ogg><830><650><0.4><1, OMNI><AM_ENV-LightWind.ogg><830><590><0.24><1, 

@@ -11,4 +11,4 @@ EffectColorA: 13
 EffectColorB: 8
 Effects: 
 PlacedObjects: DownstreamTetherSpool><330><950><, DangleFruit><570><1270><0~0~2~3, DangleFruit><890><1150><0~0~2~3, DangleFruit><370><1030><0~0~2~3, DangleFruit><850><570><0~0~2~3, DangleFruit><610><270><0~0~2~3, 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_SUB-BlankState.ogg><830><650><0.42><1, OMNI><AM_SUB-MysticCave2.ogg><830><590><0.27><1, 

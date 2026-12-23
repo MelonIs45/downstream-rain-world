@@ -37,7 +37,7 @@ internal static class RoomFile
         }) + "\r\n");
     }
 
-    public static void WriteSettings(Layout room, Look look, string path)
+    public static void WriteSettings(Layout room, Style style, Look look, string path)
     {
         File.WriteAllText(path, string.Join("\r\n", new[]
         {
@@ -54,9 +54,7 @@ internal static class RoomFile
             look.PlantColours is { } colours ? $"EffectColorA: {colours.A}\r\nEffectColorB: {colours.B}" : "",
             $"Effects: {look.Effects}",
             $"PlacedObjects: {string.Concat(Placed(room, look).Select(p => p + ", "))}",
-            room.OpenBorder
-                ? "AmbientSounds: OMNI><AM_ENV-NatWind.ogg><838><650><0.45><1, OMNI><AM_ENV-LightWind.ogg><660><650><0.42><0.9, "
-                : "AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, ",
+            Sounds.Line(room, style, look),
         }.Where(line => line != "")) + "\r\n");
     }
 

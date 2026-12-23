@@ -11,4 +11,4 @@ EffectColorA: 13
 EffectColorB: 8
 Effects: Flies-0.15-20-20, 
 PlacedObjects: ScavengerOutpost><710><270><0~220~-300~250~0.55~31~64, DangleFruit><1910><550><0~0~2~3, DangleFruit><1750><550><0~0~2~3, DangleFruit><930><150><0~0~2~3, 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.5><1, OMNI><AM_ENV-CricketsWnd.ogg><830><590><0.35><1, 

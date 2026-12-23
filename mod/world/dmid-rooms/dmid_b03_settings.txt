@@ -11,4 +11,4 @@ EffectColorA: 13
 EffectColorB: 8
 Effects: Flies-0.15-20-20, 
 PlacedObjects: DownstreamSailSeed><630><530><, DownstreamWornPainting1><690><570><, DangleFruit><1070><430><0~0~2~3, DangleFruit><590><330><0~0~2~3, DangleFruit><830><570><0~0~2~3, DangleFruit><190><490><0~0~2~3, 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.5><1, OMNI><AM_ENV-CricketsWnd.ogg><830><590><0.35><1, 

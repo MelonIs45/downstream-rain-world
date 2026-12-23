@@ -49,7 +49,7 @@ sealed class PlayTest : BaseUnityPlugin
         On.RainWorld.LoadSetupValues += (o, d) =>
         {
             var setup = o(false);
-            setup.playMusic = false; setup.startScreen = false; setup.cycleStartUp = false;
+            setup.playMusic = scene.EndsWith("hear"); setup.startScreen = false; setup.cycleStartUp = false;
             setup.cycleTimeMax = setup.cycleTimeMin = 1000;
             return setup;
         };
@@ -72,6 +72,7 @@ sealed class PlayTest : BaseUnityPlugin
         On.RainWorldGame.ctor += Game_ctor;
         On.RainWorldGame.Update += Game_Update;
         On.RainWorldGame.RawUpdate += (o, s, dt) => { s.myTimeStacker += 2f; o(s, dt); };
+        if (scene.EndsWith("hear")) On.RainWorld.Update += (o, s) => { AudioListener.volume = 0f; o(s); };
         On.RWInput.PlayerInput_int += (o, n) => keys;
         orig(self);
     }
@@ -84,7 +85,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "forebear" ? Forebear(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 
     Type T(string name) => mod.GetType("Downstream." + name, true);
@@ -220,6 +221,31 @@ sealed class PlayTest : BaseUnityPlugin
         foreach (object r in list) Say("recorded " + string.Join(" ", r.GetType().GetFields().Select(f => f.Name + "=" + f.GetValue(r)).ToArray()));
         Say("saved text: " + p.room.game.GetStorySession.saveState.miscWorldSaveData.ToString().Length);
         Shot("end");
+    }
+
+    // Whether the room's sounds load, and whether danger brings the region's music up.
+    IEnumerator Hear(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature;
+        for (int i = 0; i < 200; i++) yield return null;
+        foreach (AmbientSoundPlayer s in game.cameras[0].virtualMicrophone.ambientSoundPlayers)
+            Say($"{p.room.abstractRoom.name} sound {s.aSound.sample}: loaded {s.clip != null}, playing {s.audioSource != null && s.audioSource.isPlaying}, volume {s.audioSource?.volume:0.000}");
+        Music.MusicPlayer music = game.manager.musicPlayer;
+        for (int i = 0; i < 400 && music?.proceduralMusic == null; i++) yield return null;
+        Say($"music bank {music?.proceduralMusic?.name}: tracks {music?.proceduralMusic?.instruction.tracks.Count}, layers {music?.proceduralMusic?.instruction.layers.Count}, calm volume {music?.proceduralMusic?.volume:0.00}");
+        if (music?.proceduralMusic == null) yield break;
+        // A lizard close by.
+        var made = new AbstractCreature(p.room.world, StaticWorld.GetCreatureTemplate(CreatureTemplate.Type.GreenLizard), null, p.room.GetWorldCoordinate(p.mainBodyChunk.pos + new Vector2(120f, 20f)), game.GetNewID());
+        p.room.abstractRoom.AddEntity(made); made.RealizeInRoom();
+        float loudest = 0f, threat = 0f; int most = 0;
+        for (int i = 0; i < 600 && !p.dead; i++)
+        {
+            yield return null;
+            threat = Mathf.Max(threat, music.threatTracker?.currentThreat ?? 0f); loudest = Mathf.Max(loudest, music.proceduralMusic?.volume ?? 0f);
+            most = Math.Max(most, music.proceduralMusic?.subTracks.Count(t => t.volume > 0.05f) ?? 0);
+        }
+        Say($"with a lizard near: threat {threat:0.00}, music volume {loudest:0.00}, {most} tracks at once");
     }
 
     // Where the room's own resin ends up, and what it looks like there.

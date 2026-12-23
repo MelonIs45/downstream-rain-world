@@ -10,4 +10,4 @@ EffectColorA: 10
 EffectColorB: 15
 Effects: Fog-0.35-20-20, 
 PlacedObjects: 
-AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 
+AmbientSounds: OMNI><AM_IND-Utility02.ogg><830><650><0.36><1, OMNI><AM_RAIN-QuietThunder.ogg><830><590><0.26><1, 
