@@ -27,7 +27,12 @@ If you use Claude on the new PC, open it in this folder and ask it to read this 
    - SlugBase (2933196558), required
    - Dev Console (2920528044), for testing. The mod runs without it, but the build needs it
 2. Install Git for Windows, which includes the bash that the room script uses, the .NET SDK (8.0 was used), the .NET Framework 4.8 Developer Pack, and Python 3.
-3. Clone this repository.
+3. Open PowerShell in the folder where you want the project, and clone it. The repository is private, so Git asks you to sign in to GitHub the first time:
+
+   ```powershell
+   git clone https://github.com/MelonIs45/downstream-rain-world.git
+   ```
+
 4. Quit Rain World, then build and install:
 
    ```powershell
@@ -43,6 +48,24 @@ If you use Claude on the new PC, open it in this folder and ask it to read this 
 5. Turn on SlugBase, Dev Console and Downstream in the game's Remix menu.
 
 **Not in this repository:** campaign saves, Rained, and the decompiled copy of the game used for looking things up. You only need Rained to redraw rooms, because the finished pictures are included.
+
+### Switching between PCs
+
+Nothing syncs by itself. Before starting work, get the latest version:
+
+```powershell
+git pull
+```
+
+When you stop, commit your changes and push them, or ask Claude to do both:
+
+```powershell
+git add -A
+git commit -m "What changed"
+git push
+```
+
+Then build and install again on the PC you moved to, because the built mod isn't in the repository.
 
 ### Rained, for changing rooms
 
