@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using static Downstream.RoomBuilder.Parts;
 using static Downstream.RoomBuilder.Slice;
 
 namespace Downstream.RoomBuilder;
@@ -12,27 +13,26 @@ namespace Downstream.RoomBuilder;
 /// </summary>
 internal static class Gutterlands
 {
-    public static RegionPlan Region(Layout gate)
+    public static RegionPlan Region(Layout gate, Layout sluiceGate)
     {
         var region = new RegionPlan
         {
             Code = "DGUT",
             Title = "Gutterlands",
             Style = Scenery.Dump,
-            // The palettes and colours most Garbage Wastes rooms use.
-            Looks = Eras(9, (8, 0.22), "Flies-0.2-20-20, ", (13, 18)),
-            // The low road, the high road and the way to the gate each have a look of their own. Everything else is dump.
+            Looks = Eras("Flies-0.2-20-20, ", (13, 18)),
+            // The low road, the high road and the way to the gate are each built differently. Everything else is dump.
             Districts =
             {
-                (Scenery.Drains, Eras(9, (13, 0.6), "", (5, 3)), new[] { "dgut_a05", "dgut_a07", "dgut_a09", "dgut_s02" }),
-                (Scenery.Rooftops, Eras(0, (8, 0.25), "Flies-0.1-20-20, ", (6, 14)), new[] { "dgut_b01", "dgut_b02", "dgut_b03", "dgut_s03" }),
-                (Scenery.Works, Eras(6, (15, 0.3), "", (10, 15)), new[] { "dgut_a03", "dgut_a04", "dgut_c01", GateName }),
+                (Scenery.Drains, Eras("", (5, 3)), new[] { "dgut_a05", "dgut_a07", "dgut_a09", "dgut_s02" }),
+                (Scenery.Rooftops, Eras("Flies-0.1-20-20, ", (6, 14)), new[] { "dgut_b01", "dgut_b02", "dgut_b03", "dgut_s03" }),
+                (Scenery.Works, Eras("", (10, 15)), new[] { "dgut_a03", "dgut_a04", "dgut_c01", MiddensGate, SluiceGate }),
             },
             Rooms =
             {
                 (A01(), 0, 0), (A02(), 112, 0), (A03(), 224, 14), (A04(), 304, 0), (A05(), 20, -50), (A06(), 10, 60), (A07(), 130, -54),
                 (A08(), -76, 2), (A09(), 270, -62), (B01(), 152, 88), (B02(), 270, 118), (B03(), 372, 50), (B04(), -150, 0), (C01(), 226, 74),
-                (Shelter("dgut_s01", "DGUT_A02"), 160, 42), (Shelter("dgut_s02", "DGUT_A07"), 130, -100), (Shelter("dgut_s03", "DGUT_B02"), 370, 118), (gate, 296, 74),
+                (Shelter("dgut_s01", "DGUT_A02"), 160, 42), (Shelter("dgut_s02", "DGUT_A07"), 130, -100), (Shelter("dgut_s03", "DGUT_B02"), 370, 118), (gate, 296, 74), (sluiceGate, 376, -46),
             },
         };
 
@@ -46,44 +46,6 @@ internal static class Gutterlands
         Live(HeirEast, ("DGUT_A02", "{0}-Green"), ("DGUT_A03", "{0}-Pink"), ("DGUT_A05", "{0}-Snail-3"), ("DGUT_A07", "{0}-Small Centipede-3"), ("DGUT_A09", "{0}-Salamander-2"), ("DGUT_B01", "{0}-CicadaB-2"));
         Live($"{Forebear},{HeirWest},{HeirEast}", ("DGUT_A04", "{0}-Scavenger-2"), ("OFFSCREEN", "0-Scavenger-3"));
         return region;
-    }
-
-    /// <summary>The Forebear's colours for one part of the region. For the Heir it is all cold and grey, or all wet and green.</summary>
-    private static Look[] Eras(int palette, (int, double) fade, string effects, (int, int) plants) => new Look[]
-    {
-        new("", palette, effects, fade, plants, true),
-        new("-downstreamheirwest", 13, "Fog-0.3-20-20, Desaturation-0.2-20-20, ", null, plants, true),
-        new("-downstreamheireast", 14, "Fog-0.35-20-20, ", null, plants, true),
-    };
-
-    /// <summary>Rounds off corners and turns single steps into slopes. Crawlways are cut afterwards, so they keep their shape.</summary>
-    private static Layout Weathered(Layout room, int largest = 4)
-    {
-        room.Soften(largest);
-        room.SmoothSteps();
-        return room;
-    }
-
-    private static void Exit(Layout room, string target, int x, int y, int stepX, int stepY) => room.Door(PipeKind.Exit, target, x, y, stepX, stepY);
-    private static void Den(Layout room, int x, int y, int stepX, int stepY) => room.Door(PipeKind.Den, "", x, y, stepX, stepY);
-
-    private static void Spear(Layout room, int x, int y)
-    {
-        (x, y) = room.OnGround(x, y);
-        room.PlaceSpear(x, y);
-    }
-
-    private static void Gear(Layout room, string type, int x, int y)
-    {
-        (x, y) = room.OnGround(x, y);
-        room.Place("Downstream" + type, x, y);
-    }
-
-    /// <summary>A way down out of the room, with a hatch over it so nobody falls in by accident. The floor is its first open row.</summary>
-    private static void Drop(Layout room, string target, int x, int floor)
-    {
-        room.Carve(x, 4, x, floor - 1).Platform(x, x, floor - 1);
-        Exit(room, target, x, 4, 0, -1);
     }
 
     // How these rooms are shaped, after studying the game's own:
@@ -104,6 +66,7 @@ internal static class Gutterlands
         Spear(room, 10, 24);
         room.Fruit((12, 26), (34, 29), (41, 15), (38, 7));
         Weathered(room, 3);
+        room.Sluice(-1, 8);
         // Over the top, and back up from the cellar to where he started.
         room.Tunnel(21, 28, 50, 28).Tunnel(50, 18, 50, 28);
         room.Tunnel(12, 7, 25, 7).Tunnel(12, 7, 12, 22).Platform(12, 12, 22);
@@ -131,6 +94,7 @@ internal static class Gutterlands
         Spear(room, 95, 15);
         room.Fruit((10, 30), (26, 29), (46, 11), (70, 12), (94, 16), (124, 10));
         Weathered(room, 3);
+        room.Sluice(-1, 12);
         room.Tunnel(14, 30, 20, 30).Tunnel(74, 16, 74, 23).Platform(74, 74, 23);
         return room;
     }
@@ -157,6 +121,7 @@ internal static class Gutterlands
         Gear(room, "TetherSpool", 38, 58);
         room.Fruit((36, 8), (28, 31), (58, 24), (50, 45), (22, 60));
         Weathered(room, 2);
+        room.Sluice(-1, 8);
         room.Tunnel(31, 30, 38, 30).Tunnel(38, 27, 38, 30);
         room.Tunnel(49, 27, 49, 41).Platform(49, 49, 41);
         room.Tunnel(29, 48, 29, 56).Platform(29, 29, 56);
@@ -202,6 +167,7 @@ internal static class Gutterlands
         Den(room, 28, 3, -1, 0);
         room.Fruit((10, 20), (35, 28), (70, 20), (101, 29), (126, 19));
         Weathered(room, 3);
+        room.Sluice(-1, 19);
         room.Tunnel(10, 23, 10, 28).Tunnel(10, 28, 58, 28).Tunnel(58, 22, 58, 28);
         room.Tunnel(77, 23, 77, 29).Tunnel(77, 29, 125, 29).Tunnel(125, 22, 125, 29);
         room.Tunnel(33, 7, 33, 8);
@@ -285,24 +251,26 @@ internal static class Gutterlands
     private static Layout A09()
     {
         Layout room = Screens("dgut_a09", 2, 2);
-        room.Carve(18, 5, 58, 56).Carve(78, 5, 118, 56).Carve(59, 45, 77, 60).Carve(30, 57, 106, 61).Carve(4, 41, 17, 46).Carve(99, 62, 101, 71);
+        room.Carve(18, 5, 58, 56).Carve(78, 5, 118, 56).Carve(59, 45, 77, 60).Carve(30, 57, 106, 61).Carve(4, 41, 17, 46).Carve(119, 41, 131, 46).Carve(99, 62, 101, 71);
         room.Carve(59, 16, 77, 20).Carve(59, 7, 77, 10).Carve(62, 25, 74, 29);
         room.Block(52, 11, 58, 15).Block(78, 11, 84, 15);
         // The catwalk runs along the join between the upper and lower screens, so nobody falls from one into the other.
         room.Platform(18, 58, 38).Platform(78, 118, 38);
         room.WaterLevel = 14;
-        Pole(room, 25, 10, 41);
+        Pole(room, 25, 5, 41);
         Pole(room, 56, 16, 48);
         Pole(room, 80, 16, 48);
-        Pole(room, 111, 10, 41);
+        Pole(room, 111, 5, 41);
         Pole(room, 100, 39, 71);
         Exit(room, "DGUT_A07", 4, 41, -1, 0);
         Exit(room, "DGUT_A04", 100, 71, 0, 1);
+        Exit(room, SluiceGate.ToUpperInvariant(), 131, 41, 1, 0);
         Den(room, 42, 5, 0, -1);
         Spear(room, 64, 45);
         Gear(room, "TetherSpool", 72, 25);
         room.Fruit((12, 44), (40, 52), (66, 28), (92, 52));
         Weathered(room, 4);
+        room.Sluice(-1, 32);
         room.Tunnel(68, 21, 68, 24).Platform(68, 68, 24).Tunnel(68, 30, 68, 44).Platform(68, 68, 44);
         return room;
     }
@@ -412,7 +380,7 @@ internal static class Gutterlands
         Drop(room, "DGUT_A03", 7, 5);
         Exit(room, "DGUT_B01", 4, 17, -1, 0);
         Exit(room, "DGUT_B02", 40, 33, 0, 1);
-        Exit(room, GateName.ToUpperInvariant(), 63, 6, 1, 0);
+        Exit(room, MiddensGate.ToUpperInvariant(), 63, 6, 1, 0);
         Spear(room, 21, 17);
         room.Fruit((7, 19), (30, 22), (53, 22));
         Weathered(room, 4);

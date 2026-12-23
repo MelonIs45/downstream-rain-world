@@ -22,7 +22,7 @@ internal static class WorldFiles
             // Rooms on the far side of a gate belong to the other region.
             IEnumerable<string> exits = room.NumberedPipes().Where(p => p.Kind == PipeKind.Exit)
                 .Select(p => IsHere(region, p.Target) ? p.Target : "DISCONNECTED");
-            string tag = room.Shelter ? " : SHELTER" : room.Gate ? " : GATE" : "";
+            string tag = room.Shelter ? " : SHELTER" : room.Gate ? " : GATE" : room.Tag != "" ? " : " + room.Tag : "";
             lines.Add($"{room.Name.ToUpperInvariant()} : {string.Join(", ", exits)}{tag}");
         }
         lines.Add("END ROOMS");

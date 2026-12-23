@@ -1,0 +1,35 @@
+ROOMS
+GATE_DGUT_DSLU : DISCONNECTED, DSLU_A01 : GATE
+DSLU_A01 : DSLU_A03, GATE_DGUT_DSLU, DSLU_A02
+DSLU_A02 : DSLU_A01, DSLU_B01, DSLU_C01
+DSLU_A03 : DSLU_S01, DSLU_B01, DSLU_A01
+DSLU_B01 : DSLU_A03, DSLU_A02, DSLU_D01, DSLU_C02
+DSLU_C01 : DSLU_A02, DSLU_C02
+DSLU_C02 : DSLU_B01, DSLU_C01, DSLU_S02
+DSLU_D01 : DSLU_B01, GATE_DSLU_DEWL
+GATE_DSLU_DEWL : DSLU_D01, DISCONNECTED : GATE
+DSLU_S01 : DSLU_A03 : SHELTER
+DSLU_S02 : DSLU_C02 : SHELTER
+END ROOMS
+
+CREATURES
+(DownstreamForebear)DSLU_A01 : 3-Green
+(DownstreamForebear)DSLU_A02 : 3-Leech-6
+(DownstreamForebear)DSLU_A03 : 3-CicadaA-2
+(DownstreamForebear)DSLU_B01 : 4-JetFish-2
+(DownstreamForebear)DSLU_C01 : 2-Snail-2
+(DownstreamForebear)DSLU_C02 : 3-Salamander-2
+(DownstreamHeirWest)DSLU_A01 : 3-White
+(DownstreamHeirWest)DSLU_A03 : 3-Blue
+(DownstreamHeirWest)DSLU_C01 : 2-Snail
+(DownstreamHeirWest)DSLU_C02 : 3-Salamander
+(DownstreamHeirEast)DSLU_A01 : 3-Green
+(DownstreamHeirEast)DSLU_A02 : 3-Leech-6
+(DownstreamHeirEast)DSLU_A03 : 3-CicadaA-2
+(DownstreamHeirEast)DSLU_B01 : 4-JetFish
+(DownstreamHeirEast)DSLU_C01 : 2-Snail-3
+(DownstreamHeirEast)DSLU_C02 : 3-Salamander-2
+END CREATURES
+
+BAT MIGRATION BLOCKAGES
+END BAT MIGRATION BLOCKAGES

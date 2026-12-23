@@ -1,0 +1,6 @@
+Palette: 74101
+overseersSpawnChance: 0
+overseersMin: 0
+overseersMax: 0
+playerGuideOverseerSpawnChance: 0.0
+Subregion: The Rootdeep

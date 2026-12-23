@@ -104,12 +104,12 @@ These codes don't clash with the game or your installed mods.
 | --- | --- | --- |
 | `DGUT` | Gutterlands | Milestone 5, 5b (the rest) |
 | `DWWL` | West Wall | Milestone 4 (test rooms), 5 (Skirt), 6 (the rest) |
-| `DROT` | The Rootdeep | Milestone 7 |
+| `DROT` | The Rootdeep | Milestone 7 (the first part is built) |
 | `DMID` | The Middens | Milestone 6 |
 | `DCAN` | Cable Canopy | Milestone 9 |
-| `DEWL` | East Wall | Milestone 9 |
+| `DEWL` | East Wall | Milestone 9 (the first part is built) |
 | `DSPR` | Twin Spires | Milestone 6 (west), 9 (east) |
-| `DSLU` | Sluiceworks | Milestone 8, or folded into Gutterlands |
+| `DSLU` | Sluiceworks | Milestone 8 (the first part is built) |
 | `DSTW` | Still Water, inside | After the first full version |
 | `DLAN` | Lantern, inside | After the first full version |
 
@@ -286,9 +286,9 @@ Built in 0.5.0. In the game on Dec 23, 2026, the Forebear reached the tower and 
 - [x] Five recorded changes: spears, ropes, a stash, a lizard den, scavenger reputation
 - [x] A stand-in tower at the top that locks history and unlocks the Heir
 
-The way up at first was one straight path of ten rooms. Milestone 5b replaces its Gutterlands half. On the wall: `GATE_DGUT_DWWL` → foot `DWWL_A01` → the climb `B01` (shelter `S01`) → tower `T01`.
+The way up at first was one straight path of ten rooms. Milestone 5b replaces its Gutterlands half. On the wall: `GATE_DMID_DWWL` → foot `DWWL_A01` → the climb `B01` (shelter `S01`) → tower `T01`.
 
-- **Stand-ins:** the gate joins the Gutterlands straight to the West Wall until the Middens go in between (milestone 6). The Heir starts in the stand-in tower, so the way down can be tested early.
+- **Stand-ins:** the Heir starts in the stand-in tower, so the way down can be tested early.
 - **Learning the gear:** ropes first turn up in the drain. The first sail seed lies by the door at the foot of the wall, beside a small updraft where falling costs nothing.
 - **Stashes:** up to 12 items per shelter that would last for centuries: rocks, spears, bombs, lanterns, masks, pearls and climbing gear. Recorded when he hibernates, leaves the region or lights the lamp.
 - **Lizard dens:** a den is wiped out once as many lizards are killed as lived there. For the Heir, egg bugs and a centipede have moved in.
@@ -313,9 +313,9 @@ About 50 rooms and 70 screens in all. Added after the first play of milestone 5,
 - [x] A look after Garbage Wastes: rubbish heaps, black inside, rust and dead growth, and real light and shadow. Built in 0.5.1
 - [x] The first 17 rooms, in loops, with 3 shelters. Built in 0.5.1
 - [x] All 14 ordinary rooms reshaped after studying how the game's own are laid out: tighter, with a second way through each. Built in 0.5.2
-- [x] Four looks instead of one: the dump (`A01`, `A02`, `A06`, `A08`, `B04`), drains (`A05`, `A07`, `A09`), rooftops (`B01`, `B02`, `B03`) and works (`A03`, `A04`, `C01`, the gate). Built in 0.5.2
+- [x] Four sets of materials instead of one: the dump (`A01`, `A02`, `A06`, `A08`, `B04`), drains (`A05`, `A07`, `A09`), rooftops (`B01`, `B02`, `B03`) and works (`A03`, `A04`, `C01`, the gate). Built in 0.5.2
 - [x] Does it still feel linear? No, settled by playing it on December 23, 2026
-- [ ] The remaining 33 or so rooms, including the ways to the Sluiceworks, the Cable Canopy and the Rootdeep
+- [ ] The remaining 33 or so rooms, including the ways to the Cable Canopy and the Rootdeep. The way to the Sluiceworks is in, from `DGUT_A09`
 
 Three ways lead from the start to the gatehouse, `DGUT_C01`:
 
@@ -330,37 +330,150 @@ Three ways lead from the start to the gatehouse, `DGUT_C01`:
 ### 6. The west climb
 About 175 new screens, in rough rooms.
 
-- [ ] The Middens, the rest of the West Wall, and the west half of the Twin Spires
-- [ ] The Forebear's karma gates along this route
+- [x] The first 13 rooms of the Middens, with 2 shelters, a toll and a merchant. Built in 0.6.0, not played yet
+- [x] Karma gates on both sides of the Middens, in place of the one that joined the Gutterlands straight to the wall. Built in 0.6.0
+- [ ] The rest of the Middens: about 35 rooms and 4 shelters, with the ways to the Cable Canopy and the Rootdeep
+- [ ] The rest of the West Wall, and the west half of the Twin Spires
+- [ ] The gate from the West Wall to the spires
 - [ ] The real tower replaces the stand-in, locks history and shows the key
+
+Three ways lead through the Middens, and they cross at the camp, `DMID_A04`, and the press, `DMID_A05`:
+
+- **Through:** `A01` → `A02` → `A04` → `A05` → `A06`. Short, with scavengers all the way and a toll before the gate.
+- **Over:** `A02` → `B01` → `B02` → `B03` (shelter `S02`) → `A06`. Along the tops of the heaps.
+- **Under:** `A01` → `A03` (shelter `S01`) → `C01` → `C02` → `C03` → `A05`. Burrows, then an old railway tunnel. Dark, with nobody to pay.
+
+`D01`, off the press, is the merchant. A crawlway under `A06` gets past the toll.
+
+To test:
+
+- [ ] Both gates open, and ask for the right karma on each side: 2 and 1, then 3 and 2
+- [ ] The toll stops the Forebear and lets him by once he pays, and the merchant trades
+- [ ] Scavengers get about on the scaffolding without getting stuck
+- [ ] The colours change gradually from the start to the wall
+
+Miros birds are planned for the tunnels under here. They need rooms with open sides, so they come with the rest of the region.
 
 **Pass:** the Forebear can climb from the Gutterlands to the spire, with the wall taking about four cycles.
 
 ### 7. The way down and the ending
 About 70 new screens, plus the Heir's versions of the west regions.
 
-- [ ] The Heir starts at the top of the tower. Until now he starts in Outskirts as a placeholder
-- [ ] Heir versions of the Middens, West Wall and spire
-- [ ] The Heir's karma gate values
-- [ ] The Rootdeep, the deep gate and the three weathered copies of the key
-- [ ] A simple ending
+Started in 0.7.0, before the rest of milestone 6. Not tried in the game yet.
+
+- [x] The Heir starts at the top of the tower. For now that is the stand-in one
+- [x] The Heir's karma gate values, for the gates that exist
+- [x] The key: five symbols flashed by the lamp, painted in the tower for the Heir, and three worn copies on the way down
+- [x] The deep gate, which floods its chamber after three wrong tries
+- [x] A simple ending: light, then the credits
+- [x] The first 6 rooms of the Rootdeep and a shelter, with a gate from the Middens
+- [ ] The rest of the Rootdeep: 13 rooms, one of them a shelter, with the ways to the Gutterlands and the Sluiceworks
+- [ ] Heir versions of the Middens, West Wall and spire. So far only the colours and creatures differ
+
+How the key works:
+
+- **The pattern** comes from the number the game gives each new save, so dying can't change it. It is locked with the rest of his history. An Heir with no recorded key gets one of his own.
+- **At the gate,** stand still under a symbol for just over a second to choose it, and step away before choosing the same one again. Five marks by the door fill as he goes. A wrong set turns red and clears.
+- **For the Forebear** the gate works the same way, but never opens.
+- **The worn paintings** are in the lookout (`DMID_B03`, 1st and 4th), the press (`DMID_A05`, 2nd and 5th) and the root hall (`DROT_A02`, 1st, 3rd and 5th).
+
+Two ways lead down from the Middens' depot, `DMID_C03`, through `GATE_DMID_DROT`:
+
+- **Dry:** `A01` → `A02` (shelter `S01`) → `C01`, the deep gate.
+- **Wet:** `A01` → `A03` → `B01` → `C01`. Crawlways, then two pools.
+
+`E01` is beyond the gate, and is where the story ends.
+
+To test. `downstream_key` in Dev Console lists the right symbols, counting from the left:
+
+- [ ] The lamp flashes five symbols, over and over, and the Heir's painting in the tower shows the same five
+- [ ] The three worn paintings agree with it
+- [ ] The gates ask the Heir for 3, then 2, then 1 on the way down
+- [ ] The right five open the deep gate, and three wrong tries flood it until the next cycle
+- [ ] There is time to swim out of the flood
+- [ ] The ending plays the credits, and the Heir's save shows as finished
+- [ ] As the Forebear, the gate never opens
 
 **Pass:** the whole game can be played from start to finish on one route, and testers open the deep gate without help. Another checkpoint, still private.
 
 ### 8. The Sluiceworks
 About 65 new screens.
 
-- [ ] The region in both eras, with its gates
-- [ ] The great sluice, which floods or drains the low regions for the Heir
+Started in 0.8.0, before the rest of milestones 6 and 7. Not tried in the game yet.
+
+- [x] The great sluice, which floods or drains the low regions for the Heir
+- [x] The first 7 rooms and 2 shelters, with a gate from the Gutterlands
+- [ ] The rest of the region: 31 rooms, 2 of them shelters, with the way to the Rootdeep. The way to the East Wall is in, from `DSLU_D01`
+- [ ] The Leviathan in the deepest pool, or its skeleton if the pool is dry
+
+How the sluice works:
+
+- **The wheel** is on top of the dam, `DSLU_B01`. The Forebear stands still beside it for about two seconds to turn it, and can turn it back as often as he likes. The Heir finds it rusted.
+- **Where it is kept:** in his recording, so dying before he next sleeps undoes it. It is locked with the rest of his history.
+- **The water** in each low room has three levels: the usual one, drained and flooded. They are set in the room layouts with `Sluice(drained, flooded)`.
+
+| | Forebear | Heir |
+| --- | --- | --- |
+| Shut | Usual water | Dry, except behind the dam |
+| Open | Flooded | Flooded |
+
+- **Rooms it changes:** five in the Gutterlands (`A01`, `A02`, `A03`, `A05` and `A09`) and all of the Sluiceworks but `A03`, `D01` and the shelters. The dam works the other way round: opening it empties the dam's own room.
+- **Creatures:** leeches, jetfish and salamanders are gone from rooms that dried out.
+- The room check walks through every room at all three levels.
+
+Routes from the gate, `GATE_DGUT_DSLU`, to the dam:
+
+- **Through:** `A01` → `A02` → `B01`. Along the towpath, or swimming from lock to lock.
+- **Over:** `A01` → `A03` (shelter `S01`) → `B01`. Dry.
+- **Under:** `A02` → `C01` → `C02` (shelter `S02`) → `B01`. Long dives.
+
+`D01`, past the dam, leads to the East Wall. Built in 0.9.0.
+
+To test. `downstream_sluice open` or `shut` in Dev Console sets it for either campaign:
+
+- [ ] The wheel turns, the gate rises, and the dam's water goes down
+- [ ] A few rooms away, the Gutterlands' low road is flooded and can still be crossed
+- [ ] Shutting it again brings the usual water back
+- [ ] Dying after turning it undoes it
+- [ ] The Heir finds the lowlands flooded if it was left open, and dry if not
+- [ ] The gate asks the Forebear for 3 going in and 1 coming back, and the Heir for 1 going in and 2 coming back
 
 **Pass:** the Heir can get through the lowlands with the sluice open or shut.
 
 ### 9. The east side
 About 155 new screens.
 
-- [ ] The East Wall and the east half of the Twin Spires, in both eras
+Started in 0.9.0, before the rest of milestones 6, 7 and 8. Not tried in the game yet.
+
+- [x] The Forebear can choose either tower. The east one is a stand-in for now, like the west one
+- [x] The Heir starts in the tower the Forebear climbed
+- [x] The first 6 rooms and 2 shelters of the East Wall, with a gate from the Sluiceworks
+- [ ] The rest of the East Wall: about 17 rooms, 3 of them shelters
+- [ ] The east half of the Twin Spires, with the real tower and its gate
 - [ ] The Cable Canopy, linking the two walls
-- [ ] The Forebear can choose either tower
+
+How the choice works:
+
+- Each lamp belongs to its own side. If the Forebear lights both, the last one counts.
+- After a west ending the Heir starts in `DWWL_T01`, and after an east one in `DEWL_T01`, with the painted key on the wall of either. Once he has slept in a shelter, he wakes there as usual.
+- He can cross to the other side at the bottom. All three worn copies of the key are on the west side or in the Rootdeep, so the east will need its own.
+
+Two ways lead up from the gate, `GATE_DSLU_DEWL`, and meet halfway:
+
+- **Outside:** `A01` runoff → `A02` downpipes (shelter `S01`) → `B01` gutters (shelter `S02`) → tower `T01`. Ropes, or a sail in the updrafts.
+- **Inside:** `A01` → `A03` lamp gallery → `A04` lift shaft → `B01`. Longer, but all on foot.
+
+The iterators are on the outer sides of the map, so this wall is on the right with the sky on the left. The West Wall should be the other way round, but its stand-in rooms aren't. Turn it when milestone 6 rebuilds it.
+
+To test. `downstream_forebear finished east` in Dev Console is the quick way to an east Heir:
+
+- [ ] The gate asks the Forebear for 3 going in and 2 coming back
+- [ ] Both ways up work, and it is clear which rooms need gear
+- [ ] In `A02`, a sail can change from the first updraft to the second
+- [ ] In `B01`, a sail from the top of the mast reaches the second or third step
+- [ ] The east lamp flashes the key, and saves an east ending
+- [ ] The Heir then starts in the east tower, in the wetter, greener world, with the same key on the wall
+- [ ] A west ending still starts him in the west tower
 
 **Pass:** both towers can be climbed and descended, and testers see that they had a choice.
 

@@ -2,6 +2,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using DevConsole;
 using DevConsole.Commands;
+using Downstream.Gate;
 using Downstream.Gear;
 using Downstream.History;
 using RWCustom;
@@ -23,6 +24,17 @@ internal static class DebugCommands
         new CommandBuilder("downstream_history")
             .Help("downstream_history  Lists everything being recorded, locked and inherited")
             .Run(_ => ShowHistory())
+            .Register();
+
+        new CommandBuilder("downstream_key")
+            .Help("downstream_key  Shows the five symbols that open the deep gate in this campaign")
+            .Run(_ => ShowKey())
+            .Register();
+
+        new CommandBuilder("downstream_sluice")
+            .Help("downstream_sluice [open|shut]  Sets the great sluice in this campaign. Rooms change the next time they load")
+            .AutoComplete(new[] { new[] { "open", "shut" } })
+            .Run(SetSluice)
             .Register();
 
         new CommandBuilder("downstream_wall")
@@ -98,6 +110,34 @@ internal static class DebugCommands
         gear.RealizeInRoom();
     }
 
+    private static void ShowKey()
+    {
+        SaveState? save = CurrentSave(Slugcats.Forebear) ?? CurrentSave(Slugcats.Heir);
+        // Counted from 1, left to right, as they stand in the gate's chamber.
+        GameConsole.WriteLine(save == null
+            ? "Start one of the two campaigns first."
+            : "Stand under these symbols, counting from the left: " + string.Join(", ", KeyPattern.For(save).Select(s => (s + 1).ToString()).ToArray()));
+    }
+
+    private static void SetSluice(string[] args)
+    {
+        string choice = args.Length > 0 ? args[0] : "";
+        if (choice is not ("open" or "shut"))
+        {
+            GameConsole.WriteLine("Use: downstream_sluice open, or downstream_sluice shut");
+            return;
+        }
+        ForebearHistory? history = CurrentSave(Slugcats.Forebear) is SaveState forebear ? HistoryStore.Recording(forebear)
+            : CurrentSave(Slugcats.Heir) is SaveState heir ? HistoryStore.Inherited(heir) : null;
+        if (history == null)
+        {
+            GameConsole.WriteLine("Start one of the two campaigns first. An Heir needs a Forebear's history too.");
+            return;
+        }
+        history.SluiceOpen = choice == "open";
+        GameConsole.WriteLine($"The great sluice is {choice}. Leave this room and come back a few rooms later to see it.");
+    }
+
     private static void ShowHistory()
     {
         SaveState? forebear = CurrentSave(Slugcats.Forebear);
@@ -116,7 +156,7 @@ internal static class DebugCommands
             return;
         }
         string spears = string.Join(", ", history.Spears.Select(s => $"{s.Room} ({s.X}, {s.Y})").ToArray());
-        GameConsole.WriteLine($"{label}: {history.Tower} tower, {history.Spears.Count} spears, {history.Ropes.Count} ropes. {spears}");
+        GameConsole.WriteLine($"{label}: {history.Tower} tower, {history.Spears.Count} spears, {history.Ropes.Count} ropes, sluice {(history.SluiceOpen ? "open" : "shut")}. {spears}");
         foreach (Stash stash in history.Stashes) GameConsole.WriteLine($"  Stash in {stash.Room}: {stash.Items.Count} items");
         foreach (LizardDen den in history.Dens) GameConsole.WriteLine($"  Lizards in {den.Room}: {den.Killed} killed of {den.Lived}{(den.WipedOut ? ", wiped out" : "")}");
         foreach (Standing standing in history.Scavengers) GameConsole.WriteLine($"  Scavengers {(standing.Region == "" ? "everywhere" : "in " + standing.Region)}: {standing.Like:0.00}");

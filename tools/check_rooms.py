@@ -2,6 +2,7 @@
 Usage: check_rooms.py <work folder used by build_rooms.sh>"""
 import glob, os, re, struct, sys
 from collections import deque
+from concurrent.futures import ProcessPoolExecutor
 
 root = os.path.join(os.path.dirname(__file__), "..", "mod", "world")
 work, problems, rooms = sys.argv[1], [], {}
@@ -15,8 +16,10 @@ def load(path):
 
 def simple(tile): return tile[0], frozenset(a for a in tile[1:] if a != "6")
 
-files = [f for f in glob.glob(root + "/*/*.txt") if re.search(r"(dgut|dwwl|walltest)", os.path.basename(f)) and re.search(r"rooms|gates", os.path.dirname(f)) and "_settings" not in f]
-for path in files:
+files = [f for f in glob.glob(root + "/*/*.txt") if re.search(r"(dewl|dgut|dmid|drot|dslu|dwwl|walltest)", os.path.basename(f)) and re.search(r"rooms|gates", os.path.dirname(f)) and "_settings" not in f]
+def check(path):
+    """Everything that can be checked in one room alone. Returns its name, what is wrong with it, and its pipes."""
+    problems = []
     name = os.path.basename(path)[:-4]
     width, height, tiles = load(path)
     if len(tiles) != width * height: problems.append(f"{name}: {len(tiles)} tiles, not {width * height}")
@@ -65,7 +68,7 @@ for path in files:
         if m not in seen: problems.append(f"{name}: pipe at {m} can't be reached")
     # Could a slugcat get from every pipe to every other with no gear? Deliberately a poor jumper: 3 tiles up and 6 across.
     # The wall rooms are left out, because they are meant to need ropes or sails.
-    if name.startswith("dgut"):
+    if name.startswith(("dewl", "dgut", "dmid", "drot", "dslu")) and name != "dewl_a02":
         water = int(open(path).read().split("\n")[1].split("|")[1])
         free = lambda x, y: at(x, y)[0] not in "1"
         def holds(x, y):
@@ -75,6 +78,11 @@ for path in files:
             return tile[0] in "24" or "1" in tile[1:] or "2" in tile[1:] or not free(x, y-1) or at(x, y-1)[0] == "3" or y <= water or tight
         def moves(start):
             x0, y0 = start
+            if y0 + 3 <= water:
+                # Everything within reach is under water too, so swimming one tile at a time gets to all of it, and much sooner.
+                for s in ((x0+1,y0),(x0-1,y0),(x0,y0+1),(x0,y0-1)):
+                    if free(*s): yield s
+                return
             seen_air, air = {start}, deque([start])
             while air:
                 x, y = air.popleft()
@@ -109,7 +117,8 @@ for path in files:
                             x = near + step * i
                             if not free(x, y): break
                             if fall(x, y) - 1 > 6: hidden.add((x, y))
-            if hidden: problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
+            # Out on the open wall there is always a long way to fall.
+            if hidden and name != "dewl_b01": problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
         cache = {}
         def reach(m):
             done, queue = {m}, deque([m])
@@ -131,53 +140,65 @@ for path in files:
                         if s not in joined and holds(*s): joined.add(s); queue.append(s)
             if not any(o in joined for o in mouths if o != m and "4" in at(*ends[o])[1:]): problems.append(f"{name}: the creatures at {m} can't walk or climb to any pipe")
         ways = [m for m in mouths if "4" in at(*ends[m])[1:]]
-        for m in ways:
-            got = reach(m)
-            for other in ways:
-                if other not in got: problems.append(f"{name}: no way on foot from pipe {m} to pipe {other}")
-        # Anywhere he can fall into, he should be able to climb out of. Follow the moves backwards from one pipe.
-        everywhere, back = reach(ways[0]), {}
-        for spot in everywhere:
-            for s in cache[spot]: back.setdefault(s, []).append(spot)
-        out, queue = {ways[0]}, deque([ways[0]])
-        while queue:
-            for s in back.get(queue.popleft(), []):
-                if s not in out: out.add(s); queue.append(s)
-        trapped = sorted(everywhere - out)
-        if trapped: problems.append(f"{name}: {len(trapped)} spots with no way out, such as {trapped[:4]}")
+        # The great sluice can leave some rooms drier or wetter, and there has to be a way through whichever it is.
+        levels = re.search(r"DownstreamSluiceWater><0><0><(-?\d+)~(-?\d+)", open(path[:-4] + "_settings.txt").read())
+        for water in [water] + sorted({int(l) for l in (levels.groups() if levels else ())} - {water}):
+            cache.clear()
+            depth = f" with water at {water}" if levels else ""
+            for m in ways:
+                got = reach(m)
+                for other in ways:
+                    if other not in got: problems.append(f"{name}: no way on foot from pipe {m} to pipe {other}{depth}")
+            # Anywhere he can fall into, he should be able to climb out of. Follow the moves backwards from one pipe.
+            everywhere, back = reach(ways[0]), {}
+            for spot in everywhere:
+                for s in cache[spot]: back.setdefault(s, []).append(spot)
+            out, queue = {ways[0]}, deque([ways[0]])
+            while queue:
+                for s in back.get(queue.popleft(), []):
+                    if s not in out: out.add(s); queue.append(s)
+            trapped = sorted(everywhere - out)
+            if trapped: problems.append(f"{name}: {len(trapped)} spots with no way out{depth}, such as {trapped[:4]}")
     settings = open(path[:-4] + "_settings.txt").read()
     for kind, px, py in re.findall(r"(\w+)><([\d.]+)><([\d.]+)><", settings.split("PlacedObjects:")[1].split("\n")[0]):
         x, y = int(float(px)) // 20, int(float(py)) // 20
-        if kind != "DownstreamUpdraft" and (at(x, y)[0] == "1" or (x, y) not in seen): problems.append(f"{name}: {kind} at {x},{y} is stuck")
+        if kind not in ("DownstreamUpdraft", "DownstreamSluiceWater") and (at(x, y)[0] == "1" or (x, y) not in seen): problems.append(f"{name}: {kind} at {x},{y} is stuck")
         if kind.startswith("DownstreamS") or kind.startswith("DownstreamT") or kind == "DownstreamBeacon":
             if at(x, y-1)[0] not in "12": problems.append(f"{name}: {kind} at {x},{y} is floating")
         if kind == "DangleFruit" and not any(at(x, y+i)[0] != "0" for i in range(1, 30)): problems.append(f"{name}: fruit at {x},{y} hangs from nothing")
     # The game drops a new player at this tile. It must be open, with ground somewhere below.
-    if name in ("dgut_a01", "dwwl_t01") and (at(15, 25)[0] != "0" or (15, 25) not in seen): problems.append(f"{name}: a new player would start inside a wall")
+    if name in ("dgut_a01", "dwwl_t01", "dewl_t01") and (at(15, 25)[0] != "0" or (15, 25) not in seen): problems.append(f"{name}: a new player would start inside a wall")
     order = lambda kind: sorted((e for e in ends.values() if kind in at(*e)[1:]), key=lambda e: (-e[1], e[0]))
-    rooms[name.upper()] = {"exits": len(order("4")), "dens": len(order("5")), "all": len(ends), "headings": [heading[e] for e in order("4")]}
+    return name.upper(), problems, {"exits": len(order("4")), "dens": len(order("5")), "all": len(ends), "headings": [heading[e] for e in order("4")]}
 
-links, shelters = {}, set()
-for region in ("dgut", "dwwl"):
-    text = open(f"{root}/{region}/world_{region}.txt").read()
-    for line in re.search(r"ROOMS\n(.*?)\nEND ROOMS", text, re.S).group(1).split("\n"):
-        name, exits = [p.strip() for p in line.split(" : ")][:2]
-        exits = exits.split(", ")
-        if line.endswith(": SHELTER"): shelters.add(name)
-        if len(exits) != rooms[name]["exits"]: problems.append(f"{name}: {len(exits)} connections for {rooms[name]['exits']} exits")
-        links[(region, name)] = exits
-    for name, spawner in re.findall(r"\)(\w+) : (\d+)-", text):
-        if name == "OFFSCREEN": continue
-        first = rooms[name]["exits"]
-        if not first <= int(spawner) < first + rooms[name]["dens"]: problems.append(f"{name}: creature in node {spawner}, which isn't a den")
-for (region, name), exits in links.items():
-    for other in exits:
-        if other != "DISCONNECTED" and name not in links.get((region, other), []): problems.append(f"{name} leads to {other}, but not back")
-    # Go into a pipe heading right, and you should come out of the shelter's pipe heading right too.
-    if name in shelters and name in links.get((region, exits[0]), []):
-        towards = rooms[exits[0]]["headings"][links[(region, exits[0])].index(name)]
-        if towards == rooms[name]["headings"][0]: problems.append(f"{name}: its door is on the wrong side for the pipe from {exits[0]}")
+if __name__ == "__main__":
+    # Rooms don't depend on each other, so check several at once, but leave most of the computer free.
+    with ProcessPoolExecutor(max(1, min(8, (os.cpu_count() or 2) // 2))) as pool:
+        for name, found, pipes in pool.map(check, files):
+            problems += found
+            rooms[name] = pipes
 
-print(f"{len(files)} rooms checked, {len(problems)} problems")
-for p in problems: print(" ", p)
-sys.exit(bool(problems))
+    links, shelters = {}, set()
+    for region in ("dewl", "dgut", "dmid", "drot", "dslu", "dwwl"):
+        text = open(f"{root}/{region}/world_{region}.txt").read()
+        for line in re.search(r"ROOMS\n(.*?)\nEND ROOMS", text, re.S).group(1).split("\n"):
+            name, exits = [p.strip() for p in line.split(" : ")][:2]
+            exits = exits.split(", ")
+            if line.endswith(": SHELTER"): shelters.add(name)
+            if len(exits) != rooms[name]["exits"]: problems.append(f"{name}: {len(exits)} connections for {rooms[name]['exits']} exits")
+            links[(region, name)] = exits
+        for name, spawner in re.findall(r"\)(\w+) : (\d+)-", text):
+            if name == "OFFSCREEN": continue
+            first = rooms[name]["exits"]
+            if not first <= int(spawner) < first + rooms[name]["dens"]: problems.append(f"{name}: creature in node {spawner}, which isn't a den")
+    for (region, name), exits in links.items():
+        for other in exits:
+            if other != "DISCONNECTED" and name not in links.get((region, other), []): problems.append(f"{name} leads to {other}, but not back")
+        # Go into a pipe heading right, and you should come out of the shelter's pipe heading right too.
+        if name in shelters and name in links.get((region, exits[0]), []):
+            towards = rooms[exits[0]]["headings"][links[(region, exits[0])].index(name)]
+            if towards == rooms[name]["headings"][0]: problems.append(f"{name}: its door is on the wrong side for the pipe from {exits[0]}")
+
+    print(f"{len(files)} rooms checked, {len(problems)} problems")
+    for p in problems: print(" ", p)
+    sys.exit(bool(problems))

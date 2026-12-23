@@ -5,8 +5,8 @@ CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
-Palette: 9
-FadePalette: 8, 0.22
+Palette: 74101
+FadePalette: 29, 0.214
 EffectColorA: 13
 EffectColorB: 18
 Effects: Flies-0.2-20-20, 

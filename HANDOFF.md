@@ -10,16 +10,20 @@ If you use Claude on the new PC, open it in this folder and ask it to read this 
 
 ## Where things stand
 
-- **Version 0.5.2 is built, but nobody has played it.** 0.5.1 was played on December 23, 2026, and 0.5.2 answers what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
-- **Playable:** 17 Gutterlands rooms, one karma gate, and 4 West Wall rooms ending in a stand-in tower. The Forebear climbs it, and the Heir starts at the top.
+- **Version 0.9.0 is built, but nobody has played it, or anything since 0.6.0.** 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Playable:** 17 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 4 West Wall rooms and 8 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
+- **0.6.0 added** the first part of the Middens, with a gate on each side, a toll and a merchant. Colours now change bit by bit, from the brown of Garbage Wastes at the start to the dusty colours of the wall.
+- **0.7.0 added** the start of milestone 7: the key, the deep gate, the Heir's own gate costs, a simple ending and the first part of the Rootdeep.
+- **0.8.0 added** the start of milestone 8: the great sluice, which changes the water in the low rooms for both slugcats, and the first part of the Sluiceworks.
+- **0.9.0 added** the start of milestone 9: a second tower to choose, and the first part of the East Wall.
 
 ### Next
 
-1. Install 0.5.2 and restart the Forebear. The rooms have changed shape, so his old spears and ropes may be in odd places.
-2. Play it and check whether any room is too dark to read.
-3. Then either build the other 33 or so Gutterlands rooms (milestone 5b) or stop at a smaller size, and move on to milestone 6.
+1. Install 0.9.0 and restart both campaigns. The rooms have changed shape, so his old spears and ropes may be in odd places.
+2. Play it and check whether any room is too dark to read, then go through the test lists under milestones 6 to 9.
+3. Carry on with milestones 6 to 9: the West Wall, and the rest of the Middens, the Rootdeep, the Sluiceworks and the East Wall. The other 33 or so Gutterlands rooms (milestone 5b) are still to do.
 4. Milestones 3, 4 and 5 in the outline have test lists with boxes still to tick.
 
 ## Setting up the other PC
@@ -91,20 +95,22 @@ Run these from the project folder.
 
 - The **work folder** can be any empty folder outside the project. The room check compares the finished rooms with what Rained left there, so redraw every room into a new work folder before checking them all.
 - For the tests, a Steam library somewhere else goes in `$env:STEAMAPPS`.
-- To see a room in the game's colours without starting the game: `RoomBuilder.exe preview <room> <folder of pictures> <palette image> <output image>`, then optionally a second palette and how much of it to mix in. The Gutterlands use palette 9 with 0.22 of palette 8. The palettes are in the game's `StreamingAssets\palettes`.
+- To see a room in the game's colours without starting the game: `RoomBuilder.exe preview <room> <folder of pictures> <palette image> <output image>`, then optionally a second palette and how much of it to mix in. With a second palette but no amount, each screen fades as it does in the game: use `mod\palettes\palette74101.png` and the game's palette 29, from its `StreamingAssets\palettes`. `tools/palettes.py` makes the first one.
 
 In the game, Dev Console has:
 
 - `downstream_history`: lists everything recorded, locked and inherited
 - `downstream_forebear finished west` (or `east`): ends the Forebear's story from anywhere
+- `downstream_key`: the five symbols that open the deep gate in this campaign
+- `downstream_sluice open` (or `shut`): sets the great sluice in this campaign
 - `downstream_give rope` (or `sail`): drops climbing gear
 - `downstream_wall`: goes to the old test wall. Only works in Outskirts
 
 ## How it fits together
 
-- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds and updrafts, `Towers/` is the lamp, and `Eras/` picks which version of the world each save uses.
+- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds and updrafts, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice and the water it changes, and `Eras/` picks which version of the world each save uses.
 - `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
-- `tools/RoomBuilder/`: `Gutterlands.cs` and `Slice.cs` hold the room layouts and creatures, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
+- `tools/RoomBuilder/`: `Gutterlands.cs`, `Middens.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
 
 A Forebear's history goes through three stages: **recording** in his own save, so dying undoes it, **locked** in the save slot when he lights the lamp, and **inherited** when an Heir's campaign starts. An Heir never sees a newer history until his campaign is restarted.
 
@@ -113,13 +119,15 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 - Nothing goes on the Steam Workshop until every milestone is done.
 - Any two regions share one connection at most.
 - Regions should feel organic and loop back on themselves, not run in a line or look like boxes.
-- The Gutterlands start out like Garbage Wastes, but aren't a copy of it. The dump keeps that look, and the drains, the rooftops and the works near the gate each have their own.
+- The Gutterlands start out like Garbage Wastes, but aren't a copy of it. The dump, the drains, the rooftops and the works near the gate are each built of different things.
+- Colours are one long blend for the Forebear, from the brown of Garbage Wastes to the dusty colours of whichever wall is nearer. Parts of a region don't get palettes of their own.
+- The Middens are open and rolling above ground, with scaffolding, and crooked burrows below. Every camp can be gone around.
 - Rooms are built from passages, with rock to go round, a second way through and pockets to find. How tight they are varies: a few are big and open, some are nearly all crawlways.
-- Exits open within 3 tiles of the edge of the screen, and nobody falls further than they can see. `check_rooms.py` checks both in the Gutterlands.
+- Exits open within 3 tiles of the edge of the screen, and nobody falls further than they can see. `check_rooms.py` checks both everywhere but the wall.
 - A shelter's door faces the way you arrive. The room tool turns it by itself, and `check_rooms.py` checks it.
 - Gear is explained by meeting it somewhere safe first, not with text.
 - The Heir ignores Downpour's "unlock all campaigns" setting on purpose.
-- The gate from the Gutterlands straight to the West Wall is a stand-in until the Middens go in between, and so is the tower.
+- Both towers are stand-ins until the real ones are built. If the Forebear lights both lamps, the last one counts.
 
 ## Things that cost time to find out
 

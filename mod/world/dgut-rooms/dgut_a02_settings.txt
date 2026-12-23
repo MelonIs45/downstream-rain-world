@@ -5,10 +5,10 @@ CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
-Palette: 9
-FadePalette: 8, 0.22, 0.22
+Palette: 74101
+FadePalette: 29, 0.114, 0.11
 EffectColorA: 13
 EffectColorB: 18
 Effects: Flies-0.2-20-20, 
-PlacedObjects: DangleFruit><210><610><0~0~2~3, DangleFruit><530><590><0~0~2~3, DangleFruit><930><270><0~0~2~3, DangleFruit><1410><270><0~0~2~3, DangleFruit><1890><330><0~0~2~3, DangleFruit><2490><210><0~0~2~3, 
+PlacedObjects: DangleFruit><210><610><0~0~2~3, DangleFruit><530><590><0~0~2~3, DangleFruit><930><270><0~0~2~3, DangleFruit><1410><270><0~0~2~3, DangleFruit><1890><330><0~0~2~3, DangleFruit><2490><210><0~0~2~3, DownstreamSluiceWater><0><0><-1~12, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

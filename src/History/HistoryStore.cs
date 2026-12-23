@@ -1,3 +1,4 @@
+using Downstream.Gate;
 using SlugBase.SaveData;
 
 namespace Downstream.History;
@@ -45,6 +46,7 @@ internal static class HistoryStore
 
         ForebearHistory history = Recording(forebear).Copy();
         history.Tower = tower;
+        history.Key = KeyPattern.For(forebear);
         history.Ropes = PlacedRopes.In(forebear).Ropes.ConvertAll(r => r.Copy());
         history.Scavengers = ScavengerStanding.Read(game);
         rainWorld.progression.miscProgressionData.GetSlugBaseData().Set(LockedKey, history);

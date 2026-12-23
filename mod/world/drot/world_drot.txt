@@ -1,0 +1,25 @@
+ROOMS
+GATE_DMID_DROT : DISCONNECTED, DROT_A01 : GATE
+DROT_A01 : GATE_DMID_DROT, DROT_A02, DROT_A03
+DROT_A02 : DROT_S01, DROT_C01, DROT_A01
+DROT_A03 : DROT_A01, DROT_B01
+DROT_B01 : DROT_C01, DROT_A03
+DROT_C01 : DROT_A02, DROT_B01, DROT_E01
+DROT_E01 : DROT_C01
+DROT_S01 : DROT_A02 : SHELTER
+END ROOMS
+
+CREATURES
+(DownstreamForebear)DROT_A01 : 3-Black
+(DownstreamForebear)DROT_A02 : 3-Spider-6
+(DownstreamForebear)DROT_B01 : 2-Salamander
+(DownstreamHeirWest)DROT_A01 : 3-Black
+(DownstreamHeirWest)DROT_A02 : 3-Red Centipede
+(DownstreamHeirWest)DROT_B01 : 2-Salamander
+(DownstreamHeirEast)DROT_A01 : 3-Black-2
+(DownstreamHeirEast)DROT_A02 : 3-Red Centipede
+(DownstreamHeirEast)DROT_B01 : 2-Salamander-2
+END CREATURES
+
+BAT MIGRATION BLOCKAGES
+END BAT MIGRATION BLOCKAGES

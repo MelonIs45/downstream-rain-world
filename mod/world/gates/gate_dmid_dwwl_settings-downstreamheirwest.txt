@@ -1,0 +1,13 @@
+Template: NONE
+DangerType: None
+RainIntensity: 0.5
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 13
+EffectColorA: 10
+EffectColorB: 8
+Effects: Fog-0.3-20-20, Desaturation-0.2-20-20, 
+PlacedObjects: 
+AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

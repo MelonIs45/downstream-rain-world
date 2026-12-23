@@ -34,6 +34,8 @@ internal sealed class Layout
     public readonly bool[,] Backing;
     public readonly List<Pipe> Pipes = new();
     public readonly List<(int X, int Y)> Cameras = new();
+    /// <summary>How far each screen is from the start of the journey (0) to the foot of the wall (1). Journey works these out.</summary>
+    public readonly List<double> Progress = new();
     public readonly List<(int X, int Y)> Spears = new();
     /// <summary>Lines for the room's settings file, already in the game's format.</summary>
     public readonly List<string> Placed = new();
@@ -45,6 +47,10 @@ internal sealed class Layout
     /// <summary>For shelters: which side the door is on.</summary>
     public bool DoorOnLeft;
     public bool Gate;
+    /// <summary>Out of reach of the rain.</summary>
+    public bool Dry;
+    /// <summary>What scavengers use the room for: SCAVOUTPOST for a toll, SCAVTRADER for a merchant, or nothing.</summary>
+    public string Tag = "";
 
     public Layout(string name, int width, int height)
     {
@@ -214,6 +220,18 @@ internal sealed class Layout
                 }
     }
 
+    /// <summary>For passages cut after the ground was finished: drops slopes that lost what they leaned on, then smooths the new steps.</summary>
+    public void Tidy()
+    {
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int x = 1; x < Width - 1; x++)
+                for (int y = 1; y < Height - 1; y++)
+                    if (Slope[x, y] && (Solid[x - 1, y] == Solid[x + 1, y] || Solid[x, y - 1] == Solid[x, y + 1])) Slope[x, y] = false;
+            if (pass == 0) SmoothSteps();
+        }
+    }
+
     /// <summary>A floating ledge with a tapered underside.</summary>
     public Layout Ledge(int left, int bottom, int right, int top)
     {
@@ -287,15 +305,20 @@ internal sealed class Layout
         Placed.Add($"{type}><{x * 20 + 10}><{y * 20 + 10}><{data}");
     }
 
+    /// <summary>The rows the water reaches instead: for the Heir if the great sluice stayed shut, and for everyone once it is open. -1 is dry.</summary>
+    public void Sluice(int drained, int flooded) => Placed.Add($"DownstreamSluiceWater><0><0><{drained}~{flooded}");
+
     public void PlaceSpear(int x, int y)
     {
         Used.Add((x, y));
         Spears.Add((x, y));
     }
 
-    /// <summary>Stops just inside the last tile, because the game includes whichever tile the corner is in.</summary>
-    public void PlaceUpdraft(int left, int bottom, int right, int top) =>
-        Placed.Add($"DownstreamUpdraft><{left * 20 + 1}><{bottom * 20 + 1}><{(right - left + 1) * 20 - 2}~{(top - bottom + 1) * 20 - 2}");
+    public void PlaceUpdraft(int left, int bottom, int right, int top) => PlaceArea("DownstreamUpdraft", left, bottom, right, top);
+
+    /// <summary>Marks a block of tiles. It stops just inside the last one, because the game includes whichever tile the corner is in.</summary>
+    public void PlaceArea(string type, int left, int bottom, int right, int top) =>
+        Placed.Add($"{type}><{left * 20 + 1}><{bottom * 20 + 1}><{(right - left + 1) * 20 - 2}~{(top - bottom + 1) * 20 - 2}");
 
     /// <summary>Outside the room counts as the nearest tile inside it, which is also how the game treats it.</summary>
     public static bool At(bool[,] layer, int x, int y)

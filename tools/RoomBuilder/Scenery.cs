@@ -7,7 +7,7 @@ using System.Text;
 namespace Downstream.RoomBuilder;
 
 /// <summary>What a region is built from. Rained draws the actual materials and plants.</summary>
-internal sealed class Style
+internal sealed record Style
 {
     /// <summary>The main material of the walls and floors, then the ones mixed in as patches.</summary>
     public string[] Walls = { };
@@ -17,6 +17,12 @@ internal sealed class Style
     public string[] Skin = { };
     /// <summary>Whether the back layers are piled up in heaps, rather than built of pillars and beams.</summary>
     public bool Heaped;
+    /// <summary>For heaps: whether anyone left signs and pipes in them.</summary>
+    public bool Signs = true;
+    /// <summary>For places far under the ground: the back wall has no holes in it, because there is no sky to see.</summary>
+    public bool Sealed;
+    /// <summary>Whether any sunlight falls in.</summary>
+    public bool Sunlit = true;
     /// <summary>Effect, strength from 0 to 100, layers, colour if it has one, and where it grows.</summary>
     public (string Name, int Strength, string Layers, string? Colour, Where Where)[] Effects = { };
     /// <summary>Large pieces for the back layers, with their size in tiles and where their middle is.</summary>
@@ -120,6 +126,120 @@ internal static class Scenery
         },
     };
 
+    /// <summary>Scavenger country: heaps of the biggest rubbish trodden into soil, with scaffolding, signs and lamps left by whoever lives here.</summary>
+    public static readonly Style Midden = new()
+    {
+        Walls = new[] { "Chaotic Stone", "LargeTrash", "Concrete" },
+        Back = new[] { "MegaTrash", "LargeTrash", "Scaffolding", "Chaotic Stone" },
+        Far = new[] { "LargeTrash", "Concrete", "MegaTrash" },
+        Skin = new[] { "Trash", "LargeTrash", "Chaotic Stone" },
+        Heaped = true,
+        Landmarks = new[] { ("Light Post", 1, 3, 0, 1), ("Big Sign", 3, 3, 1, 1), ("Crane House", 6, 6, 2, 2), ("cage", 5, 2, 2, 0), ("Larger Sign", 4, 5, 1, 2), ("Drill Head", 4, 7, 1, 3) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 60, "All", null, Where.Everywhere),
+            ("Rubble", 60, "All", null, Where.Floors),
+            ("Rain Moss", 20, "All", "Dead", Where.Everywhere),
+            ("Thorn Growers", 30, "2+3", "Dead", Where.Floors),
+            ("Grass", 25, "All", "Dead", Where.Floors),
+            ("Hang Roots", 35, "All", null, Where.Ceilings),
+            ("Chains", 25, "2+3", null, Where.Ceilings),
+            ("Wires", 30, "2+3", null, Where.Ceilings),
+        },
+    };
+
+    /// <summary>Under the heaps: a railway from before the rubbish, in brick and rusted plate.</summary>
+    public static readonly Style OldLine = new()
+    {
+        Walls = new[] { "3DBricks", "Concrete", "BigMetal" },
+        Back = new[] { "Bricks", "Concrete", "Small Pipes", "Tiled Stone" },
+        Far = new[] { "3DBricks", "Bricks", "Concrete" },
+        Landmarks = new[] { ("Light Post", 1, 3, 0, 1), ("machine box B", 3, 3, 1, 1), ("Crossbox B", 4, 4, 1, 1), ("Wall Exhaust", 3, 3, 1, 1), ("Big Wheel", 4, 4, 1, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 80, "All", null, Where.Everywhere),
+            ("Erode", 40, "All", null, Where.Everywhere),
+            ("Rubble", 50, "All", null, Where.Floors),
+            ("Hang Roots", 45, "All", null, Where.Ceilings),
+            ("Chains", 25, "2+3", null, Where.Ceilings),
+            ("Slime", 35, "All", null, Where.Everywhere),
+        },
+    };
+
+    /// <summary>Locks and culverts: thick poured walls, tide marks, moss and pipes wide enough to swim in.</summary>
+    public static readonly Style Locks = new()
+    {
+        Walls = new[] { "Concrete", "Tiled Stone", "RainStone" },
+        Back = new[] { "Tiled Stone", "Concrete", "Small Pipes", "BigMetal" },
+        Far = new[] { "Concrete", "RainStone", "Tiled Stone" },
+        Landmarks = new[] { ("Big Inwards Pipe", 3, 3, 1, 1), ("Big Wheel", 4, 4, 1, 1), ("Round Exhaust Open", 3, 3, 1, 1), ("Giant Screw", 4, 4, 1, 1), ("vent big hub", 6, 6, 2, 2) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 30, "All", null, Where.Everywhere),
+            ("Erode", 25, "All", null, Where.Everywhere),
+            ("Barnacles", 40, "All", null, Where.Everywhere),
+            ("Rain Moss", 50, "All", "Color1", Where.Everywhere),
+            ("Root Grass", 30, "All", "Color1", Where.Floors),
+            ("Chains", 30, "2+3", null, Where.Ceilings),
+            ("Hang Roots", 25, "All", null, Where.Ceilings),
+            ("Slime", 65, "All", null, Where.Everywhere),
+        },
+    };
+
+    /// <summary>The same, deep under the ground, where there is no daylight.</summary>
+    public static readonly Style Culverts = Locks with { Sealed = true, Sunlit = false };
+
+    /// <summary>The bottom of the world: bare rock and earth, with roots through all of it and pale things growing in the dark.</summary>
+    public static readonly Style Roots = new()
+    {
+        // No dirt, because Rained leaves holes in it that show as white specks.
+        Walls = new[] { "Chaotic Stone", "RainStone", "Concrete" },
+        Back = new[] { "Chaotic Stone", "RainStone", "Concrete" },
+        Far = new[] { "Chaotic Stone", "RainStone", "Concrete" },
+        Heaped = true,
+        Landmarks = new[] { ("Big Stone", 3, 3, 1, 1) },
+        Signs = false,
+        Sealed = true,
+        Sunlit = false,
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Erode", 30, "All", null, Where.Everywhere),
+            ("Rubble", 45, "All", null, Where.Floors),
+            ("Rain Moss", 35, "All", "Dead", Where.Everywhere),
+            ("Fungi Flowers", 40, "2+3", null, Where.Floors),
+            ("Root Grass", 45, "All", "Dead", Where.Floors),
+            ("Thick Roots", 60, "2+3", null, Where.Everywhere),
+            ("Hang Roots", 85, "All", null, Where.Ceilings),
+        },
+    };
+
+    /// <summary>Round the deep gate: the only thing down here that anybody built, and older than the rest.</summary>
+    public static readonly Style Temple = new()
+    {
+        Walls = new[] { "Temple Stone", "RainStone", "Chaotic Stone" },
+        Back = new[] { "Temple Stone", "RainStone" },
+        Far = new[] { "Temple Stone", "Chaotic Stone" },
+        Sealed = true,
+        Sunlit = false,
+        Landmarks = new[] { ("Big Temple Stone No Slopes", 4, 3, 1, 1), ("Big Stone Marked", 3, 3, 1, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Erode", 25, "All", null, Where.Everywhere),
+            ("Rubble", 20, "All", null, Where.Floors),
+            ("Lighthouse Flowers", 25, "2+3", null, Where.Floors),
+            ("Thick Roots", 30, "2+3", null, Where.Everywhere),
+            ("Hang Roots", 60, "All", null, Where.Ceilings),
+        },
+    };
+
+    /// <summary>Past the gate, where light comes in from somewhere else.</summary>
+    public static readonly Style Beyond = Temple with { Sunlit = true };
+
     public static readonly Style WestWall = new()
     {
         Walls = new[] { "SuperStructure", "BigMetal", "Standard", "Random Machines", "SuperStructure2" },
@@ -135,6 +255,40 @@ internal static class Scenery
             ("Wires", 30, "2+3", null, Where.Ceilings),
             ("Hang Roots", 20, "All", null, Where.Ceilings),
             ("Melt", 12, "All", null, Where.Everywhere),
+        },
+    };
+
+    /// <summary>The side that still works: clean panels and tiles, streaked where the water runs, with moss along the gutters.</summary>
+    public static readonly Style EastWall = new()
+    {
+        Walls = new[] { "Standard", "Tiled Stone", "SuperStructure", "BigMetal" },
+        Back = new[] { "Tiled Stone", "Standard", "Small Pipes" },
+        Far = new[] { "Standard", "Tiled Stone" },
+        Landmarks = new[] { ("Disc Antenna", 3, 3, 1, 1), ("Satellite Box", 5, 5, 2, 2), ("Round Exhaust Open", 3, 3, 1, 1), ("Crossbox A", 3, 3, 1, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 20, "All", null, Where.Everywhere),
+            ("Rain Moss", 35, "All", "Color1", Where.Everywhere),
+            ("Root Grass", 35, "All", "Color1", Where.Floors),
+            ("Hang Roots", 35, "All", null, Where.Ceilings),
+            ("Slime", 45, "All", null, Where.Everywhere),
+        },
+    };
+
+    /// <summary>Behind it: halls that somebody still sweeps, with no holes in the walls.</summary>
+    public static readonly Style EastHalls = EastWall with
+    {
+        Walls = new[] { "Tiled Stone", "Standard", "SuperStructure" },
+        Sealed = true,
+        Sunlit = false,
+        Landmarks = new[] { ("Big Fan", 3, 3, 1, 1), ("Crossbox A", 3, 3, 1, 1), ("Crossbox B", 4, 4, 1, 1), ("Disc Antenna", 3, 3, 1, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 12, "All", null, Where.Everywhere),
+            ("Wires", 25, "2+3", null, Where.Ceilings),
+            ("Slime", 20, "All", null, Where.Everywhere),
         },
     };
 
@@ -155,7 +309,7 @@ internal static class Scenery
                 {
                     // The room itself counts up from the bottom left.
                     int x = column - Left, y = room.Height - 1 - (row - Top);
-                    char shape = layer == 0 ? Front(room, x, y) : (style.Heaped ? HeapedBehind(room, x, y, layer) : Behind(room, x, y, layer)) ? '1' : '0';
+                    char shape = layer == 0 ? Front(room, x, y) : (style.Sealed && layer == 2) || (style.Heaped ? HeapedBehind(room, x, y, layer) : Behind(room, x, y, layer)) ? '1' : '0';
                     geometry[layer].Append(shape);
                     materials[layer].Append(shape == '0' ? '.' : (char)('a' + Array.IndexOf(names, layer == 0 && style.Skin.Length > 0 && DepthInside(room, x, y) <= 3 ? Pick(style.Skin, x, y, 7) : Pick(choices, x, y, layer))));
                 }
@@ -200,7 +354,7 @@ internal static class Scenery
         text.Append("},\n}\n");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text.ToString());
-        Lighting.Write(room, Left, Top, width, height, Path.ChangeExtension(path, ".light.png"));
+        Lighting.Write(room, Left, Top, width, height, Path.ChangeExtension(path, ".light.png"), style.Sunlit);
     }
 
     private static IEnumerable<(string Tile, int X, int Y, int Layer, string Fit)> Tiles(Layout room, Style style)
@@ -226,7 +380,7 @@ internal static class Scenery
             yield break;
         }
 
-        if (style.Heaped)
+        if (style.Heaped && style.Signs)
         {
             // Pipes standing up out of the heaps, and old signs left on whatever is behind.
             for (int x = 3; x < room.Width - 3; x++)
@@ -329,7 +483,19 @@ internal static class Scenery
         // Broken posts still standing in the rubbish.
         int post = Floor(x + salt, 17);
         if (Mod(x + salt, 17) < (layer == 1 ? 2 : 3) && Hash(post, layer, salt) % 5 < 2 && below < 9 + Hash(post, 3, salt) % 15) return true;
-        return roofed && layer == 2 && Smooth(x / 10.0, y / 8.0, salt + 13) > 0.42;
+        if (!roofed || layer != 2 || Smooth(x / 10.0, y / 8.0, salt + 13) <= 0.42) return false;
+        // The far wall crumbles away towards open sky, rather than stopping in a straight line.
+        int ragged = 1 + (int)(10 * Smooth(y / 3.0, 0.5, salt + 21));
+        for (int i = 1; i <= ragged; i++)
+            if (UnderSky(room, x - i, y) || UnderSky(room, x + i, y)) return false;
+        return true;
+    }
+
+    private static bool UnderSky(Layout room, int x, int y)
+    {
+        if (x < 0 || y < 0 || x >= room.Width) return false;
+        while (y < room.Height && !room.Solid[x, y]) y++;
+        return y >= room.Height;
     }
 
     /// <summary>How many tiles in from the nearest open space, up to 9. Open tiles are 0.</summary>

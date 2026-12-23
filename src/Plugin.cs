@@ -6,9 +6,11 @@ using BepInEx.Logging;
 using Downstream.CampaignMenu;
 using Downstream.Debugging;
 using Downstream.Eras;
+using Downstream.Gate;
 using Downstream.Gear;
 using Downstream.Heir;
 using Downstream.History;
+using Downstream.Sluice;
 using Downstream.Towers;
 
 // Lets the mod use the game's private members, which the PUBLIC reference exposes at build time.
@@ -25,7 +27,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     // Keep these in step with mod/modinfo.json.
     public const string Id = "ryan.downstream";
-    public const string Version = "0.5.2";
+    public const string Version = "0.9.0";
 
     private const string DevConsoleId = "slime-cubed.devconsole";
 
@@ -61,6 +63,11 @@ public sealed class Plugin : BaseUnityPlugin
             LizardDens.Apply();
             ScavengerStanding.Apply();
             Beacon.Apply();
+            GateTypes.Apply();
+            HeirGates.Apply();
+            SluiceWater.Apply();
+            GreatSluice.Apply();
+            WaterCreatures.Apply();
             TestWall.Apply();
             if (Chainloader.PluginInfos.ContainsKey(DevConsoleId)) DebugCommands.Register();
             Log.LogInfo($"Downstream {Version} ready");

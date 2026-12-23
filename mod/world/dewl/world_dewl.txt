@@ -1,0 +1,31 @@
+ROOMS
+GATE_DSLU_DEWL : DISCONNECTED, DEWL_A01 : GATE
+DEWL_A01 : DEWL_A02, DEWL_A03, GATE_DSLU_DEWL
+DEWL_A03 : DEWL_A04, DEWL_A01
+DEWL_A02 : DEWL_B01, DEWL_A04, DEWL_S01, DEWL_A01
+DEWL_A04 : DEWL_B01, DEWL_A02, DEWL_A03
+DEWL_B01 : DEWL_T01, DEWL_S02, DEWL_A02, DEWL_A04
+DEWL_T01 : DEWL_B01
+DEWL_S01 : DEWL_A02 : SHELTER
+DEWL_S02 : DEWL_B01 : SHELTER
+END ROOMS
+
+CREATURES
+(DownstreamForebear)DEWL_A01 : 3-Blue
+(DownstreamForebear)DEWL_A02 : 4-CicadaA-2
+(DownstreamForebear)DEWL_A03 : 2-Mouse-3
+(DownstreamForebear)DEWL_A04 : 3-Blue
+(DownstreamForebear)DEWL_B01 : 4-Cyan
+(DownstreamHeirWest)DEWL_A01 : 3-Blue
+(DownstreamHeirWest)DEWL_A03 : 2-White
+(DownstreamHeirWest)DEWL_A04 : 3-Mouse
+(DownstreamHeirWest)DEWL_B01 : 4-Blue
+(DownstreamHeirEast)DEWL_A01 : 3-Blue-2
+(DownstreamHeirEast)DEWL_A02 : 4-CicadaA
+(DownstreamHeirEast)DEWL_A03 : 2-Mouse-2
+(DownstreamHeirEast)DEWL_A04 : 3-Blue
+(DownstreamHeirEast)DEWL_B01 : 4-Cyan
+END CREATURES
+
+BAT MIGRATION BLOCKAGES
+END BAT MIGRATION BLOCKAGES

@@ -1,0 +1,48 @@
+ROOMS
+GATE_DGUT_DMID : DISCONNECTED, DMID_A01 : GATE
+DMID_A01 : DMID_A02, GATE_DGUT_DMID, DMID_A03
+DMID_A02 : DMID_B01, DMID_A04, DMID_A01
+DMID_A03 : DMID_A01, DMID_C01, DMID_S01
+DMID_A04 : DMID_B02, DMID_A05, DMID_A02, DMID_C02
+DMID_A05 : DMID_D01, DMID_A04, DMID_A06, DMID_C03
+DMID_A06 : DMID_B03, DMID_A05, GATE_DMID_DWWL : SCAVOUTPOST
+DMID_B01 : DMID_B02, DMID_A02
+DMID_B02 : DMID_B01, DMID_B03, DMID_A04
+DMID_B03 : DMID_S02, DMID_B02, DMID_A06
+DMID_C01 : DMID_A03, DMID_C02
+DMID_C02 : DMID_A04, DMID_C01, DMID_C03
+DMID_C03 : DMID_A05, DMID_C02, GATE_DMID_DROT
+DMID_D01 : DMID_A05 : SCAVTRADER
+DMID_S01 : DMID_A03 : SHELTER
+DMID_S02 : DMID_B03 : SHELTER
+GATE_DMID_DWWL : DMID_A06, DISCONNECTED : GATE
+GATE_DMID_DROT : DMID_C03, DISCONNECTED : GATE
+END ROOMS
+
+CREATURES
+(DownstreamForebear)DMID_A02 : 3-Pink
+(DownstreamForebear)DMID_A05 : 4-Green
+(DownstreamForebear)DMID_B01 : 2-CicadaB-2
+(DownstreamForebear)DMID_C01 : 2-Centipede
+(DownstreamForebear)DMID_C02 : 3-Salamander
+(DownstreamForebear)DMID_C03 : 3-Black
+(DownstreamForebear)DMID_A04 : 4-Scavenger-3
+(DownstreamForebear)DMID_A06 : 3-Scavenger-2
+(DownstreamForebear)OFFSCREEN : 0-Scavenger-12
+(DownstreamHeirWest)DMID_A02 : 3-White
+(DownstreamHeirWest)DMID_C01 : 2-Centipede
+(DownstreamHeirWest)DMID_C02 : 3-Salamander
+(DownstreamHeirWest)DMID_C03 : 3-Black
+(DownstreamHeirWest)DMID_A04 : 4-Scavenger-2
+(DownstreamHeirWest)OFFSCREEN : 0-Scavenger-7
+(DownstreamHeirEast)DMID_A02 : 3-Green
+(DownstreamHeirEast)DMID_A05 : 4-Yellow-2
+(DownstreamHeirEast)DMID_B01 : 2-CicadaB-3
+(DownstreamHeirEast)DMID_C01 : 2-Centipede-2
+(DownstreamHeirEast)DMID_C02 : 3-Salamander-2
+(DownstreamHeirEast)DMID_A04 : 4-Scavenger-3
+(DownstreamHeirEast)OFFSCREEN : 0-Scavenger-9
+END CREATURES
+
+BAT MIGRATION BLOCKAGES
+END BAT MIGRATION BLOCKAGES

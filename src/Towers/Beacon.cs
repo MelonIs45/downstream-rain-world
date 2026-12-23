@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Downstream.Gate;
 using Downstream.History;
 using RWCustom;
 using UnityEngine;
@@ -5,15 +7,18 @@ using UnityEngine;
 namespace Downstream.Towers;
 
 /// <summary>
-/// The signal lamp in the stand-in tower. When the Forebear stands by it for a moment it lights up,
-/// locks his history and unlocks the Heir. By the Heir's time it has gone out.
-/// The real tower replaces this in milestone 6.
+/// The signal lamp in either stand-in tower. When the Forebear stands by it for a moment it lights up,
+/// locks his history, unlocks the Heir and flashes the key until he leaves. By the Heir's time it has gone out.
+/// The real towers replace this in milestones 6 and 9.
 /// </summary>
 internal sealed class Beacon : UpdatableAndDeletable, IDrawable
 {
     private const float Reach = 45f;
     private const int TicksToLight = 80;
     private const float Height = 46f;
+    private const int FlashTicks = 44;
+    private const int GapTicks = 14;
+    private const int PauseTicks = 100;
 
     private static PlacedObject.Type placedType = null!;
 
@@ -23,6 +28,8 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
     private float glow;
     private float lastGlow;
     private LightSource? light;
+    private List<int>? key;
+    private int flashing;
 
     private Beacon(Vector2 foot) => this.foot = foot;
 
@@ -55,6 +62,8 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
             if (waited >= TicksToLight) Light();
         }
 
+        if (lit) flashing++;
+
         // It flickers up while he waits, then stays on.
         float target = lit ? Random.Range(0.92f, 1f) : 0.6f * waited / TicksToLight * Random.value;
         glow = Mathf.Lerp(glow, target, 0.12f);
@@ -73,6 +82,15 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
         }
     }
 
+    /// <summary>The symbol showing now, or -1 between flashes. It goes round for as long as he stays.</summary>
+    private int Showing()
+    {
+        if (key == null || flashing < 0) return -1;
+        int at = flashing % (key.Count * (FlashTicks + GapTicks) + PauseTicks);
+        int place = at / (FlashTicks + GapTicks);
+        return place < key.Count && at % (FlashTicks + GapTicks) < FlashTicks ? key[place] : -1;
+    }
+
     private bool IsAnyoneBeside()
     {
         foreach (AbstractCreature player in room.game.Players)
@@ -83,16 +101,20 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
     private void Light()
     {
         lit = true;
+        flashing = -PauseTicks;
+        key = KeyPattern.For(room.game.GetStorySession.saveState);
         room.PlaySound(SoundID.SS_AI_Give_The_Mark_Boom, Lamp, 0.5f, 1.4f);
-        bool saved = HistoryStore.Lock(room.game, Tower.West);
-        Plugin.Log.LogInfo($"The beacon is lit. History saved: {saved}");
+        // Whichever he lit last is the one that counts.
+        Tower tower = TowerRooms.At(room.abstractRoom.name);
+        bool saved = HistoryStore.Lock(room.game, tower);
+        Plugin.Log.LogInfo($"The {tower} beacon is lit. History saved: {saved}");
 
         HUD.TextPrompt? prompt = room.game.cameras[0].hud?.textPrompt;
         if (prompt == null) return;
         InGameTranslator translator = room.game.rainWorld.inGameTranslator;
         if (saved)
         {
-            prompt.AddMessage(translator.Translate("Far to the east, another light answers."), 20, 200, false, true);
+            prompt.AddMessage(translator.Translate(tower == Tower.East ? "Far to the west, a light answers that all is well." : "Far to the east, another light answers."), 20, 200, false, true);
             prompt.AddMessage(translator.Translate("What you left behind will last. The Heir can begin his descent."), 0, 280, false, true);
         }
         else prompt.AddMessage("Downstream could not save this. Restart the game and light the lamp again.", 20, 300, false, true);
@@ -106,6 +128,7 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
             new FSprite("pixel") { scaleX = 16f, scaleY = 4f, anchorY = 0f },
             new FSprite("pixel") { scaleX = 18f, scaleY = 18f, rotation = 45f },
             new FSprite("pixel") { scaleX = 11f, scaleY = 11f, rotation = 45f },
+            new FSprite(KeyPattern.Sprite(0)) { isVisible = false },
         };
         AddToContainer(sLeaser, rCam, null!);
     }
@@ -113,7 +136,11 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
     public void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
     {
         for (int i = 0; i < sLeaser.sprites.Length; i++)
-            sLeaser.sprites[i].SetPosition((i < 2 ? foot : Lamp) - camPos);
+            sLeaser.sprites[i].SetPosition((i < 2 ? foot : i < 4 ? Lamp : Lamp + new Vector2(0f, 62f)) - camPos);
+        int symbol = Showing();
+        sLeaser.sprites[4].isVisible = symbol >= 0;
+        if (symbol >= 0) sLeaser.sprites[4].element = Futile.atlasManager.GetElementWithName(KeyPattern.Sprite(symbol));
+        sLeaser.sprites[4].color = GateTypes.Warm;
         Color dark = rCam.currentPalette.blackColor;
         sLeaser.sprites[3].color = Color.Lerp(Color.Lerp(dark, rCam.currentPalette.fogColor, 0.35f), new Color(1f, 0.93f, 0.75f), Mathf.Lerp(lastGlow, glow, timeStacker));
         if (slatedForDeletetion || room != rCam.room) sLeaser.CleanSpritesAndRemove();

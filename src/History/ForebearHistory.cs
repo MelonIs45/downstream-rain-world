@@ -25,7 +25,7 @@ internal sealed class WallSpear
 /// <summary>What one Forebear left behind. This is saved, so change it with care and raise Version.</summary>
 internal sealed class ForebearHistory
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 4;
 
     /// <summary>Until walls are regions of their own, the limit applies to each region.</summary>
     public const int MaxSpearsPerRegion = 30;
@@ -35,6 +35,10 @@ internal sealed class ForebearHistory
     public List<WallSpear> Spears = new();
     /// <summary>Filled in when he reaches a tower. Until then his ropes are kept in <see cref="PlacedRopes"/>.</summary>
     public List<WallRope> Ropes = new();
+    /// <summary>The five symbols that open the deep gate, filled in when he reaches a tower. Added in version 3.</summary>
+    public List<int> Key = new();
+    /// <summary>Whether he left the great sluice open, which floods the low regions. Added in version 4.</summary>
+    public bool SluiceOpen;
     /// <summary>One for each shelter where he left something. Added in version 2.</summary>
     public List<Stash> Stashes = new();
     /// <summary>Rooms where he killed lizards. Added in version 2.</summary>
@@ -81,6 +85,8 @@ internal sealed class ForebearHistory
         Tower = Tower,
         Spears = Spears.Select(s => new WallSpear { Room = s.Room, X = s.X, Y = s.Y, Horizontal = s.Horizontal }).ToList(),
         Ropes = Ropes.Select(r => r.Copy()).ToList(),
+        Key = Key.ToList(),
+        SluiceOpen = SluiceOpen,
         Stashes = Stashes.Select(s => s.Copy()).ToList(),
         Dens = Dens.Select(d => d.Copy()).ToList(),
         Scavengers = Scavengers.Select(s => s.Copy()).ToList(),

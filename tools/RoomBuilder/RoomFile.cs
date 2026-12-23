@@ -6,9 +6,9 @@ using System.Text;
 namespace Downstream.RoomBuilder;
 
 /// <summary>The colours and weather of one era in one region.</summary>
-/// <param name="Fade">A second palette mixed into the first, and how much of it, from 0 to 1.</param>
+/// <param name="Along">The palette at the far end of the journey. How much of it is mixed in depends on how far along the room is.</param>
 /// <param name="PlantColours">The game's numbers for the two colours plants and signs are drawn in.</param>
-internal sealed record Look(string Suffix, int Palette, string Effects, (int Palette, double Amount)? Fade = null, (int A, int B)? PlantColours = null, bool Floods = false);
+internal sealed record Look(string Suffix, int Palette, string Effects, int? Along = null, (int A, int B)? PlantColours = null, bool Floods = false);
 
 /// <summary>Writes a room in the text format the game loads.</summary>
 internal static class RoomFile
@@ -39,7 +39,7 @@ internal static class RoomFile
         File.WriteAllText(path, string.Join("\r\n", new[]
         {
             "Template: NONE",
-            room.Shelter || room.Gate ? "DangerType: None" : look.Floods ? "DangerType: FloodAndRain" : "DangerType: Rain",
+            room.Shelter || room.Gate || room.Dry ? "DangerType: None" : look.Floods ? "DangerType: FloodAndRain" : "DangerType: Rain",
             "RainIntensity: 0.5",
             "CeilingDrips: 0",
             "Clouds: 0.2",
@@ -47,7 +47,7 @@ internal static class RoomFile
             "RandomItemDensity: 0",
             $"Palette: {look.Palette}",
             // One amount for each screen.
-            look.Fade is { } fade ? $"FadePalette: {fade.Palette}{string.Concat(room.Cameras.Select(_ => ", " + fade.Amount.ToString(CultureInfo.InvariantCulture)))}" : "",
+            look.Along is { } end ? $"FadePalette: {end}{string.Concat(room.Progress.Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : "",
             look.PlantColours is { } colours ? $"EffectColorA: {colours.A}\r\nEffectColorB: {colours.B}" : "",
             $"Effects: {look.Effects}",
             $"PlacedObjects: {string.Concat(room.Placed.Select(p => p + ", "))}",
@@ -76,7 +76,8 @@ internal static class RoomFile
             if (step > 0) return "1,3";
         }
         if (room.Solid[x, y]) return "1";
-        if (room.Slope[x, y]) return "2";
-        return (room.Thin[x, y] ? "3" : "0") + (room.VerticalPole[x, y] ? ",1" : "") + (room.HorizontalPole[x, y] ? ",2" : "") + (room.Backing[x, y] ? ",6" : "");
+        // Rained keeps a pole that crosses a slope, so the walls have to as well.
+        if (room.Slope[x, y] && !room.VerticalPole[x, y] && !room.HorizontalPole[x, y]) return "2";
+        return (room.Slope[x, y] ? "2" : room.Thin[x, y] ? "3" : "0") + (room.VerticalPole[x, y] ? ",1" : "") + (room.HorizontalPole[x, y] ? ",2" : "") + (room.Backing[x, y] ? ",6" : "");
     }
 }

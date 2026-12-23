@@ -19,11 +19,11 @@ internal static class Lighting
     /// <summary>One slanted beam: its middle, which way it leans, and its size, all in tiles.</summary>
     private readonly record struct Beam(double X, double Y, double Lean, double HalfWidth, double HalfLength, int Salt);
 
-    public static void Write(Layout room, int borderLeft, int borderTop, int levelWidth, int levelHeight, string path)
+    public static void Write(Layout room, int borderLeft, int borderTop, int levelWidth, int levelHeight, string path, bool sunlit)
     {
         int width = levelWidth * Tile + Margin, height = levelHeight * Tile + Margin;
         int salt = room.Name.Sum(c => c);
-        Beam[] beams = Beams(room, salt);
+        Beam[] beams = sunlit ? Beams(room, salt) : new Beam[0];
         int[,] ground = Ground(room);
 
         int stride = (width * 3 + 3) / 4 * 4;

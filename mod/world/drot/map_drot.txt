@@ -1,0 +1,16 @@
+GATE_DMID_DROT: 0><0><0><0><0><
+DROT_A01: 216><-60><216><-60><0><The Rootdeep
+DROT_A02: 558><-108><558><-108><0><The Rootdeep
+DROT_A03: 270><-264><270><-264><0><The Rootdeep
+DROT_B01: 612><-294><612><-294><0><The Rootdeep
+DROT_C01: 954><-228><954><-228><0><The Rootdeep
+DROT_E01: 1206><-300><1206><-300><0><The Rootdeep
+DROT_S01: 564><42><564><42><0><The Rootdeep
+Connection: GATE_DMID_DROT,DROT_A01,44,8,3,62,0,2
+Connection: DROT_A01,DROT_A02,64,9,3,12,0,2
+Connection: DROT_A01,DROT_A03,42,3,35,34,3,1
+Connection: DROT_A02,DROT_C01,132,13,3,21,0,2
+Connection: DROT_A02,DROT_S01,67,34,31,18,1,0
+Connection: DROT_A03,DROT_B01,64,8,3,13,0,2
+Connection: DROT_B01,DROT_C01,132,15,3,8,0,2
+Connection: DROT_C01,DROT_E01,64,8,3,62,0,2

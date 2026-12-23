@@ -1,4 +1,5 @@
 using Downstream.History;
+using Downstream.Towers;
 
 namespace Downstream.Eras;
 
@@ -29,7 +30,9 @@ internal static class Era
         else if (self.saveStateNumber == Slugcats.Heir)
         {
             ForebearHistory? history = HistoryStore.Inherit(self.progression.rainWorld, self);
-            self.currentTimelinePosition = history?.Tower == Tower.East ? HeirEast : HeirWest;
+            Tower tower = history?.Tower ?? Tower.West;
+            self.currentTimelinePosition = tower == Tower.East ? HeirEast : HeirWest;
+            self.denPosition = TowerRooms.Start(self.denPosition, tower);
         }
     }
 }

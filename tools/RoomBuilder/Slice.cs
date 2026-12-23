@@ -27,20 +27,26 @@ internal sealed class RegionPlan
 }
 
 /// <summary>
-/// The playable slice: the Gutterlands, one karma gate, and the foot of the West Wall with a stand-in tower on top.
-/// The gate joins them directly for now. The Middens will go in between in milestone 6.
+/// Everything playable so far: the Gutterlands, the Middens, the first of the Sluiceworks and the Rootdeep, and the start of both walls, each with a stand-in tower on top.
 /// </summary>
 internal static class Slice
 {
-    public const string GateName = "gate_dgut_dwwl";
+    public const string MiddensGate = "gate_dgut_dmid", WallGate = "gate_dmid_dwwl", DeepwayGate = "gate_dmid_drot", SluiceGate = "gate_dgut_dslu", EastGate = "gate_dslu_dewl";
+    /// <summary>Every karma gate, with what it costs to go through from the left and from the right.</summary>
+    public static readonly (string Name, int FromLeft, int FromRight)[] Gates = { (MiddensGate, 2, 1), (WallGate, 3, 2), (DeepwayGate, 1, 1), (SluiceGate, 3, 1), (EastGate, 3, 2) };
     public const string Forebear = "DownstreamForebear", HeirWest = "DownstreamHeirWest", HeirEast = "DownstreamHeirEast";
 
     public static List<RegionPlan> Build()
     {
-        Layout gate = Gate();
+        Layout middensGate = Gate(MiddensGate, "DGUT_C01", "DMID_A01"), wallGate = Gate(WallGate, "DMID_A06", "DWWL_A01"), deepwayGate = Gate(DeepwayGate, "DMID_C03", "DROT_A01"),
+            sluiceGate = Gate(SluiceGate, "DGUT_A09", "DSLU_A01"), eastGate = Gate(EastGate, "DSLU_D01", "DEWL_A01");
         var regions = new List<RegionPlan>
         {
-            Gutterlands.Region(gate),
+            Gutterlands.Region(middensGate, sluiceGate),
+            Sluiceworks.Region(sluiceGate, eastGate),
+            EastWall.Region(eastGate),
+            Middens.Region(middensGate, wallGate, deepwayGate),
+            Rootdeep.Region(deepwayGate),
             new()
             {
                 Code = "DWWL",
@@ -51,7 +57,7 @@ internal static class Slice
                     new("-downstreamheirwest", 13, "Fog-0.4-20-20, Desaturation-0.2-20-20, "),
                     new("-downstreamheireast", 14, "Fog-0.35-20-20, "),
                 },
-                Rooms = { (gate, 0, 0), (Foot(), 72, 0), (Climb(), 152, 40), (Shelter("dwwl_s01", "DWWL_B01"), 222, 40), (Tower(), 232, 92) },
+                Rooms = { (wallGate, 0, 0), (Foot(), 72, 0), (Climb(), 152, 40), (Shelter("dwwl_s01", "DWWL_B01"), 222, 40), (Tower(), 232, 92) },
                 Creatures =
                 {
                     (Forebear, "DWWL_A01", "{0}-Blue"),
@@ -64,6 +70,7 @@ internal static class Slice
             },
         };
         foreach (RegionPlan region in regions) FaceShelters(region);
+        Journey.Measure(regions, "dgut_a01", "dwwl_a01", "dewl_a01");
         return regions;
     }
 
@@ -114,15 +121,15 @@ internal static class Slice
     }
 
     /// <summary>Karma gates are drawn by the game at fixed places, so every gate has the same corridor and three doorways.</summary>
-    private static Layout Gate()
+    private static Layout Gate(string name, string leftRoom, string rightRoom)
     {
-        var room = new Layout(GateName, 48, 35) { Gate = true };
+        var room = new Layout(name, 48, 35) { Gate = true };
         room.Block(0, 0, 47, 34).Carve(4, 8, 43, 16);
         // Shallow recesses between the doors, above and below, and a shaft over each chamber for the machinery.
         foreach ((int left, int right) in new[] { (9, 13), (16, 22), (25, 31), (34, 38) }) room.Carve(left, 17, right, 17).Carve(left, 7, right, 7);
         room.Carve(18, 18, 20, 21).Carve(27, 18, 29, 21);
-        room.AddPipe(PipeKind.Exit, "DGUT_C01", 3, 8, -1, 0, 4);
-        room.AddPipe(PipeKind.Exit, "DWWL_A01", 44, 8, 1, 0, 4);
+        room.AddPipe(PipeKind.Exit, leftRoom, 3, 8, -1, 0, 4);
+        room.AddPipe(PipeKind.Exit, rightRoom, 44, 8, 1, 0, 4);
         room.Cameras.Add((-220, -1));
         room.Soften(1);
         return room;
@@ -145,7 +152,7 @@ internal static class Slice
         room.Place("DownstreamSailSeed", 42, 23);
         Fruit(room, (24, 11), (41, 18), (42, 10));
         room.PlaceSpear(27, 16);
-        room.AddPipe(PipeKind.Exit, GateName.ToUpperInvariant(), 3, 6, -1, 0, 4);
+        room.AddPipe(PipeKind.Exit, WallGate.ToUpperInvariant(), 3, 6, -1, 0, 4);
         room.AddPipe(PipeKind.Exit, "DWWL_B01", 46, 23, 1, 0, 6);
         room.AddPipe(PipeKind.Den, "", 46, 15, 1, 0, 5);
         room.Soften(5);
@@ -173,6 +180,7 @@ internal static class Slice
         room.Carve(8, 6, 53, 31).Block(29, 6, 38, 8).Block(8, 27, 20, 31).Block(47, 26, 53, 31).Block(44, 14, 53, 15);
         Pole(room, 42, 6, 17);
         room.Place("DownstreamBeacon", 33, 9);
+        room.Place("DownstreamKeyPainting", 33, 16);
         room.Place("DownstreamSailSeed", 49, 16);
         Fruit(room, (22, 28), (45, 28));
         room.AddPipe(PipeKind.Exit, "DWWL_B01", 7, 6, -1, 0, 6);
