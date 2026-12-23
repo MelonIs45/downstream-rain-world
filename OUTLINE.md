@@ -113,6 +113,10 @@ These codes don't clash with the game or your installed mods.
 | `DSTW` | Still Water, inside | After the first full version |
 | `DLAN` | Lantern, inside | After the first full version |
 
+### Draft map
+
+[docs/region-map.svg](docs/region-map.svg) shows how the regions connect. Any two regions share one connection at most. The dashed link from the Middens to the Cable Canopy is only a suggestion. Redraw it with `python tools/region_map.py`.
+
 ### Region sizes
 
 Each new region is sized against one from the base game. A screen is one camera view, which is the better measure of how much there is to draw and explore. Existing sizes were counted from the installed game's files. They include shelters but not gates.
