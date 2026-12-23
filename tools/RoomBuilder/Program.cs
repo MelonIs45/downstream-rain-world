@@ -22,14 +22,16 @@ internal static class Program
     /// </summary>
     private static int Main(string[] args)
     {
-        if (args.Length == 5 && args[0] == "preview")
+        if (args.Length is 5 or 7 && args[0] == "preview")
         {
-            SavePreview(args[1], args[2], args[3], args[4]);
+            using var palette = new Bitmap(args[3]);
+            if (args.Length == 7) Fade(palette, args[5], float.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture));
+            SavePreview(args[1], args[2], palette, args[4]);
             return 0;
         }
         if (args.Length != 2)
         {
-            Console.Error.WriteLine("Usage: RoomBuilder <mod folder> <scenery folder>\n       RoomBuilder preview <room> <folder of screens> <palette image> <output image>");
+            Console.Error.WriteLine("Usage: RoomBuilder <mod folder> <scenery folder>\n       RoomBuilder preview <room> <folder of screens> <palette image> <output image> [<palette to fade to> <amount from 0 to 1>]");
             return 1;
         }
         string mod = args[0];
@@ -63,12 +65,26 @@ internal static class Program
         return 0;
     }
 
+    /// <summary>Mixes one palette into another, as the game's FadePalette setting does.</summary>
+    private static void Fade(Bitmap palette, string otherPath, float amount)
+    {
+        using var other = new Bitmap(otherPath);
+        for (int x = 0; x < palette.Width; x++)
+            for (int y = 0; y < palette.Height; y++)
+            {
+                Color a = palette.GetPixel(x, y), b = other.GetPixel(x, y);
+                int Mix(int from, int to) => (int)(from + (to - from) * amount);
+                palette.SetPixel(x, y, Color.FromArgb(Mix(a.R, b.R), Mix(a.G, b.G), Mix(a.B, b.B)));
+            }
+    }
+
     /// <summary>Joins a room's screens and colours them the way the game would.</summary>
-    private static void SavePreview(string name, string folder, string palettePath, string outputPath)
+    private static void SavePreview(string name, string folder, Bitmap palette, string outputPath)
     {
         const int Step = 2, ImageWidth = 1400, ImageHeight = 800;
-        Layout room = Slice.Build().SelectMany(r => r.Rooms).Select(r => r.Room).Append(WestWallTest.Build()).First(r => r.Name == name);
-        using var palette = new Bitmap(palettePath);
+        Layout? known = Slice.Build().SelectMany(r => r.Rooms).Select(r => r.Room).Append(WestWallTest.Build()).FirstOrDefault(r => r.Name == name);
+        // For rooms from anywhere else, just show the first screen.
+        var room = known ?? new Layout(name, 1, 1) { Cameras = { (0, 0) } };
         int left = room.Cameras.Min(c => c.X), top = room.Cameras.Min(c => c.Y);
         using var sheet = new Bitmap((room.Cameras.Max(c => c.X) - left + ImageWidth) / Step, (room.Cameras.Max(c => c.Y) - top + ImageHeight) / Step);
         using var graphics = Graphics.FromImage(sheet);

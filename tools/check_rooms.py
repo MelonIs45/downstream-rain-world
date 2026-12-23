@@ -62,6 +62,61 @@ for path in files:
             if 0 <= s[0] < width and 0 <= s[1] < height and at(*s)[0] != "1": queue.append(s)
     for m in mouths:
         if m not in seen: problems.append(f"{name}: pipe at {m} can't be reached")
+    # Could a slugcat get from every pipe to every other with no gear? Deliberately a poor jumper: 3 tiles up and 6 across.
+    # The wall rooms are left out, because they are meant to need ropes or sails.
+    if name.startswith("dgut"):
+        water = int(open(path).read().split("\n")[1].split("|")[1])
+        free = lambda x, y: at(x, y)[0] not in "1"
+        def holds(x, y):
+            tile = at(x, y)
+            if not free(x, y): return False
+            tight = (not free(x-1, y) and not free(x+1, y)) or (not free(x, y-1) and not free(x, y+1))
+            return tile[0] in "24" or "1" in tile[1:] or "2" in tile[1:] or not free(x, y-1) or y <= water or tight
+        def moves(start):
+            x0, y0 = start
+            seen_air, air = {start}, deque([start])
+            while air:
+                x, y = air.popleft()
+                if (x, y) != start and holds(x, y): yield (x, y)
+                for nx, ny in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+                    if (nx, ny) in seen_air or not free(nx, ny): continue
+                    if ny > y0 + 3 or abs(nx - x0) > 6 + max(0, y0 - ny) // 2: continue
+                    seen_air.add((nx, ny)); air.append((nx, ny))
+        cache = {}
+        def reach(m):
+            done, queue = {m}, deque([m])
+            while queue:
+                spot = queue.popleft()
+                if spot not in cache: cache[spot] = list(moves(spot))
+                for s in cache[spot]:
+                    if s not in done: done.add(s); queue.append(s)
+            return done
+        # Creatures mostly don't jump, so what they stand on or climb has to touch all the way from their hole to a pipe.
+        for m in mouths:
+            if "4" in at(*ends[m])[1:] or m[1] <= water or at(m[0], m[1]-1)[0] != "1": continue
+            joined, queue = {m}, deque([m])
+            while queue:
+                x, y = queue.popleft()
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        s = (x+dx, y+dy)
+                        if s not in joined and holds(*s): joined.add(s); queue.append(s)
+            if not any(o in joined for o in mouths if o != m and "4" in at(*ends[o])[1:]): problems.append(f"{name}: the creatures at {m} can't walk or climb to any pipe")
+        ways = [m for m in mouths if "4" in at(*ends[m])[1:]]
+        for m in ways:
+            got = reach(m)
+            for other in ways:
+                if other not in got: problems.append(f"{name}: no way on foot from pipe {m} to pipe {other}")
+        # Anywhere he can fall into, he should be able to climb out of. Follow the moves backwards from one pipe.
+        everywhere, back = reach(ways[0]), {}
+        for spot in everywhere:
+            for s in cache[spot]: back.setdefault(s, []).append(spot)
+        out, queue = {ways[0]}, deque([ways[0]])
+        while queue:
+            for s in back.get(queue.popleft(), []):
+                if s not in out: out.add(s); queue.append(s)
+        trapped = sorted(everywhere - out)
+        if trapped: problems.append(f"{name}: {len(trapped)} spots with no way out, such as {trapped[:4]}")
     settings = open(path[:-4] + "_settings.txt").read()
     for kind, px, py in re.findall(r"(\w+)><([\d.]+)><([\d.]+)><", settings.split("PlacedObjects:")[1].split("\n")[0]):
         x, y = int(float(px)) // 20, int(float(py)) // 20

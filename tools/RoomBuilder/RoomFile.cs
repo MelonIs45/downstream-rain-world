@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -5,7 +6,9 @@ using System.Text;
 namespace Downstream.RoomBuilder;
 
 /// <summary>The colours and weather of one era in one region.</summary>
-internal sealed record Look(string Suffix, int Palette, string Effects);
+/// <param name="Fade">A second palette mixed into the first, and how much of it, from 0 to 1.</param>
+/// <param name="PlantColours">The game's numbers for the two colours plants and signs are drawn in.</param>
+internal sealed record Look(string Suffix, int Palette, string Effects, (int Palette, double Amount)? Fade = null, (int A, int B)? PlantColours = null, bool Floods = false);
 
 /// <summary>Writes a room in the text format the game loads.</summary>
 internal static class RoomFile
@@ -36,19 +39,22 @@ internal static class RoomFile
         File.WriteAllText(path, string.Join("\r\n", new[]
         {
             "Template: NONE",
-            room.Shelter || room.Gate ? "DangerType: None" : "DangerType: Rain",
+            room.Shelter || room.Gate ? "DangerType: None" : look.Floods ? "DangerType: FloodAndRain" : "DangerType: Rain",
             "RainIntensity: 0.5",
             "CeilingDrips: 0",
             "Clouds: 0.2",
             "Grime: 0.4",
             "RandomItemDensity: 0",
             $"Palette: {look.Palette}",
+            // One amount for each screen.
+            look.Fade is { } fade ? $"FadePalette: {fade.Palette}{string.Concat(room.Cameras.Select(_ => ", " + fade.Amount.ToString(CultureInfo.InvariantCulture)))}" : "",
+            look.PlantColours is { } colours ? $"EffectColorA: {colours.A}\r\nEffectColorB: {colours.B}" : "",
             $"Effects: {look.Effects}",
             $"PlacedObjects: {string.Concat(room.Placed.Select(p => p + ", "))}",
             room.OpenBorder
                 ? "AmbientSounds: OMNI><AM_ENV-NatWind.ogg><838><650><0.45><1, OMNI><AM_ENV-LightWind.ogg><660><650><0.42><0.9, "
                 : "AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, ",
-        }) + "\r\n");
+        }.Where(line => line != "")) + "\r\n");
     }
 
     private static string Tiles(Layout room)

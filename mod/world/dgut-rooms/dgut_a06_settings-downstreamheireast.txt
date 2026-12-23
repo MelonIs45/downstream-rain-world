@@ -1,0 +1,13 @@
+Template: NONE
+DangerType: FloodAndRain
+RainIntensity: 0.5
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 14
+EffectColorA: 13
+EffectColorB: 18
+Effects: Fog-0.35-20-20, 
+PlacedObjects: DangleFruit><1130><310><0~0~2~3, DangleFruit><2790><270><0~0~2~3, 
+AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -65,6 +66,7 @@ internal sealed class Layout
     {
         Fill(Solid, left, bottom, right, top, false);
         Fill(Backing, left, bottom, right, top);
+        Fill(Slope, left, bottom, right, top, false);
         return this;
     }
 
@@ -72,6 +74,110 @@ internal sealed class Layout
     {
         Fill(Solid, left, bottom, right, top);
         return this;
+    }
+
+    /// <summary>Opens the space between a floor line and a ceiling line. Each line is a set of points, joined up. The floor row is the first open one.</summary>
+    public Layout Cave((int X, int Y)[] floor, (int X, int Y)[] ceiling)
+    {
+        for (int x = floor[0].X; x <= floor[floor.Length - 1].X; x++)
+        {
+            int bottom = Along(floor, x), top = Along(ceiling, x);
+            if (top >= bottom) Carve(x, bottom, x, top);
+        }
+        return this;
+    }
+
+    /// <summary>The same, turned on its side: a left wall and a right wall, each written as (row, column).</summary>
+    public Layout Chimney((int Y, int X)[] left, (int Y, int X)[] right)
+    {
+        for (int y = left[0].Y; y <= left[left.Length - 1].Y; y++) Carve(Along(left, y), y, Along(right, y), y);
+        return this;
+    }
+
+    private static int Along((int At, int Value)[] line, int at)
+    {
+        for (int i = 1; i < line.Length; i++)
+            if (at <= line[i].At)
+                return (int)Math.Round(line[i - 1].Value + (line[i].Value - line[i - 1].Value) * (at - line[i - 1].At) / (double)(line[i].At - line[i - 1].At));
+        return line[line.Length - 1].Value;
+    }
+
+    /// <summary>Cuts a pipe into the first wall met when heading from an open tile in one direction.</summary>
+    public void Door(PipeKind kind, string target, int x, int y, int stepX, int stepY, int length = 5)
+    {
+        y = OutOfGround(x, y);
+        // Keep going until the wall is flat, or the pipe would open on two sides.
+        while (!Solid[x, y] || !Solid[x + stepY, y + stepX] || !Solid[x - stepY, y - stepX])
+        {
+            Carve(x, y, x, y);
+            (x, y) = (x + stepX, y + stepY);
+        }
+        while (length > 3 && !Fits(x + stepX * (length - 1), y + stepY * (length - 1))) length--;
+        for (int i = 0; i < length; i++)
+        {
+            int px = x + stepX * i, py = y + stepY * i;
+            if (!Fits(px, py) || !Solid[px, py] || (i > 0 && (!Solid[px + stepY, py + stepX] || !Solid[px - stepY, py - stepX])))
+                throw new InvalidOperationException($"{Name}: no room for the door to {target} at {px},{py}");
+        }
+        AddPipe(kind, target, x, y, stepX, stepY, length);
+    }
+
+    /// <summary>Sloping ground is hard to place things on by eye, so anything a few tiles under it is lifted out.</summary>
+    private int OutOfGround(int x, int y)
+    {
+        for (int up = 0; up <= 4; up++)
+            if (!Solid[x, y + up]) return y + up;
+        throw new InvalidOperationException($"{Name}: {x},{y} is deep inside a wall");
+    }
+
+    /// <summary>Puts something down on the ground near a spot.</summary>
+    public (int X, int Y) OnGround(int x, int y)
+    {
+        y = OutOfGround(x, y);
+        while (!Solid[x, y - 1]) y--;
+        return (x, y);
+    }
+
+    private bool Fits(int x, int y) => x >= 1 && y >= 1 && x < Width - 1 && y < Height - 1;
+
+    /// <summary>Hangs fruit a little below whatever is above each spot.</summary>
+    public void Fruit(params (int X, int Y)[] spots)
+    {
+        foreach ((int x, int from) in spots)
+        {
+            int y = OutOfGround(x, from);
+            while (y < Height && !Solid[x, y]) y++;
+            if (y >= Height) throw new InvalidOperationException($"{Name}: nothing for fruit to hang from above {x},{from}");
+            Place("DangleFruit", x, Math.Max(OutOfGround(x, from), y - 5), "0~0~2~3");
+        }
+    }
+
+    private bool TouchesPipe(int x, int y) => Pipes.Any(p => p.Path.Any(t => Math.Abs(t.X - x) + Math.Abs(t.Y - y) <= 1));
+
+    /// <summary>Cuts a crawlway through finished ground, and clears away any slope that loses what it leaned on.</summary>
+    public Layout Tunnel(int left, int bottom, int right, int top)
+    {
+        Carve(left, bottom, right, top);
+        for (int x = Math.Max(1, left - 1); x <= right + 1; x++)
+            for (int y = Math.Max(1, bottom - 1); y <= top + 1; y++)
+                if (Slope[x, y] && (Solid[x - 1, y] == Solid[x + 1, y] || Solid[x, y - 1] == Solid[x, y + 1])) Slope[x, y] = false;
+        return this;
+    }
+
+    /// <summary>Turns every single step up or down into a slope, so uneven ground can be walked.</summary>
+    public void SmoothSteps()
+    {
+        foreach (int up in new[] { 1, -1 })
+            for (int x = 1; x < Width - 1; x++)
+                for (int y = 1; y < Height - 1; y++)
+                {
+                    if (!IsOpen(x, y) || !Solid[x, y - up] || Solid[x, y + up] || VerticalPole[x, y] || HorizontalPole[x, y] || Used.Contains((x, y))) continue;
+                    bool left = Solid[x - 1, y], right = Solid[x + 1, y];
+                    int side = left ? -1 : 1;
+                    if (left == right || Solid[x + side, y + up]) continue;
+                    if (TouchesPipe(x, y)) continue;
+                    Slope[x, y] = true;
+                }
     }
 
     /// <summary>A floating ledge with a tapered underside.</summary>
@@ -112,7 +218,7 @@ internal sealed class Layout
                 if (inside && i == size - 1 && !Solid[tx + side, ty]) return false;
                 if (inside && (VerticalPole[tx, ty] || HorizontalPole[tx, ty])) return false;
                 if (inside && Used.Contains((tx, ty))) return false;
-                if (Pipes.Any(p => p.Mouth == (tx, ty) || p.Mouth == (tx + side, ty))) return false;
+                if (Pipes.Any(p => p.Mouth == (tx, ty) || p.Mouth == (tx + side, ty)) || (inside && TouchesPipe(tx, ty))) return false;
             }
         // The slope needs open air above its upper end.
         if (Solid[x, y + up * size]) return false;

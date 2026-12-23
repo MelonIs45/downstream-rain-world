@@ -13,13 +13,17 @@ internal sealed class Style
     public string[] Walls = { };
     public string[] Back = { };
     public string[] Far = { };
+    /// <summary>What lies on the surface of the walls and floors, if it differs from what is inside them.</summary>
+    public string[] Skin = { };
+    /// <summary>Whether the back layers are piled up in heaps, rather than built of pillars and beams.</summary>
+    public bool Heaped;
     /// <summary>Effect, strength from 0 to 100, layers, colour if it has one, and where it grows.</summary>
     public (string Name, int Strength, string Layers, string? Colour, Where Where)[] Effects = { };
     /// <summary>Large pieces for the back layers, with their size in tiles and where their middle is.</summary>
     public (string Tile, int Width, int Height, int MiddleX, int MiddleY)[] Landmarks = { };
 }
 
-internal enum Where { Everywhere, Floors, Ceilings }
+internal enum Where { Everywhere, Floors, Ceilings, DeepInside }
 
 /// <summary>
 /// Dresses a layout in three layers and saves it as data for rained.lua, which turns it into a level and renders it.
@@ -30,21 +34,28 @@ internal static class Scenery
     // The border the level editor keeps around a room: left, top, right, bottom.
     private const int Left = 12, Top = 3, Right = 12, Bottom = 5;
 
+    /// <summary>After the game's own Garbage Wastes: heaps of rubbish and broken concrete, black inside, with rust and dead growth on top.</summary>
     public static readonly Style Gutterlands = new()
     {
-        Walls = new[] { "Concrete", "Tiled Stone", "Bricks", "Small Pipes", "Chaotic Stone" },
-        Back = new[] { "Tiled Stone", "Dense Pipes", "Concrete", "Bricks" },
-        Far = new[] { "Standard", "Concrete", "Small Pipes" },
-        Landmarks = new[] { ("Huge Fan", 10, 6, 4, 2), ("Big Wheel", 4, 4, 1, 1), ("Round Exhaust Open", 3, 3, 1, 1), ("Strange Window", 5, 3, 2, 1) },
+        Walls = new[] { "Concrete", "Chaotic Stone", "Bricks" },
+        Back = new[] { "Concrete", "LargeTrash", "Chaotic Stone", "Trash" },
+        Far = new[] { "Concrete", "Chaotic Stone", "Bricks", "LargeTrash" },
+        Skin = new[] { "LargeTrash", "Trash", "Concrete" },
+        Heaped = true,
+        Landmarks = new[] { ("Big Head", 4, 4, 1, 1), ("Turbine Platform", 4, 2, 1, 0), ("Big Sign", 3, 3, 1, 1), ("machine box A", 4, 2, 1, 0), ("Big Wheel", 4, 4, 1, 1) },
+        // In the order the game's own rooms use: the black goes on first and the slime last.
         Effects = new (string, int, string, string?, Where)[]
         {
-            ("Erode", 35, "All", null, Where.Everywhere),
-            ("Slime", 60, "All", null, Where.Everywhere),
-            ("Hang Roots", 45, "All", null, Where.Ceilings),
-            ("Moss Wall", 40, "2+3", "Color2", Where.Everywhere),
-            ("Fern", 25, "1+2", "Color2", Where.Floors),
-            ("Grass", 85, "All", "Color2", Where.Floors),
-            ("Melt", 25, "All", null, Where.Everywhere),
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 45, "All", null, Where.Everywhere),
+            ("Rain Moss", 45, "All", "Dead", Where.Everywhere),
+            ("Rubble", 35, "All", null, Where.Floors),
+            ("Arm Growers", 30, "2+3", "Color2", Where.Floors),
+            ("Thorn Growers", 22, "2+3", "Dead", Where.Floors),
+            ("Grass", 45, "All", "Color2", Where.Floors),
+            ("Hang Roots", 50, "All", null, Where.Ceilings),
+            ("Wires", 35, "All", null, Where.Ceilings),
+            ("Slime", 55, "All", null, Where.Everywhere),
         },
     };
 
@@ -56,6 +67,7 @@ internal static class Scenery
         Landmarks = new[] { ("Satellite Box", 5, 5, 2, 2), ("Big Fan", 3, 3, 1, 1), ("Huge Fan", 10, 6, 4, 2), ("Crossbox A", 3, 3, 1, 1) },
         Effects = new (string, int, string, string?, Where)[]
         {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
             ("Rust", 70, "All", null, Where.Everywhere),
             ("Erode", 30, "All", null, Where.Everywhere),
             ("Rubble", 30, "1+2", null, Where.Floors),
@@ -70,7 +82,7 @@ internal static class Scenery
         int width = room.Width + Left + Right, height = room.Height + Top + Bottom;
         var geometry = new StringBuilder[3];
         var materials = new StringBuilder[3];
-        string[] names = style.Walls.Concat(style.Back).Concat(style.Far).Distinct().ToArray();
+        string[] names = style.Walls.Concat(style.Back).Concat(style.Far).Concat(style.Skin).Distinct().ToArray();
         for (int layer = 0; layer < 3; layer++)
         {
             geometry[layer] = new StringBuilder();
@@ -82,9 +94,9 @@ internal static class Scenery
                 {
                     // The room itself counts up from the bottom left.
                     int x = column - Left, y = room.Height - 1 - (row - Top);
-                    char shape = layer == 0 ? Front(room, x, y) : Behind(room, x, y, layer) ? '1' : '0';
+                    char shape = layer == 0 ? Front(room, x, y) : (style.Heaped ? HeapedBehind(room, x, y, layer) : Behind(room, x, y, layer)) ? '1' : '0';
                     geometry[layer].Append(shape);
-                    materials[layer].Append(shape == '0' ? '.' : (char)('a' + Array.IndexOf(names, Pick(choices, x, y, layer))));
+                    materials[layer].Append(shape == '0' ? '.' : (char)('a' + Array.IndexOf(names, layer == 0 && style.Skin.Length > 0 && DepthInside(room, x, y) <= 3 ? Pick(style.Skin, x, y, 7) : Pick(choices, x, y, layer))));
                 }
                 geometry[layer].Append('\n');
                 materials[layer].Append('\n');
@@ -127,6 +139,7 @@ internal static class Scenery
         text.Append("},\n}\n");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text.ToString());
+        Lighting.Write(room, Left, Top, width, height, Path.ChangeExtension(path, ".light.png"));
     }
 
     private static IEnumerable<(string Tile, int X, int Y, int Layer, string Fit)> Tiles(Layout room, Style style)
@@ -150,6 +163,24 @@ internal static class Scenery
             yield return ("GateChamber", 19, 12, 3, "geometry");
             yield return ("GateChamber", 27, 12, 3, "geometry");
             yield break;
+        }
+
+        if (style.Heaped)
+        {
+            // Pipes standing up out of the heaps, and old signs left on whatever is behind.
+            for (int x = 3; x < room.Width - 3; x++)
+                for (int y = 1; y < room.Height - 1; y++)
+                {
+                    if (Layout.At(room.Solid, x, y)) continue;
+                    int roll = Hash(x, y, room.Name.Sum(c => c));
+                    if (HeapedBehind(room, x, y, 1)) { if (roll % 45 == 0) yield return ("Small Asian Sign", x, y, 2, "geometry"); }
+                    else if (HeapedBehind(room, x, y - 1, 1) && roll % 9 == 0)
+                    {
+                        int length = 4 + roll / 9 % 13;
+                        for (int i = 0; i < length && y + i < room.Height && !room.Solid[x, y + i]; i++) yield return ("Vertical Pipe", x, y + i, 2, "geometry");
+                    }
+                    else if (HeapedBehind(room, x, y, 2) && roll % 70 == 0) yield return ("Small Asian Sign", x, y, 3, "geometry");
+                }
         }
 
         // One landmark for roughly every half screen, where there is a clear stretch of back wall for it.
@@ -218,6 +249,36 @@ internal static class Scenery
         return Hash(column, row, 11 + layer) % 100 < (layer == 1 ? 38 : 30);
     }
 
+    /// <summary>Rubbish banked up behind the floors and hanging from the ceilings, with a cracked wall far behind if the room has a roof.</summary>
+    private static bool HeapedBehind(Layout room, int x, int y, int layer)
+    {
+        if (Layout.At(room.Solid, x, y)) return true;
+        int salt = room.Name.Sum(c => c) + layer * 31;
+        int below = 1, above = 1;
+        while (below < 40 && y - below >= 0 && !Layout.At(room.Solid, x, y - below)) below++;
+        while (y + above < room.Height && !Layout.At(room.Solid, x, y + above)) above++;
+        bool roofed = y + above < room.Height;
+
+        double heap = layer == 1 ? 1 + 9 * Smooth(x / 6.0, (y - below) / 9.0, salt) : 3 + 16 * Smooth(x / 9.0, (y - below) / 9.0, salt);
+        if (below <= heap) return true;
+        if (roofed && above <= (layer == 1 ? 5 : 8) * Smooth(x / 5.0, (y + above) / 9.0, salt + 7)) return true;
+
+        // Broken posts still standing in the rubbish.
+        int post = Floor(x + salt, 17);
+        if (Mod(x + salt, 17) < (layer == 1 ? 2 : 3) && Hash(post, layer, salt) % 5 < 2 && below < 9 + Hash(post, 3, salt) % 15) return true;
+        return roofed && layer == 2 && Smooth(x / 10.0, y / 8.0, salt + 13) > 0.42;
+    }
+
+    /// <summary>How many tiles in from the nearest open space, up to 9. Open tiles are 0.</summary>
+    private static int DepthInside(Layout room, int x, int y)
+    {
+        for (int depth = 0; depth < 9; depth++)
+            for (int i = -depth; i <= depth; i++)
+                if (!Layout.At(room.Solid, x + i, y + depth) || !Layout.At(room.Solid, x + i, y - depth)
+                    || !Layout.At(room.Solid, x + depth, y + i) || !Layout.At(room.Solid, x - depth, y + i)) return depth;
+        return 9;
+    }
+
     /// <summary>Mostly the first material, with blocks of the others.</summary>
     private static string Pick(string[] choices, int x, int y, int layer)
     {
@@ -229,6 +290,12 @@ internal static class Scenery
     /// <summary>0 to 9, in soft patches.</summary>
     private static char Strength(Layout room, int x, int y, int strength, Where where, int salt)
     {
+        if (where == Where.DeepInside)
+        {
+            // Ragged at the edge, and complete a few tiles in.
+            double inside = DepthInside(room, x, y) - 1 - 2.2 * Smooth(x / 3.0, y / 3.0, salt);
+            return (char)('0' + (int)Math.Max(0, Math.Min(9, inside * 4)));
+        }
         if (where != Where.Everywhere)
         {
             int step = where == Where.Floors ? -1 : 1;
@@ -243,7 +310,7 @@ internal static class Scenery
         return (char)('0' + Math.Max(0, Math.Min(9, value)));
     }
 
-    private static double Smooth(double x, double y, int salt)
+    internal static double Smooth(double x, double y, int salt)
     {
         int left = (int)Math.Floor(x), bottom = (int)Math.Floor(y);
         double fx = x - left, fy = y - bottom;
@@ -254,7 +321,7 @@ internal static class Scenery
     private static int Floor(int value, int size) => (int)Math.Floor(value / (double)size);
     private static int Mod(int value, int size) => ((value % size) + size) % size;
 
-    private static int Hash(int a, int b, int c)
+    internal static int Hash(int a, int b, int c)
     {
         unchecked
         {

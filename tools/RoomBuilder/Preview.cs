@@ -20,7 +20,7 @@ internal static class Preview
                 Color result = sky;
                 if (pixel.R != 255 || pixel.G != 255)
                 {
-                    int value = pixel.R - 1;
+                    int value = Math.Max(0, pixel.R - 1);
                     bool lit = value >= 90;
                     value %= 90;
                     int depth = value % 30, facing = value / 30;

@@ -16,6 +16,9 @@ levels=()
 for room in "$@"; do
     # Rained reports success even when it fails, so look for what it should have made.
     [ "$work/levels/$room.txt" -nt "$work/rooms.txt" ] || { echo "No level was built for $room" >&2; exit 1; }
+    # Rained's scripts can't set the sunlight, so put it in the finished level. The angle is the one most of the game's rooms are near.
+    sed -i 's/#lightAngle: 180/#lightAngle: 150/; s/#flatness: 1\b/#flatness: 8/' "$work/levels/$room.txt"
+    cp "$work/scene/$room.light.png" "$work/levels/$room.png"
     levels+=("$work/levels/$room.txt")
 done
 "$rained/Rained.Console.exe" --no-autoloads --threads 6 --render "${levels[@]}" > "$work/render.txt" 2>&1 || true

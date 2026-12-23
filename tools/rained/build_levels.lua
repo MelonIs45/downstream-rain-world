@@ -56,7 +56,7 @@ for name in rained.scriptParams["rooms"]:gmatch("[^,]+") do
 
     for _, wanted in ipairs(room.effects) do
         local effect = rained.effects.newEffect(wanted.name)
-        effect:setOption("Layers", wanted.layers)
+        if wanted.layers ~= "" then effect:setOption("Layers", wanted.layers) end
         if wanted.colour then effect:setOption("Color", wanted.colour) end
         local strength = rows(wanted.strength)
         for y = 0, room.height - 1 do

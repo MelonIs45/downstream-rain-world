@@ -102,7 +102,7 @@ These codes don't clash with the game or your installed mods.
 
 | Code | Region | First needed |
 | --- | --- | --- |
-| `DGUT` | Gutterlands | Milestone 5 |
+| `DGUT` | Gutterlands | Milestone 5, 5b (the rest) |
 | `DWWL` | West Wall | Milestone 4 (test rooms), 5 (Skirt), 6 (the rest) |
 | `DROT` | The Rootdeep | Milestone 7 |
 | `DMID` | The Middens | Milestone 6 |
@@ -279,14 +279,14 @@ To test:
 **Pass:** climbing up and gliding down are both fun with no goal.
 
 ### 5. A small complete slice
-Built in 0.5.0. Not tried in the game yet.
+Built in 0.5.0. In the game on Dec 23, 2026, the Forebear reached the tower and the lamp saved his history.
 
 - [x] Gutterlands and the West Wall's Skirt, in both eras: ten rooms, with their own maps
 - [x] Three kinds of creature (lizards, scavengers, and what moves into an emptied den), one karma gate, two shelters
 - [x] Five recorded changes: spears, ropes, a stash, a lizard den, scavenger reputation
 - [x] A stand-in tower at the top that locks history and unlocks the Heir
 
-The way up: `DGUT_A01` → terraces `A02` (shelter `S01`) → drain `A03` (scavenger camp `A04`) → `GATE_DGUT_DWWL` → foot of the wall `DWWL_A01` → the climb `B01` (shelter `S01`) → tower `T01`.
+The way up at first was one straight path of ten rooms. Milestone 5b replaces its Gutterlands half. On the wall: `GATE_DGUT_DWWL` → foot `DWWL_A01` → the climb `B01` (shelter `S01`) → tower `T01`.
 
 - **Stand-ins:** the gate joins the Gutterlands straight to the West Wall until the Middens go in between (milestone 6). The Heir starts in the stand-in tower, so the way down can be tested early.
 - **Learning the gear:** ropes first turn up in the drain. The first sail seed lies by the door at the foot of the wall, beside a small updraft where falling costs nothing.
@@ -306,6 +306,24 @@ To test (start both campaigns again, because old saves stay in Outskirts):
 - [ ] Killing scavengers as the Forebear makes them hostile to the Heir
 
 **Pass:** testers finish the climb and want to come back down. This is a checkpoint for private testing, not a public release.
+
+### 5b. The rest of the Gutterlands
+About 50 rooms and 70 screens in all. Added after the first play of milestone 5, which felt too linear and too grey.
+
+- [x] A look after Garbage Wastes: rubbish heaps, black inside, rust and dead growth, and real light and shadow. Built in 0.5.1
+- [x] The first 17 rooms, in loops, with 3 shelters. Built in 0.5.1
+- [ ] Does it still feel linear? Settle that before building more
+- [ ] The remaining 33 or so rooms, including the ways to the Sluiceworks, the Cable Canopy and the Rootdeep
+
+Three ways lead from the start to the gatehouse, `DGUT_C01`:
+
+- **Middle:** `A01` → `A02` → `A03`. Short, with a lizard in each of the last two.
+- **High:** `A02` → `A06` → `B01`, then straight on or over the rooftops, `B02` (shelter `S03`). Open to the sky.
+- **Low:** `A01` → `A05` → `A07` (shelter `S02`) → `A09` → `A04`. Long and wet.
+
+`A08` joins high to low near the start and hides `B04`, a larder. `B03` joins them again near the end. `S01` is off `A02`.
+
+**Pass:** testers get to the gate by different routes, and come back to a room they know from a side they didn't expect.
 
 ### 6. The west climb
 About 175 new screens, in rough rooms.
