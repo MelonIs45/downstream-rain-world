@@ -39,8 +39,8 @@ SlugBase offers `GetSlugBaseData()` with `TryGet` and `Set` on both areas.
 | Tower | West or east | 1 |
 | Key | Five symbols, each 0–5 | 1 |
 | Spears and ropes | Room name, tile, direction, type | Last 30 per wall |
-| Stashes | Shelter name and items, without food | 1 per shelter |
-| Lizards | Dens wiped out, lizards tamed, by region | Counts only |
+| Stashes | Shelter name and items, without food | 1 per shelter, 12 items |
+| Lizards | Kills per den, and lizards tamed (not built yet) | Counts only |
 | Scavengers | Reputation, kills, trades | Counts only |
 | Sluice | Open or shut | 1 |
 
@@ -260,7 +260,7 @@ Built in 0.4.0. Not tried in the game yet.
 - [x] One test room, three screens tall, so climbs and glides aren't cut up by pipes. `SU_WALLTEST` hangs off Outskirts until the West Wall is a region
 - [x] Tether spool, and its vine-covered version for the Heir
 - [x] Sail seed and updrafts
-- [ ] Redraw the wall with Rained, once its tile set is downloaded. The art so far is made by `tools/RoomBuilder`
+- [x] Redrawn with Rained's tiles
 
 How the gear works:
 
@@ -279,10 +279,31 @@ To test:
 **Pass:** climbing up and gliding down are both fun with no goal.
 
 ### 5. A small complete slice
-- [ ] Gutterlands and the West Wall's Skirt, in both eras
-- [ ] Three creatures, one karma gate, two shelters
-- [ ] Five recorded changes: spears, ropes, a stash, a lizard den, scavenger reputation
-- [ ] A stand-in tower at the top that locks history and unlocks the Heir
+Built in 0.5.0. Not tried in the game yet.
+
+- [x] Gutterlands and the West Wall's Skirt, in both eras: ten rooms, with their own maps
+- [x] Three kinds of creature (lizards, scavengers, and what moves into an emptied den), one karma gate, two shelters
+- [x] Five recorded changes: spears, ropes, a stash, a lizard den, scavenger reputation
+- [x] A stand-in tower at the top that locks history and unlocks the Heir
+
+The way up: `DGUT_A01` → terraces `A02` (shelter `S01`) → drain `A03` (scavenger camp `A04`) → `GATE_DGUT_DWWL` → foot of the wall `DWWL_A01` → the climb `B01` (shelter `S01`) → tower `T01`.
+
+- **Stand-ins:** the gate joins the Gutterlands straight to the West Wall until the Middens go in between (milestone 6). The Heir starts in the stand-in tower, so the way down can be tested early.
+- **Learning the gear:** ropes first turn up in the drain. The first sail seed lies by the door at the foot of the wall, beside a small updraft where falling costs nothing.
+- **Stashes:** up to 12 items per shelter that would last for centuries: rocks, spears, bombs, lanterns, masks, pearls and climbing gear. Recorded when he hibernates, leaves the region or lights the lamp.
+- **Lizard dens:** a den is wiped out once as many lizards are killed as lived there. For the Heir, egg bugs and a centipede have moved in.
+- **Scavengers:** the Heir starts with the reputation the Forebear ended on, region by region.
+- **The lamp:** the Forebear stands beside it for two seconds. It can be lit again on a later visit to update the history.
+- **Rooms:** `tools/build_rooms.sh` lays them out and has Rained draw them, then `tools/check_rooms.py` checks them.
+
+To test (start both campaigns again, because old saves stay in Outskirts):
+
+- [ ] Every pipe and the gate lead where they should, and both shelters work
+- [ ] The practice updraft teaches the sail seed
+- [ ] The lamp unlocks the Heir, and the Heir starts in the tower
+- [ ] The Heir finds the stash once, and not again after hibernating
+- [ ] An emptied den holds egg bugs and a centipede
+- [ ] Killing scavengers as the Forebear makes them hostile to the Heir
 
 **Pass:** testers finish the climb and want to come back down. This is a checkpoint for private testing, not a public release.
 

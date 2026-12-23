@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -15,7 +16,7 @@ internal sealed class WallSpear
     public bool Horizontal;
 
     public bool IsAt(string room, int x, int y) =>
-        X == x && Y == y && string.Equals(Room, room, System.StringComparison.OrdinalIgnoreCase);
+        X == x && Y == y && string.Equals(Room, room, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The region code at the start of the room name, such as SU in SU_C04.</summary>
     public string Region => Room.Split('_')[0].ToUpperInvariant();
@@ -24,7 +25,7 @@ internal sealed class WallSpear
 /// <summary>What one Forebear left behind. This is saved, so change it with care and raise Version.</summary>
 internal sealed class ForebearHistory
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     /// <summary>Until walls are regions of their own, the limit applies to each region.</summary>
     public const int MaxSpearsPerRegion = 30;
@@ -34,6 +35,14 @@ internal sealed class ForebearHistory
     public List<WallSpear> Spears = new();
     /// <summary>Filled in when he reaches a tower. Until then his ropes are kept in <see cref="PlacedRopes"/>.</summary>
     public List<WallRope> Ropes = new();
+    /// <summary>One for each shelter where he left something. Added in version 2.</summary>
+    public List<Stash> Stashes = new();
+    /// <summary>Rooms where he killed lizards. Added in version 2.</summary>
+    public List<LizardDen> Dens = new();
+    /// <summary>Filled in when he reaches a tower. Added in version 2.</summary>
+    public List<Standing> Scavengers = new();
+
+    private const int MaxItemsPerStash = 12;
 
     /// <summary>Adds a spear, dropping the oldest in that region once it is over the limit.</summary>
     public void AddSpear(string room, int x, int y, bool horizontal)
@@ -48,6 +57,23 @@ internal sealed class ForebearHistory
 
     public bool RemoveSpear(string room, int x, int y) => Spears.RemoveAll(s => s.IsAt(room, x, y)) > 0;
 
+    /// <summary>Replaces whatever was recorded for a shelter. An empty one is forgotten.</summary>
+    public void SetStash(string room, IEnumerable<string> items)
+    {
+        Stashes.RemoveAll(s => string.Equals(s.Room, room, StringComparison.OrdinalIgnoreCase));
+        List<string> kept = items.Take(MaxItemsPerStash).ToList();
+        if (kept.Count > 0) Stashes.Add(new Stash { Room = room, Items = kept });
+    }
+
+    public void AddLizardKill(string room, int lived)
+    {
+        LizardDen? den = Dens.Find(d => string.Equals(d.Room, room, StringComparison.OrdinalIgnoreCase));
+        if (den == null) Dens.Add(den = new LizardDen { Room = room, Lived = lived });
+        den.Killed++;
+    }
+
+    public bool IsWipedOut(string room) => Dens.Exists(d => d.WipedOut && string.Equals(d.Room, room, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>A separate copy, so two saves never share one list.</summary>
     public ForebearHistory Copy() => new()
     {
@@ -55,5 +81,8 @@ internal sealed class ForebearHistory
         Tower = Tower,
         Spears = Spears.Select(s => new WallSpear { Room = s.Room, X = s.X, Y = s.Y, Horizontal = s.Horizontal }).ToList(),
         Ropes = Ropes.Select(r => r.Copy()).ToList(),
+        Stashes = Stashes.Select(s => s.Copy()).ToList(),
+        Dens = Dens.Select(d => d.Copy()).ToList(),
+        Scavengers = Scavengers.Select(s => s.Copy()).ToList(),
     };
 }

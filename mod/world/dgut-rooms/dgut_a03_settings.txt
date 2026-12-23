@@ -1,0 +1,11 @@
+Template: NONE
+DangerType: Rain
+RainIntensity: 0.5
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 9
+Effects: Flies-0.3-20-20, 
+PlacedObjects: DangleFruit><410><270><0~0~2~3, DangleFruit><950><430><0~0~2~3, DangleFruit><430><630><0~0~2~3, DangleFruit><930><830><0~0~2~3, DownstreamTetherSpool><370><370><, DownstreamTetherSpool><450><730><, 
+AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

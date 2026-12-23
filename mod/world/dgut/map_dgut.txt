@@ -1,0 +1,11 @@
+DGUT_A01: 0><0><0><0><0><Gutterlands
+DGUT_A02: 336><0><336><0><0><Gutterlands
+DGUT_S01: 474><150><474><150><0><Gutterlands
+DGUT_A03: 672><30><672><30><0><Gutterlands
+DGUT_A04: 906><-12><906><-12><0><Gutterlands
+GATE_DGUT_DWWL: 888><138><888><138><0><
+Connection: DGUT_A01,DGUT_A02,63,6,3,9,0,2
+Connection: DGUT_A02,DGUT_S01,132,20,31,18,0,0
+Connection: DGUT_A02,DGUT_A03,132,6,13,6,0,2
+Connection: DGUT_A03,DGUT_A04,55,26,5,6,0,2
+Connection: DGUT_A03,GATE_DGUT_DWWL,55,64,3,8,0,2

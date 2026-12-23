@@ -34,12 +34,19 @@ internal static class HistoryStore
     public static ForebearHistory? Inherited(SaveState heir) =>
         heir.deathPersistentSaveData.GetSlugBaseData().TryGet(InheritedKey, out ForebearHistory? history) ? history : null;
 
+    /// <summary>Copies the running Forebear's history to the save slot, and unlocks the Heir.</summary>
     /// <returns>False if the game refused to save.</returns>
-    public static bool Lock(RainWorld rainWorld, SaveState forebear, Tower tower)
+    public static bool Lock(RainWorldGame game, Tower tower)
     {
+        RainWorld rainWorld = game.rainWorld;
+        SaveState forebear = game.GetStorySession.saveState;
+        // Shelters are otherwise only recorded when he sleeps or leaves the region.
+        StashKeeper.Record(forebear, game.world);
+
         ForebearHistory history = Recording(forebear).Copy();
         history.Tower = tower;
         history.Ropes = PlacedRopes.In(forebear).Ropes.ConvertAll(r => r.Copy());
+        history.Scavengers = ScavengerStanding.Read(game);
         rainWorld.progression.miscProgressionData.GetSlugBaseData().Set(LockedKey, history);
         return SlotProgress.SetForebearFinished(rainWorld, true);
     }

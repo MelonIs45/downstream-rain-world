@@ -21,7 +21,7 @@ internal static class DebugCommands
             .Register();
 
         new CommandBuilder("downstream_history")
-            .Help("downstream_history  Lists the spears being recorded, locked and inherited")
+            .Help("downstream_history  Lists everything being recorded, locked and inherited")
             .Run(_ => ShowHistory())
             .Register();
 
@@ -55,10 +55,10 @@ internal static class DebugCommands
         }
 
         bool saved;
-        if (choice == "finished" && CurrentSave(Slugcats.Forebear) is SaveState forebear)
+        if (choice == "finished" && CurrentSave(Slugcats.Forebear) != null)
         {
-            saved = HistoryStore.Lock(rainWorld, forebear, towerName == "east" ? Tower.East : Tower.West);
-            GameConsole.WriteLine($"Locked his history with {HistoryStore.Locked(rainWorld)?.Spears.Count ?? 0} spears, at the {towerName} tower.");
+            saved = HistoryStore.Lock((RainWorldGame)rainWorld.processManager.currentMainLoop, towerName == "east" ? Tower.East : Tower.West);
+            Describe("Locked his history", HistoryStore.Locked(rainWorld));
             GameConsole.WriteLine("An Heir who already has a history keeps his old one. Restart his game to use this one.");
         }
         else
@@ -117,5 +117,8 @@ internal static class DebugCommands
         }
         string spears = string.Join(", ", history.Spears.Select(s => $"{s.Room} ({s.X}, {s.Y})").ToArray());
         GameConsole.WriteLine($"{label}: {history.Tower} tower, {history.Spears.Count} spears, {history.Ropes.Count} ropes. {spears}");
+        foreach (Stash stash in history.Stashes) GameConsole.WriteLine($"  Stash in {stash.Room}: {stash.Items.Count} items");
+        foreach (LizardDen den in history.Dens) GameConsole.WriteLine($"  Lizards in {den.Room}: {den.Killed} killed of {den.Lived}{(den.WipedOut ? ", wiped out" : "")}");
+        foreach (Standing standing in history.Scavengers) GameConsole.WriteLine($"  Scavengers {(standing.Region == "" ? "everywhere" : "in " + standing.Region)}: {standing.Like:0.00}");
     }
 }

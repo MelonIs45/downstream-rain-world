@@ -6,9 +6,9 @@ namespace Downstream.RoomBuilder;
 /// </summary>
 internal static class WestWallTest
 {
-    public static Layout Build()
+    public static Layout Build(string name = "su_walltest")
     {
-        var room = new Layout("su_walltest", 68, 114);
+        var room = new Layout(name, 68, 114);
         bool[,] solid = room.Solid;
 
         // The ground, and the wall itself.
@@ -49,29 +49,19 @@ internal static class WestWallTest
         room.Fill(room.Backing, 37, 24, 39, 26);
 
         // The way in: a pipe at the foot of the wall.
-        for (int x = 46; x <= 52; x++) room.Pipe.Add((x, 6));
+        room.AddPipe(PipeKind.Exit, "SU_C04", 46, 6, 1, 0, 7);
+        room.OpenBorder = true;
+        room.Spears.AddRange(new[] { (20, 6), (24, 6), (50, 63) });
+        // Three screens, stacked, with a little overlap.
+        room.Cameras.AddRange(new[] { (-20, -20), (-20, 740), (-20, 1500) });
+
+        foreach ((int x, int y) in new[] { (22, 6), (25, 6), (54, 63), (26, 103), (29, 103), (32, 103) }) room.Place("DownstreamSailSeed", x, y);
+        foreach ((int x, int y) in new[] { (31, 6), (33, 6), (35, 6), (35, 43), (38, 43), (49, 63), (51, 63), (37, 88), (40, 88) })
+            room.Place("DownstreamTetherSpool", x, y);
+
+        // The first carries a sail to the second shelf, the second to the top.
+        room.PlaceUpdraft(12, 6, 24, 72);
+        room.PlaceUpdraft(3, 62, 13, 112);
         return room;
     }
-
-    /// <summary>What lies where, as the pixel in the middle of each tile.</summary>
-    public static readonly (string Type, int X, int Y)[] Gear =
-    {
-        ("DownstreamSailSeed", 22, 6), ("DownstreamSailSeed", 25, 6),
-        ("DownstreamTetherSpool", 31, 6), ("DownstreamTetherSpool", 33, 6), ("DownstreamTetherSpool", 35, 6),
-        ("DownstreamTetherSpool", 35, 43), ("DownstreamTetherSpool", 38, 43),
-        ("DownstreamTetherSpool", 49, 63), ("DownstreamTetherSpool", 51, 63), ("DownstreamSailSeed", 54, 63),
-        ("DownstreamTetherSpool", 37, 88), ("DownstreamTetherSpool", 40, 88),
-        ("DownstreamSailSeed", 26, 103), ("DownstreamSailSeed", 29, 103), ("DownstreamSailSeed", 32, 103),
-    };
-
-    /// <summary>Columns of rising air. The first carries a sail to the second shelf, the second to the top.</summary>
-    public static readonly (int Left, int Bottom, int Right, int Top)[] Updrafts = { (12, 6, 24, 72), (3, 62, 13, 112) };
-
-    /// <summary>Colours for each era: the Forebear's dry and warm, then the Heir's cold west and stormy east.</summary>
-    public static readonly (string Suffix, int Palette, string Effects)[] Eras =
-    {
-        ("", 29, "Fog-0.3-20-20, Flies-0.1-20-20, "),
-        ("-downstreamheirwest", 13, "Fog-0.4-20-20, Desaturation-0.2-20-20, "),
-        ("-downstreamheireast", 14, "Fog-0.35-20-20, "),
-    };
 }

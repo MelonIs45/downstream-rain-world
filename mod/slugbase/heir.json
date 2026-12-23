@@ -8,6 +8,6 @@
 		"food_max": 8,
 		"throw_skill": 1,
 		"world_state": "DownstreamHeirWest",
-		"start_room": "SU_C04"
+		"start_room": "DWWL_T01"
 	}
 }

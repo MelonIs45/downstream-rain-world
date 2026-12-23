@@ -1,0 +1,24 @@
+ROOMS
+DGUT_A01 : DGUT_A02
+DGUT_A02 : DGUT_S01, DGUT_A01, DGUT_A03
+DGUT_S01 : DGUT_A02 : SHELTER
+DGUT_A03 : GATE_DGUT_DWWL, DGUT_A04, DGUT_A02
+DGUT_A04 : DGUT_A03
+GATE_DGUT_DWWL : DGUT_A03, DISCONNECTED : GATE
+END ROOMS
+
+CREATURES
+(DownstreamForebear)DGUT_A02 : 3-Green
+(DownstreamForebear)DGUT_A03 : 3-Pink
+(DownstreamForebear)DGUT_A04 : 1-Scavenger-2
+(DownstreamForebear)OFFSCREEN : 0-Scavenger-3
+(DownstreamHeirWest)DGUT_A02 : 3-White
+(DownstreamHeirWest)DGUT_A03 : 3-Green
+(DownstreamHeirEast)DGUT_A02 : 3-Green
+(DownstreamHeirEast)DGUT_A03 : 3-Pink
+(DownstreamHeirWest,DownstreamHeirEast)DGUT_A04 : 1-Scavenger-2
+(DownstreamHeirWest,DownstreamHeirEast)OFFSCREEN : 0-Scavenger-3
+END CREATURES
+
+BAT MIGRATION BLOCKAGES
+END BAT MIGRATION BLOCKAGES

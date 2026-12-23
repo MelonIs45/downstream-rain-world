@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Linq;
+
+namespace Downstream.RoomBuilder;
+
+/// <summary>Writes the files that turn a set of rooms into a region: connections, creatures, names and the in-game map.</summary>
+internal static class WorldFiles
+{
+    public static void Write(RegionPlan region, string mod)
+    {
+        string folder = Path.Combine(mod, "world", region.Code.ToLowerInvariant());
+        Directory.CreateDirectory(folder);
+        string code = region.Code.ToLowerInvariant();
+
+        var lines = new List<string> { "ROOMS" };
+        foreach ((Layout room, _, _) in region.Rooms)
+        {
+            // Rooms on the far side of a gate belong to the other region.
+            IEnumerable<string> exits = room.NumberedPipes().Where(p => p.Kind == PipeKind.Exit)
+                .Select(p => IsHere(region, p.Target) ? p.Target : "DISCONNECTED");
+            string tag = room.Shelter ? " : SHELTER" : room.Gate ? " : GATE" : "";
+            lines.Add($"{room.Name.ToUpperInvariant()} : {string.Join(", ", exits)}{tag}");
+        }
+        lines.Add("END ROOMS");
+        lines.Add("");
+        lines.Add("CREATURES");
+        foreach ((string timelines, string name, string spawns) in region.Creatures)
+        {
+            int den = name == "OFFSCREEN" ? 0 : Find(region, name).NumberedPipes().FindIndex(p => p.Kind == PipeKind.Den);
+            if (den < 0) throw new InvalidOperationException($"{name} has creatures but no den");
+            lines.Add($"({timelines}){name} : {string.Format(spawns, den)}");
+        }
+        lines.Add("END CREATURES");
+        lines.Add("");
+        lines.Add("BAT MIGRATION BLOCKAGES");
+        lines.Add("END BAT MIGRATION BLOCKAGES");
+        WriteLines(Path.Combine(folder, $"world_{code}.txt"), lines);
+
+        WriteLines(Path.Combine(folder, "displayname.txt"), new[] { region.Title });
+        WriteLines(Path.Combine(folder, "properties.txt"), new[]
+        {
+            $"Palette: {region.Looks[0].Palette}",
+            "overseersSpawnChance: 0",
+            "overseersMin: 0",
+            "overseersMax: 0",
+            "playerGuideOverseerSpawnChance: 0.0",
+            $"Subregion: {region.Title}",
+        });
+        WriteMap(region, folder, code);
+    }
+
+    private static bool IsHere(RegionPlan region, string name) =>
+        region.Rooms.Any(r => string.Equals(r.Room.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    private static Layout Find(RegionPlan region, string name) =>
+        region.Rooms.First(r => string.Equals(r.Room.Name, name, StringComparison.OrdinalIgnoreCase)).Room;
+
+    /// <summary>One pixel per tile, three layers stacked. Green is off the map, red is open and black is solid.</summary>
+    private static void WriteMap(RegionPlan region, string folder, string code)
+    {
+        const int Margin = 10;
+        int left = region.Rooms.Min(r => r.X - r.Room.Width / 2), bottom = region.Rooms.Min(r => r.Y - r.Room.Height / 2);
+        int width = region.Rooms.Max(r => r.X - r.Room.Width / 2 + r.Room.Width) - left + Margin * 2;
+        int height = region.Rooms.Max(r => r.Y - r.Room.Height / 2 + r.Room.Height) - bottom + Margin * 2;
+
+        using var map = new Bitmap(width, height * 3, PixelFormat.Format32bppArgb);
+        using (var graphics = Graphics.FromImage(map)) graphics.Clear(Color.FromArgb(0, 255, 0));
+
+        var text = new List<string>();
+        foreach ((Layout room, int x, int y) in region.Rooms)
+        {
+            // The game measures map positions in thirds of a tile. The first pair is the player's map, the second the developer one.
+            text.Add($"{room.Name.ToUpperInvariant()}: {x * 3}><{y * 3}><{x * 3}><{y * 3}><0><{(room.Gate ? "" : region.Title)}");
+            int fromX = x - room.Width / 2 - left + Margin, fromY = y - room.Height / 2 - bottom + Margin;
+            for (int tx = 0; tx < room.Width; tx++)
+                for (int ty = 0; ty < room.Height; ty++)
+                {
+                    if (!NearOpen(room, tx, ty)) continue;
+                    Color colour = room.Solid[tx, ty] ? Color.Black : Color.FromArgb(room.Backing[tx, ty] ? 153 : 255, 0, ty <= room.WaterLevel ? 255 : 0);
+                    // Images count down from the top. The game counts up, with the first layer at the bottom.
+                    map.SetPixel(fromX + tx, height * 3 - 1 - (fromY + ty), colour);
+                }
+        }
+
+        var done = new HashSet<string>();
+        foreach ((Layout room, _, _) in region.Rooms)
+            foreach (Pipe pipe in room.Pipes.Where(p => p.Kind == PipeKind.Exit && IsHere(region, p.Target)))
+            {
+                Layout other = Find(region, pipe.Target);
+                Pipe back = other.Pipes.First(p => string.Equals(p.Target, room.Name, StringComparison.OrdinalIgnoreCase));
+                string pair = string.Join("|", new[] { room.Name, other.Name }.OrderBy(n => n));
+                if (!done.Add(pair)) continue;
+                text.Add($"Connection: {room.Name.ToUpperInvariant()},{other.Name.ToUpperInvariant()},{pipe.Mouth.X},{pipe.Mouth.Y},{back.Mouth.X},{back.Mouth.Y},{Side(pipe)},{Side(back)}");
+            }
+
+        map.Save(Path.Combine(folder, $"map_{code}.png"), ImageFormat.Png);
+        WriteLines(Path.Combine(folder, $"map_{code}.txt"), text);
+    }
+
+    /// <summary>Which way out of the wall the pipe opens: 0 left, 1 down, 2 right, 3 up.</summary>
+    private static int Side(Pipe pipe)
+    {
+        int dx = pipe.Path[0].X - pipe.Path[1].X, dy = pipe.Path[0].Y - pipe.Path[1].Y;
+        return dx < 0 ? 0 : dy < 0 ? 1 : dx > 0 ? 2 : 3;
+    }
+
+    /// <summary>Only a thin shell of solid ground is drawn, so rooms keep their shape on the map.</summary>
+    private static bool NearOpen(Layout room, int x, int y)
+    {
+        if (!room.Solid[x, y]) return true;
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dy = -2; dy <= 2; dy++)
+            {
+                int nx = x + dx, ny = y + dy;
+                if (nx >= 0 && ny >= 0 && nx < room.Width && ny < room.Height && !room.Solid[nx, ny]) return true;
+            }
+        return false;
+    }
+
+    public static void WriteLines(string path, IEnumerable<string> lines)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, string.Join("\r\n", lines) + "\r\n");
+    }
+}

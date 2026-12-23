@@ -9,6 +9,7 @@ using Downstream.Eras;
 using Downstream.Gear;
 using Downstream.Heir;
 using Downstream.History;
+using Downstream.Towers;
 
 // Lets the mod use the game's private members, which the PUBLIC reference exposes at build time.
 #pragma warning disable CS0618
@@ -24,7 +25,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     // Keep these in step with mod/modinfo.json.
     public const string Id = "ryan.downstream";
-    public const string Version = "0.4.0";
+    public const string Version = "0.5.0";
 
     private const string DevConsoleId = "slime-cubed.devconsole";
 
@@ -56,6 +57,10 @@ public sealed class Plugin : BaseUnityPlugin
             HeirFur.Apply();
             StandInArt.Apply();
             GearHooks.Apply();
+            StashKeeper.Apply();
+            LizardDens.Apply();
+            ScavengerStanding.Apply();
+            Beacon.Apply();
             TestWall.Apply();
             if (Chainloader.PluginInfos.ContainsKey(DevConsoleId)) DebugCommands.Register();
             Log.LogInfo($"Downstream {Version} ready");
