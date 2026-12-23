@@ -1,0 +1,381 @@
+# Downstream: mod outline
+
+This turns [the game plan](<Downstream a Rain World successor game plan.md>) into something to build from. The plan stays the source for story, regions and creatures. This file covers how each part gets made, in what order, and where the plan needs a decision.
+
+Facts about the game come from your decompiled copy and your installed game, both v1.11.8. Code references are to files in `Documents/rea/rainworld-decompiled`. Milestones 1 and 2 have been tested in the game. Nothing after them has.
+
+## In short
+
+- **What it is:** a region and campaign mod with two new slugcats, where the second one's world is built from what the first one did.
+- **Riskiest idea, now less risky:** passing the Forebear's history to the Heir. The game has a save area that outlives any single campaign, and SlugBase can write to it.
+- **Biggest danger:** size. The original Wall is about 25 screens tall, so each doubled wall is about 50, and there are two of them in two eras.
+- **First goal:** one spear, stuck in a wall by the Forebear and found by the Heir. Everything else depends on that feeling good.
+
+## Decisions for you
+
+Each has a default, and the rest of this outline assumes it.
+
+| # | Question | Default |
+| --- | --- | --- |
+| 1 | The plan gives each new Forebear run "its own slot". The game keeps one save per slugcat in each of its save slots. What happens to the old history? | Each save slot holds one finished history. The Heir copies it when he starts, so a later Forebear run can't change his world partway down. |
+| 2 | What happens when the Heir starves? In Rain World a starving slugcat must fill his whole meter to recover, and a full meter is also the Heir's top speed. | While starving, he goes from 0.875× empty to 1.27× full. Those are the game's own starving speeds for Survivor and Rivulet. |
+| 3 | Can lizards climb the Forebear's old ropes? The game's rope climbing works for players, but lizards don't use it. | Slugcats only at first. Add lizards later if it still seems worth custom AI work. |
+| 4 | Are the iterator interiors in the first full version? | No. Take the plan's first cut now: climb outside, with a chamber at the top. Add interiors later. |
+
+## How each system works
+
+### 1. History (build this first)
+
+Three stages, so that dying, starving or quitting can't record something that didn't happen:
+
+1. **Record.** During the Forebear's run, changes are stored in his own save (`MiscWorldSaveData`) and roll back with it.
+2. **Lock.** When he reaches a tower, the record is copied to the slot-wide data (`MiscProgressionData`). Deleting a campaign doesn't clear that area.
+3. **Inherit.** When the Heir's save is created, it takes its own copy.
+
+SlugBase offers `GetSlugBaseData()` with `TryGet` and `Set` on both areas.
+
+| Recorded | Contents | Limit |
+| --- | --- | --- |
+| Tower | West or east | 1 |
+| Key | Five symbols, each 0–5 | 1 |
+| Spears and ropes | Room name, tile, direction, type | Last 30 per wall |
+| Stashes | Shelter name and items, without food | 1 per shelter |
+| Lizards | Dens wiped out, lizards tamed, by region | Counts only |
+| Scavengers | Reputation, kills, trades | Counts only |
+| Sluice | Open or shut | 1 |
+
+- **Spears need their own record.** The game keeps a wall spear for only 3–6 cycles (`Spear.cs:344`), so early ones would vanish before the tower. Record a spear when it sticks, and remove the record if the player pulls it out.
+- **Old spears should be a new object,** a rusted pole that adds climbing tiles the way `Spear.cs:433` does but can't be picked up.
+- **Save room names, not room numbers.** Numbers can shift when the map changes.
+- **Include a version number** in the record, so an update doesn't break existing saves.
+
+### 2. Eras and the two futures
+
+Use three timelines: `Forebear`, `HeirWest` and `HeirEast`. Each room can then have its own settings file per timeline, and world files can change connections and creatures the same way.
+
+The Heir's timeline is chosen from the locked tower when his save is created (`SaveState.currentTimelinePosition`). SlugBase normally assigns one timeline per character, so this needs a hook.
+
+Handle the sluice, scavenger town and lizard changes in code. As timelines, they would multiply the number of files.
+
+### 3. The Heir's speed
+
+- Set `runspeedFac`, `poleClimbSpeedFac` and `corridorClimbSpeedFac` whenever food changes, on a straight line from 1.0 to 1.75, 1.8 and 1.6. The plan's top figures match Rivulet's exactly.
+- Count quarter pips too, so speed and colour change smoothly.
+- Update `initRunSpeedFac` as well. One of the game's levitation routines resets run speed to it (`Player.cs:13993`).
+- Blend fur from rust to amber using the same value.
+
+### 4. The key and the deep gate
+
+- Create the pattern with the Forebear's save and lock it with his history.
+- The game already has karma symbol art to reuse.
+- The deep gate is a custom door inside the Rootdeep, not a karma gate between regions. The plan's map has three ways into the Rootdeep, and this way all three meet at one door. For the Forebear it never opens.
+- Three wrong tries flood the chamber until the next cycle.
+- The spire wall shows all five symbols. The three weathered copies show two or three each, and together must cover all five.
+
+### 5. Weather
+
+- **Cold:** the game's blizzard and body-cold systems can be set per room. The world-wide blizzard behaviour is tied to Saint's timeline (`RainCycle.cs:59`), so the Heir's cold regions need a hook.
+- **Clouds:** the height where clouds start and end is a per-region setting (`cloudsStart`, `cloudsEnd`), which suits taller walls.
+- **Needs an expansion:** cold works with either Downpour or The Watcher.
+
+### 6. Climbing gear
+
+| Item | Starting point | Difficulty |
+| --- | --- | --- |
+| Spear | Already in the game | None |
+| Grapple worm | Already in the game (`TubeWorm`) | None |
+| Tether spool | New rope object using `IClimbableVine`, which players can already climb | Medium |
+| Sail seed | New item: slower falling, lift in updraft zones | Medium |
+| Cling resin | New wall-grip state for the player | Hard |
+| Drift cell | New item: low gravity, recharges in Crown rooms | Medium |
+
+Build the tether spool and sail seed first. They are the core of climbing up and gliding down.
+
+### 7. Creatures
+
+- **Returning:** placed through world files, per timeline. The code registers strawberry lizards and miros vultures with *either* Downpour or The Watcher, so the plan's "players would need Downpour" may be too strict. Test with each expansion alone.
+- **New, in order:** Rimecoat (closest to existing ambush lizards), Sailback (simple path, but riding it is new), then Linewalker (needs ropes working first).
+
+## Regions
+
+These codes don't clash with the game or your installed mods.
+
+| Code | Region | First needed |
+| --- | --- | --- |
+| `DGUT` | Gutterlands | Milestone 5 |
+| `DWWL` | West Wall | Milestone 4 (test rooms), 5 (Skirt), 6 (the rest) |
+| `DROT` | The Rootdeep | Milestone 7 |
+| `DMID` | The Middens | Milestone 6 |
+| `DCAN` | Cable Canopy | Milestone 9 |
+| `DEWL` | East Wall | Milestone 9 |
+| `DSPR` | Twin Spires | Milestone 6 (west), 9 (east) |
+| `DSLU` | Sluiceworks | Milestone 8, or folded into Gutterlands |
+| `DSTW` | Still Water, inside | After the first full version |
+| `DLAN` | Lantern, inside | After the first full version |
+
+### Region sizes
+
+Each new region is sized against one from the base game. A screen is one camera view, which is the better measure of how much there is to draw and explore. Existing sizes were counted from the installed game's files. They include shelters but not gates.
+
+| New region | Compared with | That region has | Target | Shelters |
+| --- | --- | --- | --- | --- |
+| Gutterlands | Same as Outskirts | 51 rooms, 71 screens | 50 rooms, 70 screens | 3 |
+| Sluiceworks | Same as Drainage System | 42 rooms, 67 screens | 40 rooms, 65 screens | 4 |
+| The Middens | Same as Garbage Wastes | 49 rooms, 95 screens | 50 rooms, 95 screens | 6 |
+| Cable Canopy | About ¾ of Chimney Canopy | 34 rooms, 76 screens | 25 rooms, 55 screens | 3 |
+| West Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 25 rooms, 80 screens | 5 |
+| East Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 25 rooms, 80 screens | 5 |
+| Twin Spires, both together | About half of Sky Islands | 36 rooms, 78 screens | 20 rooms, 40 screens | 2 |
+| The Rootdeep | About a third of Subterranean | 56 rooms, 209 screens | 20 rooms, 70 screens | 2 |
+| **First full version** | **About 40% of the base game** | **596 rooms, 1,418 screens** | **255 rooms, 555 screens** | **30** |
+| Still Water, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
+| Lantern, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
+
+The Wall here means only the climb itself, which is one part of The Exterior (46 rooms, 138 screens in all).
+
+These totals count each room once. The Heir's era reuses the layouts, but every room still needs a second pass for water, ice, creatures and changed connections.
+
+For reference, the other base regions are Industrial Complex (46 rooms, 77 screens), Shaded Citadel (68 and 144), Shoreline (55 and 148) and Farm Arrays (46 and 128).
+
+### Gate karma
+
+Karma runs from 1 to 5 here, because neither slugcat can go above 5 without something that raises the cap. The base game's gates also run from 1 to 5 and average about 2.6.
+
+| Gate | Forebear, going up | Forebear, going back | Heir, going down | Heir, going back up |
+| --- | --- | --- | --- | --- |
+| Gutterlands – Middens | 2 | 1 | 2 | 1 |
+| Gutterlands – Sluiceworks | 3 | 1 | 2 | 1 |
+| Gutterlands – Cable Canopy | 5 | 2 | 4 | 1 |
+| Middens – West Wall | 3 | 2 | 3 | 1 |
+| Sluiceworks – East Wall | 3 | 2 | 3 | 1 |
+| West Wall – Cable Canopy | 3 | 3 | 2 | 2 |
+| East Wall – Cable Canopy | 3 | 3 | 2 | 2 |
+| West Wall – Twin Spires | 4 | 1 | 1 | 1 |
+| East Wall – Twin Spires | 4 | 1 | 1 | 1 |
+| Middens, Gutterlands and Sluiceworks – Rootdeep | 1 | 1 | 1 | 1 |
+| *Later:* each wall – its iterator's interior | 5 | 1 | 1 | 1 |
+| *Later:* each interior – Twin Spires | 1 | 1 | 1 | 1 |
+
+For the first two rows, "up" means leaving the Gutterlands and "down" means entering them. The two wall-to-Canopy gates are sideways, so both directions match.
+
+- **The Forebear's climb gets stricter.** The spires ask for 4 rather than 5, because food is scarce in the Crown and one death shouldn't end the attempt.
+- **The Canopy is the expensive shortcut.** It skips the bottom of either wall, so it costs the most in both eras.
+- **The Heir's first gate is free.** He starts hungry with almost nothing to eat, so a higher gate could trap him.
+- **The Heir's main routes back up cost 1,** so he can always return to check the key.
+- **The Rootdeep costs 1.** The Forebear can find the deep gate early, and the pattern is the only lock on the ending.
+
+**Failed gates in the Heir's era.** Tie them to what the Forebear did, so they read as consequences. These need no karma, and predators can come through:
+
+- Lantern's tower climbed: the falling wall smashes the Middens – West Wall gate open.
+- Still Water's tower climbed: her lean pulls the West Wall – Cable Canopy gate open.
+- Sluice left open: the flood bursts the Gutterlands – Sluiceworks gate.
+
+**Building it:** the game reads two numbers per gate from `world/gates/locks.txt`, one for each side of the room, and the same file serves every slugcat. The Heir's numbers need a small hook at `RegionGate.customKarmaGateRequirements`. When filling in the file, check in the game which number faces which region.
+
+### Wall size
+
+The plan says to count the original's screens and double them. The rooms in its main vertical run add up to 919 tiles, at roughly 35 tiles per screen.
+
+| | Original Wall | Each new wall | Each of 4 bands |
+| --- | --- | --- | --- |
+| Tiles | About 920 | About 1,840 | About 460 |
+| Screens tall | About 25 | About 50 | 12–13 |
+
+These figures are height only. Some rooms are wider than one screen, which is why the region table counts 32 for the original. They leave out The Leg, the separate stretch below. Each wall also needs five shelters: one per band, and two in the Face.
+
+## Build order
+
+Milestones 1 to 5 follow the plan's first five steps. Its sixth, the whole map, is split into 6 to 12. Don't start a milestone until the previous one passes.
+
+### 1. Two slugcats in the original map
+**Passed on Dec 23, 2026.**
+
+- [x] Mod project, installed to the game's mods folder
+- [x] Forebear: sky blue, 4 pips to sleep, 7 max
+- [x] Heir: rust, 3 to sleep, 8 max, locked until the Forebear finishes
+- [x] A debug command that marks the Forebear as finished
+
+Both start in Outskirts (`SU_C04`) for now, to make testing quick.
+
+To test, with SlugBase, Dev Console and Downstream turned on in the Remix menu:
+
+- [x] The campaign menu shows both, with the Heir locked
+- [x] The Forebear is sky blue with a 4/7 food meter; eat, hibernate, quit and reload
+- [x] In Dev Console, `downstream_forebear finished` unlocks the Heir once the campaign menu is reopened
+- [x] The Heir is rust with a 3/8 food meter; eat, hibernate, quit and reload
+- [x] Reset the Forebear's save, restart the game, and the Heir is still unlocked
+
+
+**Pass:** each one hibernates, saves and reloads correctly.
+
+### 2. The Heir's food speed
+**Working in the game on Dec 23, 2026.** The speed numbers match the plan's table.
+
+- [x] Speed and colour follow food, including quarter pips
+- [x] Starving speeds from decision 2
+
+To test, as the Heir. In Dev Console, `food 1` adds a pip, which saves hunting:
+
+- [x] Running, pole climbing and tunnel crawling all get faster with each pip
+- [x] Fur fades from rust to amber over about two seconds, and matches when leaving a pipe
+- [x] After hibernating he wakes slower and duller than he went to sleep
+- [ ] *(not confirmed yet)* Starving greys his fur and holds him to 1.27× until the meter is full, then he jumps to 1.75×
+- [x] The Forebear's speed and colour never change with food
+
+
+**Pass:** testers can tell how full he is without looking at the meter.
+
+### 3. One room in two eras
+Written and building, but not yet run in the game. Recording, limits and saving pass their own tests outside the game.
+
+- [x] Record, lock and inherit, for spears only
+- [x] Rusted pole object
+- [x] Three timelines, with different settings for the test room, `SU_C04`
+
+In Dev Console, `downstream_history` lists what is recorded, locked and inherited. `downstream_forebear finished west` (or `east`), typed while playing the Forebear, locks his history.
+
+An Heir keeps the first history he gets. To see a newer one, restart his game from the campaign menu.
+
+To test:
+
+- [x] A spear the Forebear sticks in a wall is a rusted pole for the Heir, in the same place, and he can climb it
+- [ ] `SU_C04` looks colder after `finished west`, and greener and wetter after `finished east`
+- [ ] Die after placing a spear: it is not recorded
+- [ ] Quit mid-cycle after placing a spear: it is not recorded
+- [ ] Starve after placing a spear, then die: it is not recorded. Starve, then survive the next cycle: it is
+- [ ] Pull a spear out: it is forgotten
+- [ ] Reset the Forebear's save: the Heir keeps his poles
+- [ ] Finish a second Forebear run: an Heir already playing keeps his old poles, and a restarted Heir gets the new ones
+
+**Pass:** all of these behave, and testers notice the pole without being told.
+
+### 4. Three screens of wall
+- [ ] Three stacked West Wall rooms
+- [ ] Tether spool and its vine-covered later version
+- [ ] Sail seed and updrafts
+
+**Pass:** climbing up and gliding down are both fun with no goal.
+
+### 5. A small complete slice
+- [ ] Gutterlands and the West Wall's Skirt, in both eras
+- [ ] Three creatures, one karma gate, two shelters
+- [ ] Five recorded changes: spears, ropes, a stash, a lizard den, scavenger reputation
+- [ ] A stand-in tower at the top that locks history and unlocks the Heir
+
+**Pass:** testers finish the climb and want to come back down. This is also a good first public release.
+
+### 6. The west climb
+About 175 new screens, in rough rooms.
+
+- [ ] The Middens, the rest of the West Wall, and the west half of the Twin Spires
+- [ ] The Forebear's karma gates along this route
+- [ ] The real tower replaces the stand-in, locks history and shows the key
+
+**Pass:** the Forebear can climb from the Gutterlands to the spire, with the wall taking about four cycles.
+
+### 7. The way down and the ending
+About 70 new screens, plus the Heir's versions of the west regions.
+
+- [ ] Heir versions of the Middens, West Wall and spire
+- [ ] The Heir's karma gate values
+- [ ] The Rootdeep, the deep gate and the three weathered copies of the key
+- [ ] A simple ending
+
+**Pass:** the whole game can be played from start to finish on one route, and testers open the deep gate without help. This is the second good release point.
+
+### 8. The Sluiceworks
+About 65 new screens.
+
+- [ ] The region in both eras, with its gates
+- [ ] The great sluice, which floods or drains the low regions for the Heir
+
+**Pass:** the Heir can get through the lowlands with the sluice open or shut.
+
+### 9. The east side
+About 155 new screens.
+
+- [ ] The East Wall and the east half of the Twin Spires, in both eras
+- [ ] The Cable Canopy, linking the two walls
+- [ ] The Forebear can choose either tower
+
+**Pass:** both towers can be climbed and descended, and testers see that they had a choice.
+
+### 10. The two futures
+Few new rooms. This makes the choice of tower matter.
+
+- [ ] The west future: creeping cold and the leaning wreck
+- [ ] The east future: deep cold in the west, violent rain in the east, and the fallen wall across the Middens
+- [ ] Failed gates
+- [ ] The scavenger town or ruin, and the lizard changes
+
+**Pass:** the Heir can reach the Rootdeep with every mix of tower and sluice, and both futures feel about as hard as Survivor.
+
+### 11. Remaining gear and new creatures
+Each of these can be built and tested alone.
+
+- [ ] Cling resin
+- [ ] Drift cell
+- [ ] Rimecoat
+- [ ] Sailback
+- [ ] Linewalker
+
+**Pass:** testers use or notice each one without being told what it does. Drop any that don't earn their place.
+
+### 12. Art, sound and story
+- [ ] Final art, palettes and sound for each region, in both eras
+- [ ] Opening, tower and ending scenes, plus campaign menu art
+- [ ] Final balance pass, then release the first full version
+
+**Pass:** testers recognise a place from the first era when they reach it in the second.
+
+### Later
+- [ ] The insides of Still Water and Lantern
+- [ ] Lantern's pearl errand, which needs Still Water's wreck
+
+## Project layout
+
+```text
+rw-mod/
+  OUTLINE.md
+  Downstream a Rain World successor game plan.md
+  src/                      C# code
+    Downstream.csproj
+    Plugin.cs
+    Slugcats.cs             the two campaign names
+    History/                record, lock, inherit
+    Eras/                   timelines and what the Heir finds
+    Debug/                  Dev Console commands
+    Heir/                   speed and fur colour
+    CampaignMenu/           campaign menu art placement
+    Gate/                   key, deep gate and the Heir's gate karma
+    Items/
+    Creatures/
+  mod/                      copied into the game's mods folder
+    modinfo.json            id: ryan.downstream
+    slugbase/               forebear.json, heir.json
+      timelines/            forebear, heirwest, heireast
+      scenes/
+    world/                  one folder per region, plus gates
+    plugins/                the built code
+```
+
+Only the parts milestones 1 to 3 need exist so far. To build and copy the mod into the game, close Rain World and run this in the project folder:
+
+```powershell
+dotnet build src/Downstream.csproj -t:Install
+```
+
+**Already installed:** SlugBase 2.9.3, RegionKit 3.20.5, Pom 3.2, Fisobs 5.1.1, Dev Console 1.9.0 and the .NET 8 SDK. SlugBase is the only one the mod needs from the start. Fisobs may help with new items and creatures, but check that it works on v1.11.8 first.
+
+## Watch out for
+
+- **Mods changed mid-session:** the game refuses to save if the enabled mods differ from when the save was loaded (`PlayerProgression.SaveToDisk`). It can look like a history bug.
+- **Blocked routes:** flooding, fallen cables and stuck gates can combine badly. Check every combination of tower and sluice for a way down.
+- **Too many states:** two towers and two sluice positions already make four versions of the lowlands, before scavengers and lizards. Keep those last two to creatures and decoration, not room shape.
+- **If it has to shrink:** cut 1 is already taken. Next are folding the Sluiceworks into the Gutterlands, then dropping the second future.
+
+## Left to playtests
+
+- Pattern length: four, five or six symbols
+- Whether long wall sprints should burn a quarter pip
+- Whether the cold and stormy futures are equally hard

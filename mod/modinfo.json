@@ -1,0 +1,11 @@
+{
+	"id": "ryan.downstream",
+	"name": "Downstream",
+	"version": "0.3.2",
+	"authors": "Ryan",
+	"description": "Climb out of a world as one slugcat, then come back down through it centuries later as another. Early development build.",
+	"requirements": [ "slime-cubed.slugbase" ],
+	"requirements_names": [ "SlugBase" ],
+	"tags": [ "Campaigns", "Custom Slugcat" ],
+	"checksum_override_version": false
+}

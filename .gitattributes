@@ -1,0 +1,4 @@
+* text=auto
+# The game writes and reads these with Windows line endings
+mod/world/**/*.txt text eol=crlf
+*.png binary

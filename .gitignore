@@ -1,0 +1,4 @@
+bin/
+obj/
+# Built by dotnet build
+mod/plugins/

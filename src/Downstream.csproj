@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyName>Downstream</AssemblyName>
+    <RootNamespace>Downstream</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Use the installed .NET Framework 4.8 references, so building needs no downloads. -->
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ModDir>$(MSBuildProjectDirectory)\..\mod</ModDir>
+    <OutputPath>$(ModDir)\plugins</OutputPath>
+  </PropertyGroup>
+
+  <!-- Override on another computer with: dotnet build -p:SteamApps="D:\SteamLibrary\steamapps" -->
+  <PropertyGroup>
+    <SteamApps Condition="'$(SteamApps)' == ''">C:\Program Files (x86)\Steam\steamapps</SteamApps>
+    <GameDir>$(SteamApps)\common\Rain World</GameDir>
+    <Workshop>$(SteamApps)\workshop\content\312520</Workshop>
+    <InstallDir>$(GameDir)\RainWorld_Data\StreamingAssets\mods\downstream</InstallDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(GameDir)\BepInEx\utils\PUBLIC-Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="HOOKS-Assembly-CSharp"><HintPath>$(GameDir)\BepInEx\plugins\HOOKS-Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(GameDir)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(GameDir)\RainWorld_Data\Managed\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameDir)\RainWorld_Data\Managed\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SlugBase"><HintPath>$(Workshop)\2933196558\newest\plugins\SlugBase.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevConsole"><HintPath>$(Workshop)\2920528044\newest\plugins\DevConsole.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- dotnet build -t:Install : builds, then copies mod/ into the game's mods folder. -->
+  <Target Name="Install" DependsOnTargets="Build">
+    <ItemGroup><ModFile Include="$(ModDir)\**\*" /></ItemGroup>
+    <Copy SourceFiles="@(ModFile)" DestinationFiles="@(ModFile->'$(InstallDir)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Installed to $(InstallDir)" />
+  </Target>
+
+</Project>
