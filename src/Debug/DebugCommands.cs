@@ -2,6 +2,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using DevConsole;
 using DevConsole.Commands;
+using Downstream.Futures;
 using Downstream.Gate;
 using Downstream.Gear;
 using Downstream.History;
@@ -35,6 +36,17 @@ internal static class DebugCommands
             .Help("downstream_sluice [open|shut]  Sets the great sluice in this campaign. Rooms change the next time they load")
             .AutoComplete(new[] { new[] { "open", "shut" } })
             .Run(SetSluice)
+            .Register();
+
+        new CommandBuilder("downstream_future")
+            .Help("downstream_future  Shows the Heir's weather, which gates have failed and what became of the scavengers")
+            .Run(_ => ShowFuture())
+            .Register();
+
+        new CommandBuilder("downstream_middens")
+            .Help("downstream_middens [town|camp|ruin]  Sets how the Forebear last stood with the scavengers. The Middens change the next time they load")
+            .AutoComplete(new[] { new[] { "town", "camp", "ruin" } })
+            .Run(SetMiddens)
             .Register();
 
         new CommandBuilder("downstream_wall")
@@ -136,6 +148,38 @@ internal static class DebugCommands
         }
         history.SluiceOpen = choice == "open";
         GameConsole.WriteLine($"The great sluice is {choice}. Leave this room and come back a few rooms later to see it.");
+    }
+
+    private static void ShowFuture()
+    {
+        if (Custom.rainWorld.processManager.currentMainLoop is not RainWorldGame game || Future.Of(game) is not Tower tower)
+        {
+            GameConsole.WriteLine("Start the Heir's campaign first.");
+            return;
+        }
+        string failed = string.Join(", ", FailedGates.In(game).Select(f => f.Gate).ToArray());
+        GameConsole.WriteLine($"The {tower} tower's future. Days are {Future.DayLength(tower):0.00}x as long. Failed gates: {(failed == "" ? "none" : failed)}. The Middens: {Settlement.In(game)}");
+        Room? room = game.cameras[0].room;
+        GameConsole.WriteLine(!ModManager.HypothermiaModule ? "The cold needs Downpour or The Watcher, so it rains everywhere instead."
+            : $"This room's cold: {ColdWeather.In(room):0.00}. His own: {game.Players.FirstOrDefault()?.Hypothermia ?? 0f:0.00}. He goes numb at 0.80.");
+    }
+
+    private static void SetMiddens(string[] args)
+    {
+        float? like = (args.Length > 0 ? args[0] : "") switch { "town" => 0.6f, "camp" => 0f, "ruin" => -0.6f, _ => null };
+        if (like == null)
+        {
+            GameConsole.WriteLine("Use: downstream_middens town, downstream_middens camp, or downstream_middens ruin");
+            return;
+        }
+        if (CurrentSave(Slugcats.Heir) is not SaveState heir || HistoryStore.Inherited(heir) is not ForebearHistory history)
+        {
+            GameConsole.WriteLine("Start the Heir's campaign first, with a Forebear's history.");
+            return;
+        }
+        history.Scavengers.RemoveAll(s => s.Region == Settlement.Region);
+        history.Scavengers.Add(new Standing { Region = Settlement.Region, Like = like.Value });
+        GameConsole.WriteLine($"The Middens are now a {args[0]}. Go through a gate into them to see it. How scavengers treat him doesn't change.");
     }
 
     private static void ShowHistory()

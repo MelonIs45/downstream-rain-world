@@ -49,6 +49,7 @@ internal static class Program
             WorldFiles.Write(region, mod);
             // Two regions share each gate, so only write it once.
             rooms.AddRange(region.Rooms.Where(r => rooms.All(done => done.Room != r.Room)).Select(r => (r.Room, region.Dressing(r.Room).Style, region.Dressing(r.Room).Looks)));
+            rooms.AddRange(region.Changed.Select(c => (c.Instead, region.Dressing(c.Instead).Style, region.Dressing(c.Instead).Looks)));
         }
 
         string modify = Path.Combine(mod, "modify", "world");
@@ -88,7 +89,7 @@ internal static class Program
     private static void SavePreview(string name, string folder, Bitmap palette, Bitmap? end, string outputPath)
     {
         const int Step = 2, ImageWidth = 1400, ImageHeight = 800;
-        Layout? known = Slice.Build().SelectMany(r => r.Rooms).Select(r => r.Room).Append(WestWallTest.Build()).FirstOrDefault(r => r.Name == name);
+        Layout? known = Slice.Build().SelectMany(r => r.Rooms.Select(p => p.Room).Concat(r.Changed.Select(c => c.Instead))).Append(WestWallTest.Build()).FirstOrDefault(r => r.Name == name);
         // For rooms from anywhere else, just show the first screen.
         var room = known ?? new Layout(name, 1, 1) { Cameras = { (0, 0) } };
         int left = room.Cameras.Min(c => c.X), top = room.Cameras.Min(c => c.Y);

@@ -6,6 +6,7 @@ using BepInEx.Logging;
 using Downstream.CampaignMenu;
 using Downstream.Debugging;
 using Downstream.Eras;
+using Downstream.Futures;
 using Downstream.Gate;
 using Downstream.Gear;
 using Downstream.Heir;
@@ -27,7 +28,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     // Keep these in step with mod/modinfo.json.
     public const string Id = "ryan.downstream";
-    public const string Version = "0.9.0";
+    public const string Version = "0.10.0";
 
     private const string DevConsoleId = "slime-cubed.devconsole";
 
@@ -68,6 +69,10 @@ public sealed class Plugin : BaseUnityPlugin
             SluiceWater.Apply();
             GreatSluice.Apply();
             WaterCreatures.Apply();
+            ColdWeather.Apply();
+            FailedGates.Apply();
+            Settlement.Apply();
+            Newcomers.Apply();
             TestWall.Apply();
             if (Chainloader.PluginInfos.ContainsKey(DevConsoleId)) DebugCommands.Register();
             Log.LogInfo($"Downstream {Version} ready");

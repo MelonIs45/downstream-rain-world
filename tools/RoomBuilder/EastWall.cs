@@ -22,7 +22,7 @@ internal static class EastWall
             Looks = new Look[]
             {
                 new("", 29, "Fog-0.2-20-20, ", null, (5, 3)),
-                new("-downstreamheirwest", 13, "Fog-0.35-20-20, Desaturation-0.15-20-20, ", null, (5, 3)),
+                new("-downstreamheirwest", 13, "Fog-0.35-20-20, Desaturation-0.15-20-20, ", null, (5, 3), Rain: LightRain),
                 new("-downstreamheireast", 14, "Fog-0.4-20-20, ", null, (5, 3)),
             },
             Rooms =

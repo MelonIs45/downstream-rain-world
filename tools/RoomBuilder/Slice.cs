@@ -15,6 +15,8 @@ internal sealed class RegionPlan
     public List<(Style Style, Look[] Looks, string[] Rooms)> Districts = new();
     /// <summary>Rooms, with the middle of each on the map, in tiles.</summary>
     public List<(Layout Room, int X, int Y)> Rooms = new();
+    /// <summary>Rooms that are a different shape in one timeline. The game keeps the old name for them, so anything it remembers about the room still counts.</summary>
+    public List<(string Timeline, string Room, Layout Instead)> Changed = new();
     /// <summary>Lines for the CREATURES section. {0} stands for the number of the room's first den.</summary>
     public List<(string Timelines, string Room, string Spawns)> Creatures = new();
 
@@ -54,8 +56,8 @@ internal static class Slice
                 Looks = new Look[]
                 {
                     new("", 29, "Fog-0.3-20-20, Flies-0.1-20-20, "),
-                    new("-downstreamheirwest", 13, "Fog-0.4-20-20, Desaturation-0.2-20-20, "),
-                    new("-downstreamheireast", 14, "Fog-0.35-20-20, "),
+                    new("-downstreamheirwest", 13, "Fog-0.4-20-20, Desaturation-0.2-20-20, ", Rain: Parts.LightRain, Cold: Parts.Creeping),
+                    new("-downstreamheireast", 14, "Fog-0.35-20-20, ", Cold: Parts.Deep),
                 },
                 Rooms = { (wallGate, 0, 0), (Foot(), 72, 0), (Climb(), 152, 40), (Shelter("dwwl_s01", "DWWL_B01"), 222, 40), (Tower(), 232, 92) },
                 Creatures =
@@ -71,6 +73,9 @@ internal static class Slice
         };
         foreach (RegionPlan region in regions) FaceShelters(region);
         Journey.Measure(regions, "dgut_a01", "dwwl_a01", "dewl_a01");
+        foreach (RegionPlan region in regions)
+            foreach ((_, string name, Layout instead) in region.Changed)
+                instead.Progress.AddRange(region.Rooms.First(r => string.Equals(r.Room.Name, name, StringComparison.OrdinalIgnoreCase)).Room.Progress);
         return regions;
     }
 
@@ -150,6 +155,7 @@ internal static class Slice
         room.Place("DownstreamSailSeed", 9, 6);
         room.PlaceUpdraft(12, 6, 17, 21);
         room.Place("DownstreamSailSeed", 42, 23);
+        room.Hearth(20, 6, 0);
         Fruit(room, (24, 11), (41, 18), (42, 10));
         room.PlaceSpear(27, 16);
         room.AddPipe(PipeKind.Exit, WallGate.ToUpperInvariant(), 3, 6, -1, 0, 4);
@@ -169,6 +175,7 @@ internal static class Slice
         room.AddPipe(PipeKind.Exit, "DWWL_T01", 46, 103, 1, 0, 7);
         room.AddPipe(PipeKind.Den, "", 46, 27, 1, 0, 6);
         Fruit(room, (30, 57), (42, 21), (24, 97), (35, 37));
+        room.Hearth(52, 63, 0);
         return room;
     }
 

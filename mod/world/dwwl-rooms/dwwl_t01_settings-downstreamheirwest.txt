@@ -1,11 +1,11 @@
 Template: NONE
 DangerType: Rain
-RainIntensity: 0.5
+RainIntensity: 0.7
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
 Palette: 13
 Effects: Fog-0.4-20-20, Desaturation-0.2-20-20, 
-PlacedObjects: DownstreamBeacon><670><190><, DownstreamKeyPainting><670><330><, DownstreamSailSeed><990><330><, DangleFruit><450><570><0~0~2~3, DangleFruit><910><570><0~0~2~3, 
+PlacedObjects: DownstreamBeacon><670><190><, DownstreamKeyPainting><670><330><, DownstreamSailSeed><990><330><, DangleFruit><450><570><0~0~2~3, DangleFruit><910><570><0~0~2~3, DownstreamCold><0><0><0.35, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

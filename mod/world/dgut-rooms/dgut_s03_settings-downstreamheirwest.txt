@@ -1,6 +1,6 @@
 Template: NONE
 DangerType: None
-RainIntensity: 0.5
+RainIntensity: 0.7
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4

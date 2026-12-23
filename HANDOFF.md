@@ -10,7 +10,7 @@ If you use Claude on the new PC, open it in this folder and ask it to read this 
 
 ## Where things stand
 
-- **Version 0.9.0 is built, but nobody has played it, or anything since 0.6.0.** 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Version 0.10.0 is built, but nobody has played it, or anything since 0.6.0.** 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
 - **Playable:** 17 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 4 West Wall rooms and 8 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
@@ -18,11 +18,12 @@ If you use Claude on the new PC, open it in this folder and ask it to read this 
 - **0.7.0 added** the start of milestone 7: the key, the deep gate, the Heir's own gate costs, a simple ending and the first part of the Rootdeep.
 - **0.8.0 added** the start of milestone 8: the great sluice, which changes the water in the low rooms for both slugcats, and the first part of the Sluiceworks.
 - **0.9.0 added** the start of milestone 9: a second tower to choose, and the first part of the East Wall.
+- **0.10.0 added** the start of milestone 10: cold or violent rain for the Heir depending on the tower, two broken gates, two Middens rooms under the fallen wall, and a scavenger town or ruin. It also fixed rain, which couldn't kill anyone in the open.
 
 ### Next
 
-1. Install 0.9.0 and restart both campaigns. The rooms have changed shape, so his old spears and ropes may be in odd places.
-2. Play it and check whether any room is too dark to read, then go through the test lists under milestones 6 to 9.
+1. Install 0.10.0 and restart both campaigns. The rooms have changed shape, so his old spears and ropes may be in odd places.
+2. Play it and check whether any room is too dark to read, then go through the test lists under milestones 6 to 10.
 3. Carry on with milestones 6 to 9: the West Wall, and the rest of the Middens, the Rootdeep, the Sluiceworks and the East Wall. The other 33 or so Gutterlands rooms (milestone 5b) are still to do.
 4. Milestones 3, 4 and 5 in the outline have test lists with boxes still to tick.
 
@@ -90,7 +91,7 @@ Run these from the project folder.
 | Test the mod outside the game | `powershell -ExecutionPolicy Bypass -File tools\tests\run_all.ps1` |
 | Redraw every room (about 5 minutes) | `bash tools/build_rooms.sh <Rained folder> <work folder>` |
 | Redraw some rooms | the same, followed by room names such as `dgut_a01 dgut_b02` |
-| Check every room | `python tools/check_rooms.py <work folder>` |
+| Check every room | `python tools/check_rooms.py <work folder>`, then a region such as `dmid` to check only that |
 | Redraw the region map | `python tools/region_map.py` |
 | Make the zoomable map of every room, with the game closed (about 2 minutes) | `python tools/map/build_map.py <steamapps folder>`, then open `map/index.html` |
 
@@ -104,12 +105,14 @@ In the game, Dev Console has:
 - `downstream_forebear finished west` (or `east`): ends the Forebear's story from anywhere
 - `downstream_key`: the five symbols that open the deep gate in this campaign
 - `downstream_sluice open` (or `shut`): sets the great sluice in this campaign
+- `downstream_future`: the Heir's weather, which gates have failed, and how cold he is
+- `downstream_middens town` (or `camp`, `ruin`): sets what became of the scavengers
 - `downstream_give rope` (or `sail`): drops climbing gear
 - `downstream_wall`: goes to the old test wall. Only works in Outskirts
 
 ## How it fits together
 
-- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds and updrafts, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice and the water it changes, and `Eras/` picks which version of the world each save uses.
+- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds and updrafts, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice and the water it changes, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
 - `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
 - `tools/RoomBuilder/`: `Gutterlands.cs`, `Middens.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
 
@@ -137,6 +140,8 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 - **SlugBase matches save keys by how they start,** so no key may begin with another. A test checks this.
 - **Rained reports success even when it fails.** `build_rooms.sh` looks for the results instead. A crash message at the very end of its log is harmless if the line above says `0 failed`.
 - **Rained's `placeTile` doesn't work from the command line,** so `build_levels.lua` fills in tiles itself. Its scripts can't set the light either, so the script swaps in a painted light map. Without one, every surface is evenly lit.
+- **Rain only kills above a strength of 0.5.** `check_rooms.py` checks that every room is over it.
+- **The game's cold works in any room whose danger type is `Blizzard`,** not only in Saint's campaign. It needs Downpour or The Watcher.
 - **New players appear at tile (15, 25)** of the starting room, so it has to be open there.
 - **Scavengers and lizards mostly don't jump.** Poles have to touch the ledges they lead to, or creatures get stuck in their dens.
 - **Gates and shelters need exact shapes,** because the game draws their doors at fixed places. The numbers in `Slice.cs` match the game's own rooms.

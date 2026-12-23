@@ -149,6 +149,29 @@ internal static class Scenery
         },
     };
 
+    /// <summary>Where Still Water's upper wall came down on the Middens: her panels and pipes, on top of the same heaps.</summary>
+    public static readonly Style FallenWall = new()
+    {
+        Walls = new[] { "Standard", "Concrete", "BigMetal" },
+        Back = new[] { "Dense Pipes", "MegaTrash", "Scaffolding", "Chaotic Stone" },
+        Far = new[] { "LargeTrash", "Concrete", "MegaTrash" },
+        Skin = new[] { "Trash", "Standard", "Chaotic Stone" },
+        Heaped = true,
+        Landmarks = new[] { ("Light Post", 1, 3, 0, 1), ("Big Sign", 3, 3, 1, 1), ("Crane House", 6, 6, 2, 2), ("cage", 5, 2, 2, 0), ("Larger Sign", 4, 5, 1, 2), ("Drill Head", 4, 7, 1, 3) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 60, "All", null, Where.Everywhere),
+            ("Rubble", 60, "All", null, Where.Floors),
+            ("Rain Moss", 20, "All", "Dead", Where.Everywhere),
+            ("Thorn Growers", 30, "2+3", "Dead", Where.Floors),
+            ("Grass", 25, "All", "Dead", Where.Floors),
+            ("Hang Roots", 35, "All", null, Where.Ceilings),
+            ("Chains", 25, "2+3", null, Where.Ceilings),
+            ("Wires", 30, "2+3", null, Where.Ceilings),
+        },
+    };
+
     /// <summary>Under the heaps: a railway from before the rubbish, in brick and rusted plate.</summary>
     public static readonly Style OldLine = new()
     {

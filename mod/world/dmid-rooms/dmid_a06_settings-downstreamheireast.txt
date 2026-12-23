@@ -1,6 +1,6 @@
 Template: NONE
 DangerType: FloodAndRain
-RainIntensity: 0.5
+RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
@@ -9,5 +9,5 @@ Palette: 14
 EffectColorA: 13
 EffectColorB: 8
 Effects: Fog-0.35-20-20, 
-PlacedObjects: ScavengerOutpost><2010><270><0~220~-300~250~0.55~31~64, DangleFruit><810><550><0~0~2~3, DangleFruit><970><550><0~0~2~3, DangleFruit><1790><150><0~0~2~3, 
+PlacedObjects: ScavengerOutpost><2010><270><0~220~-300~250~0.55~31~64, DangleFruit><810><550><0~0~2~3, DangleFruit><970><550><0~0~2~3, DangleFruit><1790><150><0~0~2~3, DownstreamScavengerPainting><810><670><, DownstreamHearth><1890><295><1, DownstreamCold><0><0><0.6, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

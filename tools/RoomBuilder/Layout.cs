@@ -39,6 +39,8 @@ internal sealed class Layout
     public readonly List<(int X, int Y)> Spears = new();
     /// <summary>Lines for the room's settings file, already in the game's format.</summary>
     public readonly List<string> Placed = new();
+    /// <summary>The same, but only for the Heir.</summary>
+    public readonly List<string> PlacedLater = new();
     /// <summary>The row the water reaches, or -1 for none.</summary>
     public int WaterLevel = -1;
     /// <summary>Whether creatures can leave past the edges of the room.</summary>
@@ -49,6 +51,8 @@ internal sealed class Layout
     public bool Gate;
     /// <summary>Out of reach of the rain.</summary>
     public bool Dry;
+    /// <summary>Deep enough that it never freezes.</summary>
+    public bool Underground;
     /// <summary>What scavengers use the room for: SCAVOUTPOST for a toll, SCAVTRADER for a merchant, or nothing.</summary>
     public string Tag = "";
 
@@ -304,6 +308,17 @@ internal sealed class Layout
         Used.Add((x, y));
         Placed.Add($"{type}><{x * 20 + 10}><{y * 20 + 10}><{data}");
     }
+
+    /// <summary>A lantern on a stick, for the Heir to warm up by. 0 is always lit, 1 needs scavengers who don't hate him and 2 needs a town.</summary>
+    public void Hearth(int x, int y, int rank)
+    {
+        (x, y) = OnGround(x, y);
+        Used.Add((x, y));
+        PlacedLater.Add($"DownstreamHearth><{x * 20 + 10}><{y * 20 + 55}><{rank}");
+    }
+
+    /// <summary>A spot on a wall that is painted if the scavengers were driven out.</summary>
+    public void Painting(int x, int y) => PlacedLater.Add($"DownstreamScavengerPainting><{x * 20 + 10}><{y * 20 + 10}><");
 
     /// <summary>The rows the water reaches instead: for the Heir if the great sluice stayed shut, and for everyone once it is open. -1 is dry.</summary>
     public void Sluice(int drained, int flooded) => Placed.Add($"DownstreamSluiceWater><0><0><{drained}~{flooded}");

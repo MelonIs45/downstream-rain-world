@@ -1,11 +1,11 @@
 Template: NONE
 DangerType: Rain
-RainIntensity: 0.5
+RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
 Palette: 14
 Effects: Fog-0.35-20-20, 
-PlacedObjects: DownstreamSailSeed><450><130><, DownstreamSailSeed><510><130><, DownstreamSailSeed><1090><1270><, DownstreamSailSeed><530><2070><, DownstreamSailSeed><590><2070><, DownstreamSailSeed><650><2070><, DownstreamTetherSpool><630><130><, DownstreamTetherSpool><670><130><, DownstreamTetherSpool><710><130><, DownstreamTetherSpool><710><870><, DownstreamTetherSpool><770><870><, DownstreamTetherSpool><990><1270><, DownstreamTetherSpool><1030><1270><, DownstreamTetherSpool><750><1770><, DownstreamTetherSpool><810><1770><, DownstreamUpdraft><241><121><258~1338, DownstreamUpdraft><61><1241><218~1018, DangleFruit><610><1150><0~0~2~3, DangleFruit><850><430><0~0~2~3, DangleFruit><490><1950><0~0~2~3, DangleFruit><710><750><0~0~2~3, 
+PlacedObjects: DownstreamSailSeed><450><130><, DownstreamSailSeed><510><130><, DownstreamSailSeed><1090><1270><, DownstreamSailSeed><530><2070><, DownstreamSailSeed><590><2070><, DownstreamSailSeed><650><2070><, DownstreamTetherSpool><630><130><, DownstreamTetherSpool><670><130><, DownstreamTetherSpool><710><130><, DownstreamTetherSpool><710><870><, DownstreamTetherSpool><770><870><, DownstreamTetherSpool><990><1270><, DownstreamTetherSpool><1030><1270><, DownstreamTetherSpool><750><1770><, DownstreamTetherSpool><810><1770><, DownstreamUpdraft><241><121><258~1338, DownstreamUpdraft><61><1241><218~1018, DangleFruit><610><1150><0~0~2~3, DangleFruit><850><430><0~0~2~3, DangleFruit><490><1950><0~0~2~3, DangleFruit><710><750><0~0~2~3, DownstreamHearth><1050><1315><0, DownstreamCold><0><0><0.6, 
 AmbientSounds: OMNI><AM_ENV-NatWind.ogg><838><650><0.45><1, OMNI><AM_ENV-LightWind.ogg><660><650><0.42><0.9, 

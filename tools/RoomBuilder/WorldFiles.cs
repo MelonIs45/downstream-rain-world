@@ -16,7 +16,15 @@ internal static class WorldFiles
         Directory.CreateDirectory(folder);
         string code = region.Code.ToLowerInvariant();
 
-        var lines = new List<string> { "ROOMS" };
+        var lines = new List<string>();
+        if (region.Changed.Count > 0)
+        {
+            lines.Add("CONDITIONAL LINKS");
+            lines.AddRange(region.Changed.Select(c => $"{c.Timeline} : REPLACEROOM : {c.Room} : {c.Instead.Name.ToUpperInvariant()}"));
+            lines.Add("END CONDITIONAL LINKS");
+            lines.Add("");
+        }
+        lines.Add("ROOMS");
         foreach ((Layout room, _, _) in region.Rooms)
         {
             // Rooms on the far side of a gate belong to the other region.

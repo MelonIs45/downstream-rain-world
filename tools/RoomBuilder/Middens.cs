@@ -1,3 +1,4 @@
+using System.Linq;
 using static Downstream.RoomBuilder.Parts;
 using static Downstream.RoomBuilder.Slice;
 
@@ -19,11 +20,12 @@ internal static class Middens
             Code = "DMID",
             Title = "The Middens",
             Style = Scenery.Midden,
-            Looks = Eras("Flies-0.15-20-20, ", (13, 8)),
+            Looks = Eras("Flies-0.15-20-20, ", (13, 8), Creeping, Deep),
             Districts =
             {
                 (Scenery.OldLine, Eras("", (13, 8)), new[] { "dmid_c01", "dmid_c02", "dmid_c03", DeepwayGate }),
-                (Scenery.Works, Eras("", (10, 8)), new[] { "dmid_a05", WallGate }),
+                (Scenery.Works, Eras("", (10, 8), Creeping, Deep), new[] { "dmid_a05", WallGate }),
+                (Scenery.FallenWall, Eras("Flies-0.15-20-20, ", (13, 8), Creeping, Deep), new[] { "dmid_a06east", "dmid_b01east" }),
             },
             Rooms =
             {
@@ -31,9 +33,10 @@ internal static class Middens
                 (B01(), 256, 86), (B02(), 404, 96), (B03(), 484, 90), (C01(), 262, -74), (C02(), 410, -72), (C03(), 524, -62), (D01(), 534, 40),
                 (Shelter("dmid_s01", "DMID_A03"), 112, -98), (Shelter("dmid_s02", "DMID_B03"), 554, 90), (wallGate, 674, -8), (deepwayGate, 560, -112),
             },
+            Changed = { (HeirEast, "DMID_A06", A06(true)), (HeirEast, "DMID_B01", B01(true)) },
         };
 
-        foreach ((Layout room, _, _) in region.Rooms)
+        foreach (Layout room in region.Rooms.Select(r => r.Room).Concat(region.Changed.Select(c => c.Instead)))
             if (!room.Gate && !room.Shelter) room.Tidy();
 
         void Live(string timelines, params (string Room, string Spawns)[] creatures)
@@ -103,6 +106,7 @@ internal static class Middens
     private static Layout A03()
     {
         Layout room = Screens("dmid_a03", 1, 1);
+        room.Underground = true;
         room.Way(5, (32, 26), (40, 25)).Way(6, (12, 20), (19, 21)).Way(5, (54, 18), (59, 19)).Way(5, (16, 7), (25, 6)).Way(4, (38, 12), (46, 13)).Way(5, (56, 7), (61, 7)).Carve(35, 27, 37, 33);
         Pole(room, 36, 26, 33);
         Exit(room, "DMID_A01", 36, 33, 0, 1);
@@ -131,11 +135,18 @@ internal static class Middens
         room.Door(PipeKind.ScavengerHole, "", 18, 15, 0, -1);
         foreach ((int x, int y) in new[] { (36, 9), (70, 7), (104, 11) }) Spear(room, x, y);
         room.Fruit((80, 25), (88, 24), (126, 26));
+        room.Painting(80, 31);
         Weathered(room, 3);
         Scaffold(room, new[] { 90, 98, 106 }, 9, 14, 18, 22);
         Scaffold(room, new[] { 28, 36 }, 9, 14, 19);
         Perch(room, 58, 8, 12);
         Perch(room, 75, 7, 9);
+        // One fire in a camp, and one for every few steps of a town.
+        room.Hearth(66, 7, 1);
+        room.Hearth(32, 9, 2);
+        room.Hearth(80, 7, 2);
+        room.Hearth(102, 9, 2);
+        room.Hearth(124, 21, 2);
         return room;
     }
 
@@ -165,9 +176,9 @@ internal static class Middens
     }
 
     /// <summary>Toll: the scavengers want paying before anyone goes near the gate. The careful can crawl underneath.</summary>
-    private static Layout A06()
+    private static Layout A06(bool fallen = false)
     {
-        Layout room = Screens("dmid_a06", 2, 1);
+        Layout room = Screens(fallen ? "dmid_a06east" : "dmid_a06", 2, 1);
         room.Tag = "SCAVOUTPOST";
         room.Cave(new[] { (4, 14), (18, 13), (34, 18), (48, 19), (60, 13), (76, 11), (98, 12), (116, 11), (131, 10) }, new[] { (4, 24), (14, 32), (24, 37), (131, 37) });
         room.Block(38, 29, 50, 37).Carve(43, 29, 45, 33);
@@ -181,19 +192,29 @@ internal static class Middens
         Den(room, 112, 12, 0, -1);
         Spear(room, 26, 16);
         room.Fruit((40, 27), (48, 27), (89, 7));
+        room.Painting(40, 33);
         Weathered(room, 3);
+        // Still Water's upper wall, lying on the gate. There is just room to get in underneath.
+        if (fallen)
+        {
+            Slab(room, 103, 62, 131, 42, 27);
+            Slab(room, 58, 15, 73, 19, 8);
+            room.SmoothSteps();
+        }
         room.Way(2, (66, 7), (84, 5)).Way(2, (95, 5), (108, 5)).Tunnel(108, 5, 124, 5);
         Burrow(room, 66, 7);
         Burrow(room, 124, 5);
-        Scaffold(room, new[] { 90, 97, 104, 111 }, 12, 17, 21, 25);
+        // It took one side of the scaffolding with it.
+        Scaffold(room, fallen ? new[] { 90, 97, 104 } : new[] { 90, 97, 104, 111 }, 12, fallen ? new[] { 17, 21 } : new[] { 17, 21, 25 });
         Perch(room, 77, 12, 11);
+        room.Hearth(94, 12, 1);
         return room;
     }
 
     /// <summary>Ridge: three screens along the top of the heaps, with the wall in the distance. The heaps are riddled with holes.</summary>
-    private static Layout B01()
+    private static Layout B01(bool fallen = false)
     {
-        Layout room = Screens("dmid_b01", 3, 1);
+        Layout room = Screens(fallen ? "dmid_b01east" : "dmid_b01", 3, 1);
         room.Cave(new[] { (4, 12), (16, 13), (32, 25), (42, 27), (54, 20), (66, 12), (80, 11), (94, 19), (108, 29), (120, 28), (132, 18), (146, 12), (160, 16), (174, 22), (186, 21), (199, 15) }, new[] { (4, 22), (12, 30), (22, 37), (199, 37) });
         room.Way(5, (34, 14), (44, 15)).Way(5, (104, 17), (116, 16)).Way(4, (96, 8), (108, 8)).Way(4, (170, 13), (180, 13));
         Exit(room, "DMID_A02", 4, 12, -1, 0);
@@ -203,6 +224,18 @@ internal static class Middens
         Gear(room, "SailSeed", 38, 26);
         room.Fruit((36, 17), (108, 19), (112, 19), (102, 10), (174, 15), (178, 15));
         Weathered(room, 3);
+        if (fallen)
+        {
+            // One slab slumped across the dip, cracked across the middle. The crack is the way down to what is under it.
+            Slab(room, 44, 28, 98, 20, 5);
+            Slab(room, 82, 26, 90, 24, 5);
+            room.Carve(76, 13, 78, 30);
+            // Another is propped on its own broken end, so it makes a ramp with a hollow under it.
+            Slab(room, 138, 13, 166, 28, 5);
+            room.Block(163, 14, 167, 27);
+            room.SmoothSteps();
+            Pole(room, 169, 19, 29);
+        }
         room.Way(2, (20, 11), (33, 14)).Way(2, (45, 15), (58, 11)).Way(2, (92, 12), (104, 17)).Way(2, (117, 16), (134, 12)).Way(2, (108, 9), (118, 10), (124, 14)).Way(2, (160, 11), (170, 13)).Way(2, (181, 13), (190, 13));
         Burrow(room, 20, 11);
         Burrow(room, 58, 11);
@@ -211,10 +244,14 @@ internal static class Middens
         Burrow(room, 160, 11);
         Burrow(room, 190, 13);
         Burrow(room, 111, 20);
-        Perch(room, 76, 12, 13);
-        Perch(room, 84, 14, 9);
-        Perch(room, 146, 13, 14);
-        Scaffold(room, new[] { 150, 157 }, 15, 20, 24);
+        if (fallen) Pole(room, 77, 11, 26);
+        else
+        {
+            Perch(room, 76, 12, 13);
+            Perch(room, 84, 14, 9);
+            Perch(room, 146, 13, 14);
+            Scaffold(room, new[] { 150, 157 }, 15, 20, 24);
+        }
         return room;
     }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -7,8 +8,10 @@ namespace Downstream.RoomBuilder;
 
 /// <summary>The colours and weather of one era in one region.</summary>
 /// <param name="Along">The palette at the far end of the journey. How much of it is mixed in depends on how far along the room is.</param>
+/// <param name="Rain">How hard it rains when the cycle ends. The game only kills what is out in the open above 0.5, and its own rooms use 1.</param>
+/// <param name="Cold">How fast rooms in the open freeze, next to Saint's own world. Cold rooms only rain if the game can't do cold.</param>
 /// <param name="PlantColours">The game's numbers for the two colours plants and signs are drawn in.</param>
-internal sealed record Look(string Suffix, int Palette, string Effects, int? Along = null, (int A, int B)? PlantColours = null, bool Floods = false);
+internal sealed record Look(string Suffix, int Palette, string Effects, int? Along = null, (int A, int B)? PlantColours = null, bool Floods = false, float Rain = 1, float Cold = 0);
 
 /// <summary>Writes a room in the text format the game loads.</summary>
 internal static class RoomFile
@@ -40,7 +43,7 @@ internal static class RoomFile
         {
             "Template: NONE",
             room.Shelter || room.Gate || room.Dry ? "DangerType: None" : look.Floods ? "DangerType: FloodAndRain" : "DangerType: Rain",
-            "RainIntensity: 0.5",
+            $"RainIntensity: {look.Rain.ToString(CultureInfo.InvariantCulture)}",
             "CeilingDrips: 0",
             "Clouds: 0.2",
             "Grime: 0.4",
@@ -50,11 +53,20 @@ internal static class RoomFile
             look.Along is { } end ? $"FadePalette: {end}{string.Concat(room.Progress.Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : "",
             look.PlantColours is { } colours ? $"EffectColorA: {colours.A}\r\nEffectColorB: {colours.B}" : "",
             $"Effects: {look.Effects}",
-            $"PlacedObjects: {string.Concat(room.Placed.Select(p => p + ", "))}",
+            $"PlacedObjects: {string.Concat(Placed(room, look).Select(p => p + ", "))}",
             room.OpenBorder
                 ? "AmbientSounds: OMNI><AM_ENV-NatWind.ogg><838><650><0.45><1, OMNI><AM_ENV-LightWind.ogg><660><650><0.42><0.9, "
                 : "AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, ",
         }.Where(line => line != "")) + "\r\n");
+    }
+
+    /// <summary>What stands in the room in one era. The Heir's extras come last, because the game remembers what was eaten by its place in this list.</summary>
+    private static IEnumerable<string> Placed(Layout room, Look look)
+    {
+        IEnumerable<string> placed = room.Placed;
+        if (look.Suffix != "") placed = placed.Concat(room.PlacedLater);
+        if (look.Cold > 0 && !room.Shelter && !room.Gate && !room.Dry && !room.Underground) placed = placed.Append($"DownstreamCold><0><0><{look.Cold.ToString(CultureInfo.InvariantCulture)}");
+        return placed;
     }
 
     private static string Tiles(Layout room)

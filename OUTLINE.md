@@ -480,10 +480,44 @@ To test. `downstream_forebear finished east` in Dev Console is the quick way to 
 ### 10. The two futures
 Few new rooms. This makes the choice of tower matter.
 
-- [ ] The west future: creeping cold and the leaning wreck
-- [ ] The east future: deep cold in the west, violent rain in the east, and the fallen wall across the Middens
-- [ ] Failed gates
-- [ ] The scavenger town or ruin, and the lizard changes
+Started in 0.10.0, for the regions that exist so far. Not tried in the game yet.
+
+- [x] The west future's weather: creeping cold in the west and lighter rain everywhere else
+- [ ] The leaning wreck, which needs Still Water in the background of the real West Wall
+- [x] The east future: deep cold in the west, short days and violent rain in the east, and the fallen wall across the Middens
+- [x] Two failed gates. The third, from the West Wall to the Cable Canopy, comes with the canopy
+- [x] The scavenger town or ruin, and the first lizard changes
+- [ ] The same for the rest of each region as it is built
+
+What decides what:
+
+| | West ending | East ending |
+| --- | --- | --- |
+| Length of a day | 1.1 times as long | 0.78 times as long |
+| West Wall and the Middens, in the open | Creeping cold (0.35 of Saint's) | Deep cold (0.6 of Saint's) |
+| Everywhere else | Rain at 0.7 | Rain at full strength |
+| `GATE_DMID_DWWL` | Works | Smashed: no karma needed, and a white lizard has come through |
+| `DMID_B01`, `DMID_A06` | As they were | Under Still Water's fallen wall |
+
+If the sluice was left open, `GATE_DGUT_DSLU` has burst as well, whichever tower it was.
+
+- **Cold** uses the game's own body cold, room by room, so it needs Downpour or The Watcher. Without either, it rains in those rooms instead. Going by the game's own sums, staying in the open from the moment he wakes makes the Heir numb after about 6 minutes in the west future and 4 in the east. Once the day is over, the cold kills in about 3½ minutes and 2¼. Lanterns, shelters, gates and anywhere underground warm him up. Creatures that live there are used to it and never freeze.
+- **Changed rooms** use the game's `REPLACEROOM`, which keeps the room's name. Old spears and dens still count, but both versions need the same size and pipes. `check_rooms.py` checks that.
+- **The Middens** follow how the Forebear last stood with the scavengers there. At 0.25 or more they are a town, with half as many scavengers again and lanterns all over the camp. At -0.25 or less they are a ruin, with fewer scavengers, no lanterns and a crossed-out blue slugcat painted in the camp and at the toll. In between, one lantern still burns.
+- **Lizards:** green and pink ones are a third slower in the cold. Strawberry lizards have moved into `DMID_A02` and `DWWL_A01`.
+
+**Fixed on the way:** rain couldn't kill anyone in the open, in any region, since 0.4.0. The rooms asked for a strength of 0.5, and the game only kills above that. They now use 1, as the game's own rooms do.
+
+To test. `downstream_future` in Dev Console shows the weather, the failed gates and how cold the Heir is:
+
+- [ ] Rain kills at the end of a cycle, for both slugcats
+- [ ] Snow lies in the Middens and on the West Wall for the Heir, thicker after an east ending, and looks right
+- [ ] The cold is a worry but not a wall: he can cross the Middens in one day, and lanterns help
+- [ ] After an east ending, the wall gate opens for anyone, with sparks, and leads to the right place
+- [ ] The rooms under the fallen wall can be crossed both ways
+- [ ] With the sluice left open, the Sluiceworks gate has burst
+- [ ] `downstream_middens town`, `camp` and `ruin` each look different in `DMID_A04`
+- [ ] With Downpour and The Watcher both off, nothing breaks and it rains
 
 **Pass:** the Heir can reach the Rootdeep with every mix of tower and sluice, and both futures feel about as hard as Survivor.
 
@@ -525,6 +559,9 @@ rw-mod/
     Heir/                   speed and fur colour
     CampaignMenu/           campaign menu art placement
     Gate/                   key, deep gate and the Heir's gate karma
+    Sluice/                 the great sluice and the water it changes
+    Towers/                 the lamps, and where the Heir starts
+    Futures/                the Heir's weather, failed gates and the scavengers' fate
     Items/
     Creatures/
   mod/                      copied into the game's mods folder

@@ -1,11 +1,12 @@
 """Checks that Rained drew the same tiles the game will load, and that every room is reachable and correctly connected.
-Usage: check_rooms.py <work folder used by build_rooms.sh>"""
+Usage: check_rooms.py <work folder used by build_rooms.sh> [region ...]     (no regions means all of them)"""
 import glob, os, re, struct, sys
 from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 
 root = os.path.join(os.path.dirname(__file__), "..", "mod", "world")
 work, problems, rooms = sys.argv[1], [], {}
+regions = [r.lower() for r in sys.argv[2:]] or ["dewl", "dgut", "dmid", "drot", "dslu", "dwwl", "walltest"]
 
 def load(path):
     lines = open(path, encoding="utf-8").read().replace("\r\n", "\n").replace("\r", "\n").split("\n")
@@ -16,7 +17,7 @@ def load(path):
 
 def simple(tile): return tile[0], frozenset(a for a in tile[1:] if a != "6")
 
-files = [f for f in glob.glob(root + "/*/*.txt") if re.search(r"(dewl|dgut|dmid|drot|dslu|dwwl|walltest)", os.path.basename(f)) and re.search(r"rooms|gates", os.path.dirname(f)) and "_settings" not in f]
+files = [f for f in glob.glob(root + "/*/*.txt") if re.search("|".join(regions), os.path.basename(f)) and re.search(r"rooms|gates", os.path.dirname(f)) and "_settings" not in f]
 def check(path):
     """Everything that can be checked in one room alone. Returns its name, what is wrong with it, and its pipes."""
     problems = []
@@ -159,17 +160,29 @@ def check(path):
                     if s not in out: out.add(s); queue.append(s)
             trapped = sorted(everywhere - out)
             if trapped: problems.append(f"{name}: {len(trapped)} spots with no way out{depth}, such as {trapped[:4]}")
-    settings = open(path[:-4] + "_settings.txt").read()
-    for kind, px, py in re.findall(r"(\w+)><([\d.]+)><([\d.]+)><", settings.split("PlacedObjects:")[1].split("\n")[0]):
+    # Every era has settings of its own, and the Heir's can hold more.
+    placed, weak = set(), []
+    for settings in glob.glob(path[:-4] + "_settings*.txt"):
+        text = open(settings).read()
+        placed.update(re.findall(r"(\w+)><([\d.]+)><([\d.]+)><", text.split("PlacedObjects:")[1].split("\n")[0]))
+        # Rain can't kill anyone in the open at 0.5 or less, and the game's own rooms use 1.
+        rain = float(re.search(r"RainIntensity: ([\d.]+)", text).group(1))
+        if rain <= 0.5: weak.append(os.path.basename(settings)[len(name) + 9:-4] or "the Forebear's era")
+    if weak: problems.append(f"{name}: the rain is too light to kill anyone in {', '.join(weak)}")
+    for kind, px, py in sorted(placed):
         x, y = int(float(px)) // 20, int(float(py)) // 20
-        if kind not in ("DownstreamUpdraft", "DownstreamSluiceWater") and (at(x, y)[0] == "1" or (x, y) not in seen): problems.append(f"{name}: {kind} at {x},{y} is stuck")
+        if kind == "DownstreamScavengerPainting":
+            if at(x, y)[0] != "1": problems.append(f"{name}: a painting at {x},{y} hangs in the air")
+            continue
+        if kind not in ("DownstreamUpdraft", "DownstreamSluiceWater", "DownstreamCold") and (at(x, y)[0] == "1" or (x, y) not in seen): problems.append(f"{name}: {kind} at {x},{y} is stuck")
         if kind.startswith("DownstreamS") or kind.startswith("DownstreamT") or kind == "DownstreamBeacon":
             if at(x, y-1)[0] not in "12": problems.append(f"{name}: {kind} at {x},{y} is floating")
+        if kind == "DownstreamHearth" and at(x, y-3)[0] not in "12": problems.append(f"{name}: the lantern at {x},{y} has nothing to stand on")
         if kind == "DangleFruit" and not any(at(x, y+i)[0] != "0" for i in range(1, 30)): problems.append(f"{name}: fruit at {x},{y} hangs from nothing")
     # The game drops a new player at this tile. It must be open, with ground somewhere below.
     if name in ("dgut_a01", "dwwl_t01", "dewl_t01") and (at(15, 25)[0] != "0" or (15, 25) not in seen): problems.append(f"{name}: a new player would start inside a wall")
     order = lambda kind: sorted((e for e in ends.values() if kind in at(*e)[1:]), key=lambda e: (-e[1], e[0]))
-    return name.upper(), problems, {"exits": len(order("4")), "dens": len(order("5")), "all": len(ends), "headings": [heading[e] for e in order("4")]}
+    return name.upper(), problems, {"exits": len(order("4")), "dens": len(order("5")), "all": len(ends), "headings": [heading[e] for e in order("4")], "ends": (width, height, order("4"), order("5"))}
 
 if __name__ == "__main__":
     # Rooms don't depend on each other, so check several at once, but leave most of the computer free.
@@ -179,7 +192,7 @@ if __name__ == "__main__":
             rooms[name] = pipes
 
     links, shelters = {}, set()
-    for region in ("dewl", "dgut", "dmid", "drot", "dslu", "dwwl"):
+    for region in (r for r in regions if r != "walltest"):
         text = open(f"{root}/{region}/world_{region}.txt").read()
         for line in re.search(r"ROOMS\n(.*?)\nEND ROOMS", text, re.S).group(1).split("\n"):
             name, exits = [p.strip() for p in line.split(" : ")][:2]
@@ -187,6 +200,9 @@ if __name__ == "__main__":
             if line.endswith(": SHELTER"): shelters.add(name)
             if len(exits) != rooms[name]["exits"]: problems.append(f"{name}: {len(exits)} connections for {rooms[name]['exits']} exits")
             links[(region, name)] = exits
+        # A room that changes shape in one era has to keep its pipes, because the map and the creatures' dens are shared.
+        for name, instead in re.findall(r" : REPLACEROOM : (\w+) : (\w+)", text):
+            if rooms[name]["ends"] != rooms[instead]["ends"]: problems.append(f"{instead}: its size or pipes differ from {name}")
         for name, spawner in re.findall(r"\)(\w+) : (\d+)-", text):
             if name == "OFFSCREEN": continue
             first = rooms[name]["exits"]

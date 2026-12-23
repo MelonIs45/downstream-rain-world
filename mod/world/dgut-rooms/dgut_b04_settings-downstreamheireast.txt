@@ -1,6 +1,6 @@
 Template: NONE
 DangerType: FloodAndRain
-RainIntensity: 0.5
+RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4

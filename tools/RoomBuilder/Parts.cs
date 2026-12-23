@@ -5,15 +5,20 @@ namespace Downstream.RoomBuilder;
 /// <summary>Pieces that rooms in every region are built from.</summary>
 internal static class Parts
 {
+    /// <summary>The west future: still deadly, but it takes longer.</summary>
+    internal const float LightRain = 0.7f;
+    /// <summary>How fast the west side freezes, next to Saint's own world: a little with Still Water standing dead, and hard with her fallen.</summary>
+    internal const float Creeping = 0.35f, Deep = 0.6f;
+
     /// <summary>
     /// For the Forebear, every room mixes the brown of Garbage Wastes with the dusty colours of the West Wall, by how far along the way it is.
-    /// For the Heir it is all cold and grey, or all wet and green.
+    /// For the Heir it is all cold and grey, with light rain, or all wet and green. Either can be cold enough to freeze him.
     /// </summary>
-    internal static Look[] Eras(string effects, (int, int) plants) => new Look[]
+    internal static Look[] Eras(string effects, (int, int) plants, float coldWest = 0, float coldEast = 0) => new Look[]
     {
         new("", 74101, effects, 29, plants, true),
-        new("-downstreamheirwest", 13, "Fog-0.3-20-20, Desaturation-0.2-20-20, ", null, plants, true),
-        new("-downstreamheireast", 14, "Fog-0.35-20-20, ", null, plants, true),
+        new("-downstreamheirwest", 13, "Fog-0.3-20-20, Desaturation-0.2-20-20, ", null, plants, true, LightRain, coldWest),
+        new("-downstreamheireast", 14, "Fog-0.35-20-20, ", null, plants, true, 1, coldEast),
     };
 
     /// <summary>Rounds off corners and turns single steps into slopes. Crawlways are cut afterwards, so they keep their shape.</summary>
@@ -60,6 +65,16 @@ internal static class Parts
         while (y < room.Height && room.Solid[x, y]) y++;
         if (y >= room.Height) throw new System.InvalidOperationException($"{room.Name}: no ground over the burrow at {x},{bottom}");
         room.Tunnel(x, from, x, y - 1).Platform(x, x, y - 1);
+    }
+
+    /// <summary>A slab of fallen wall. Its top runs straight from one end to the other.</summary>
+    internal static void Slab(Layout room, int left, int fromTop, int right, int toTop, int thick)
+    {
+        for (int x = left; x <= right; x++)
+        {
+            int top = (int)System.Math.Round(fromTop + (toTop - fromTop) * (x - left) / (double)(right - left));
+            room.Block(x, System.Math.Max(0, top - thick + 1), x, System.Math.Min(room.Height - 1, top));
+        }
     }
 
     /// <summary>A pole standing on the ground with a small perch near the top.</summary>
