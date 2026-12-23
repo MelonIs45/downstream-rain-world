@@ -56,7 +56,7 @@ internal static class Program
         WorldFiles.WriteLines(Path.Combine(modify, "regions.txt"), regions.Select(r => "[ADD]" + r.Code));
         WorldFiles.WriteLines(Path.Combine(modify, "gates", "egates.txt"), Slice.Gates.Select(g => "[ADD]" + g.Name.ToUpperInvariant()));
         // Karma to go up, then karma to come back.
-        WorldFiles.WriteLines(Path.Combine(modify, "gates", "locks.txt"), Slice.Gates.Select(g => $"[ADD]{g.Name.ToUpperInvariant()} : {g.FromLeft} : {g.FromRight}"));
+        WorldFiles.WriteLines(Path.Combine(modify, "gates", "locks.txt"), Slice.Gates.Select(g => $"[ADD]{g.Name.ToUpperInvariant()} : {g.FromLeft} : {g.FromRight}{(g.Swapped ? " : SWAPMAPSYMBOL" : "")}"));
 
         // Each room has files of its own, so several can be written at once. The list keeps its order.
         Parallel.ForEach(rooms, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) }, dressed =>

@@ -55,8 +55,8 @@ internal static class DebugCommands
             .Register();
 
         new CommandBuilder("downstream_give")
-            .Help("downstream_give [rope|sail]  Drops a tether spool or a sail seed at your feet")
-            .AutoComplete(new[] { new[] { "rope", "sail" } })
+            .Help("downstream_give [rope|sail|resin]  Drops a tether spool, a sail seed or cling resin at your feet")
+            .AutoComplete(new[] { new[] { "rope", "sail", "resin" } })
             .Run(Give)
             .Register();
     }
@@ -105,9 +105,9 @@ internal static class DebugCommands
     private static void Give(string[] args)
     {
         string choice = args.Length > 0 ? args[0] : "";
-        if (choice is not ("rope" or "sail"))
+        if (choice is not ("rope" or "sail" or "resin"))
         {
-            GameConsole.WriteLine("Use: downstream_give rope, or downstream_give sail");
+            GameConsole.WriteLine("Use: downstream_give rope, downstream_give sail, or downstream_give resin");
             return;
         }
         if (Custom.rainWorld.processManager.currentMainLoop is not RainWorldGame { Players: { Count: > 0 } players }
@@ -117,7 +117,7 @@ internal static class DebugCommands
             return;
         }
 
-        AbstractPhysicalObject gear = GearHooks.Create(room, choice == "rope" ? GearTypes.TetherSpool : GearTypes.SailSeed, player.mainBodyChunk.pos);
+        AbstractPhysicalObject gear = GearHooks.Create(room, choice switch { "rope" => GearTypes.TetherSpool, "sail" => GearTypes.SailSeed, _ => GearTypes.ClingResin }, player.mainBodyChunk.pos);
         room.abstractRoom.AddEntity(gear);
         gear.RealizeInRoom();
     }
@@ -200,7 +200,7 @@ internal static class DebugCommands
             return;
         }
         string spears = string.Join(", ", history.Spears.Select(s => $"{s.Room} ({s.X}, {s.Y})").ToArray());
-        GameConsole.WriteLine($"{label}: {history.Tower} tower, {history.Spears.Count} spears, {history.Ropes.Count} ropes, sluice {(history.SluiceOpen ? "open" : "shut")}. {spears}");
+        GameConsole.WriteLine($"{label}: {history.Tower} tower, {history.Spears.Count} spears, {history.Ropes.Count} ropes, {history.Resin.Count} resin handholds, sluice {(history.SluiceOpen ? "open" : "shut")}. {spears}");
         foreach (Stash stash in history.Stashes) GameConsole.WriteLine($"  Stash in {stash.Room}: {stash.Items.Count} items");
         foreach (LizardDen den in history.Dens) GameConsole.WriteLine($"  Lizards in {den.Room}: {den.Killed} killed of {den.Lived}{(den.WipedOut ? ", wiped out" : "")}");
         foreach (Standing standing in history.Scavengers) GameConsole.WriteLine($"  Scavengers {(standing.Region == "" ? "everywhere" : "in " + standing.Region)}: {standing.Like:0.00}");

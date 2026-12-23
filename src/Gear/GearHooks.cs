@@ -15,6 +15,8 @@ internal static class GearHooks
         On.PlacedObject.GenerateEmptyData += PlacedObject_GenerateEmptyData;
         On.Room.Loaded += Room_Loaded;
         On.ItemSymbol.SpriteNameForItem += ItemSymbol_SpriteNameForItem;
+        ResinGrip.Apply();
+        ResinMark.Apply();
     }
 
     private static void AbstractPhysicalObject_Realize(On.AbstractPhysicalObject.orig_Realize orig, AbstractPhysicalObject self)
@@ -23,10 +25,11 @@ internal static class GearHooks
         if (self.realizedObject != null) return;
         if (self.type == GearTypes.TetherSpool) self.realizedObject = new TetherSpool(self);
         else if (self.type == GearTypes.SailSeed) self.realizedObject = new SailSeed(self);
+        else if (self.type == GearTypes.ClingResin) self.realizedObject = new ClingResin(self);
     }
 
     private static Player.ObjectGrabability Player_Grabability(On.Player.orig_Grabability orig, Player self, PhysicalObject obj) =>
-        obj is TetherSpool or SailSeed ? Player.ObjectGrabability.OneHand : orig(self, obj);
+        obj is TetherSpool or SailSeed or ClingResin ? Player.ObjectGrabability.OneHand : orig(self, obj);
 
     private static void Player_ThrowObject(On.Player.orig_ThrowObject orig, Player self, int grasp, bool eu)
     {
@@ -38,6 +41,7 @@ internal static class GearHooks
             spool.Throw(self);
             return;
         }
+        if (self.grasps[grasp]?.grabbed is ClingResin && ResinGrip.Use(self, grasp, eu)) return;
         orig(self, grasp, eu);
     }
 
@@ -61,6 +65,7 @@ internal static class GearHooks
                 self.AddObject(new Updraft(self, ((PlacedObject.GridRectObjectData)placed.data).Rect));
             else if (firstVisit && placed.type == GearTypes.PlacedTetherSpool) Place(self, GearTypes.TetherSpool, placed.pos);
             else if (firstVisit && placed.type == GearTypes.PlacedSailSeed) Place(self, GearTypes.SailSeed, placed.pos);
+            else if (firstVisit && placed.type == GearTypes.PlacedClingResin) Place(self, GearTypes.ClingResin, placed.pos);
         }
         RopeStore.HangRopesIn(self);
     }
@@ -76,6 +81,7 @@ internal static class GearHooks
     {
         if (itemType == GearTypes.TetherSpool) return "Symbol_Rock";
         if (itemType == GearTypes.SailSeed) return "Symbol_DangleFruit";
+        if (itemType == GearTypes.ClingResin) return "Symbol_SlimeMold";
         return orig(itemType, intData);
     }
 }

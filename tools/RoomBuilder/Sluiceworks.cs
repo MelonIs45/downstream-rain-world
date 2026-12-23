@@ -119,6 +119,7 @@ internal static class Sluiceworks
         Den(room, 122, 10, 0, -1);
         Spear(room, 34, 16);
         Gear(room, "SailSeed", 86, 18);
+        Gear(room, "ClingResin", 101, 10);
         room.Fruit((10, 18), (52, 25), (66, 20), (80, 26), (108, 27), (126, 18));
         Weathered(room, 2);
         room.Tunnel(27, 12, 41, 12).Tunnel(75, 13, 95, 13).Tunnel(85, 14, 85, 17).Platform(85, 85, 17);

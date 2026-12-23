@@ -303,6 +303,13 @@ internal sealed class Layout
     /// <summary>The game numbers exits, then dens, then scavenger holes, each from the top left, by where the pipe ends.</summary>
     public List<Pipe> NumberedPipes() => Pipes.OrderBy(p => p.Kind).ThenByDescending(p => p.End.Y).ThenBy(p => p.End.X).ToList();
 
+    /// <summary>Leaves a tile as it is when corners are rounded off.</summary>
+    public Layout Keep(int x, int y)
+    {
+        Used.Add((x, y));
+        return this;
+    }
+
     public void Place(string type, int x, int y, string data = "")
     {
         Used.Add((x, y));
@@ -332,8 +339,45 @@ internal sealed class Layout
     public void PlaceUpdraft(int left, int bottom, int right, int top) => PlaceArea("DownstreamUpdraft", left, bottom, right, top);
 
     /// <summary>Marks a block of tiles. It stops just inside the last one, because the game includes whichever tile the corner is in.</summary>
-    public void PlaceArea(string type, int left, int bottom, int right, int top) =>
+    public void PlaceArea(string type, int left, int bottom, int right, int top)
+    {
+        areas.Add(type);
         Placed.Add($"{type}><{left * 20 + 1}><{bottom * 20 + 1}><{(right - left + 1) * 20 - 2}~{(top - bottom + 1) * 20 - 2}");
+    }
+
+    /// <summary>Kinds of placed thing that cover a block, and so are placed by their left edge instead of their middle.</summary>
+    private readonly HashSet<string> areas = new();
+
+    /// <summary>Swaps left and right for the whole room and everything in it.</summary>
+    public void TurnRound()
+    {
+        const int ScreenWidth = 1400;
+        foreach (bool[,] layer in new[] { Solid, VerticalPole, HorizontalPole, Thin, Slope, Backing })
+            for (int x = 0; x < Width / 2; x++)
+                for (int y = 0; y < Height; y++) (layer[x, y], layer[Width - 1 - x, y]) = (layer[Width - 1 - x, y], layer[x, y]);
+        foreach (Pipe pipe in Pipes) pipe.Path = pipe.Path.Select(t => (Width - 1 - t.X, t.Y)).ToList();
+
+        // Screens keep counting from the left.
+        List<(int X, int Y)> cameras = Cameras.Select(c => (X: Width * 20 - c.X - ScreenWidth, c.Y)).OrderBy(c => c.Y).ThenBy(c => c.X).ToList();
+        Cameras.Clear();
+        Cameras.AddRange(cameras);
+        for (int i = 0; i < Spears.Count; i++) Spears[i] = (Width - 1 - Spears[i].X, Spears[i].Y);
+        List<(int X, int Y)> used = Used.Select(t => (Width - 1 - t.X, t.Y)).ToList();
+        Used.Clear();
+        Used.UnionWith(used);
+        foreach (List<string> things in new[] { Placed, PlacedLater })
+            for (int i = 0; i < things.Count; i++) things[i] = Turned(things[i]);
+    }
+
+    private string Turned(string thing)
+    {
+        string[] parts = thing.Split(new[] { "><" }, StringSplitOptions.None);
+        // These are about the whole room, so where they are means nothing.
+        if (parts[1] == "0" && parts[2] == "0") return thing;
+        int width = areas.Contains(parts[0]) ? int.Parse(parts[3].Split('~')[0]) : 0;
+        parts[1] = (Width * 20 - int.Parse(parts[1]) - width).ToString();
+        return string.Join("><", parts);
+    }
 
     /// <summary>Outside the room counts as the nearest tile inside it, which is also how the game treats it.</summary>
     public static bool At(bool[,] layer, int x, int y)

@@ -22,13 +22,29 @@ internal sealed class WallSpear
     public string Region => Room.Split('_')[0].ToUpperInvariant();
 }
 
+/// <summary>Where cling resin was used: the open tile beside the wall, and which side the wall is on, 1 for right and -1 for left.</summary>
+internal sealed class WallResin
+{
+    public string Room = "";
+    public int X;
+    public int Y;
+    public int Wall;
+
+    public bool IsAt(string room, int x, int y) =>
+        X == x && Y == y && string.Equals(Room, room, StringComparison.OrdinalIgnoreCase);
+
+    public string Region => Room.Split('_')[0].ToUpperInvariant();
+}
+
 /// <summary>What one Forebear left behind. This is saved, so change it with care and raise Version.</summary>
 internal sealed class ForebearHistory
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
     /// <summary>Until walls are regions of their own, the limit applies to each region.</summary>
     public const int MaxSpearsPerRegion = 30;
+
+    public const int MaxResinPerRegion = 30;
 
     public int Version = CurrentVersion;
     public Tower Tower;
@@ -46,6 +62,9 @@ internal sealed class ForebearHistory
     /// <summary>Filled in when he reaches a tower. Added in version 2.</summary>
     public List<Standing> Scavengers = new();
 
+    /// <summary>Handholds the Heir will find. Added in version 5.</summary>
+    public List<WallResin> Resin = new();
+
     private const int MaxItemsPerStash = 12;
 
     /// <summary>Adds a spear, dropping the oldest in that region once it is over the limit.</summary>
@@ -60,6 +79,17 @@ internal sealed class ForebearHistory
     }
 
     public bool RemoveSpear(string room, int x, int y) => Spears.RemoveAll(s => s.IsAt(room, x, y)) > 0;
+
+    /// <summary>Adds a handhold, dropping the oldest in that region once it is over the limit.</summary>
+    public void AddResin(string room, int x, int y, int wall)
+    {
+        Resin.RemoveAll(r => r.IsAt(room, x, y));
+        var added = new WallResin { Room = room, X = x, Y = y, Wall = wall };
+        Resin.Add(added);
+
+        while (Resin.Count(r => r.Region == added.Region) > MaxResinPerRegion)
+            Resin.RemoveAt(Resin.FindIndex(r => r.Region == added.Region));
+    }
 
     /// <summary>Replaces whatever was recorded for a shelter. An empty one is forgotten.</summary>
     public void SetStash(string room, IEnumerable<string> items)
@@ -90,5 +120,6 @@ internal sealed class ForebearHistory
         Stashes = Stashes.Select(s => s.Copy()).ToList(),
         Dens = Dens.Select(d => d.Copy()).ToList(),
         Scavengers = Scavengers.Select(s => s.Copy()).ToList(),
+        Resin = Resin.Select(r => new WallResin { Room = r.Room, X = r.X, Y = r.Y, Wall = r.Wall }).ToList(),
     };
 }

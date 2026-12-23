@@ -6,9 +6,9 @@ Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
 Palette: 74101
-FadePalette: 29, 0.427, 0.482
+FadePalette: 29, 0.482, 0.427
 EffectColorA: 13
 EffectColorB: 8
 Effects: Flies-0.15-20-20, 
-PlacedObjects: DangleFruit><810><250><0~0~2~3, DangleFruit><2070><270><0~0~2~3, DangleFruit><2150><270><0~0~2~3, 
+PlacedObjects: DangleFruit><1910><250><0~0~2~3, DangleFruit><650><270><0~0~2~3, DangleFruit><570><270><0~0~2~3, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

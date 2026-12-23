@@ -117,6 +117,7 @@ internal static class EastWall
         Gear(room, "SailSeed", 9, 6);
         Gear(room, "SailSeed", 30, 60);
         Gear(room, "TetherSpool", 39, 24);
+        Gear(room, "ClingResin", 13, 21);
         Gear(room, "TetherSpool", 38, 24);
         Gear(room, "TetherSpool", 54, 44);
         Gear(room, "TetherSpool", 53, 71);
@@ -210,6 +211,7 @@ internal static class EastWall
         // A signal mast, standing clear of the wall. Slow to climb, but a sail from the top reaches the second step or the third.
         Scaffold(room, new[] { 44, 48, 53 }, 8, 15, 23, 31, 38, 46, 54, 61);
         Gear(room, "SailSeed", 46, 62);
+        Gear(room, "ClingResin", 17, 22);
         // Downpipes, whole on the first step and broken on the others.
         Pole(room, 58, 8, 17);
         Pole(room, 83, 20, 30);

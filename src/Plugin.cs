@@ -4,6 +4,7 @@ using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using Downstream.CampaignMenu;
+using Downstream.Creatures;
 using Downstream.Debugging;
 using Downstream.Eras;
 using Downstream.Futures;
@@ -28,7 +29,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     // Keep these in step with mod/modinfo.json.
     public const string Id = "ryan.downstream";
-    public const string Version = "0.10.0";
+    public const string Version = "0.11.0";
 
     private const string DevConsoleId = "slime-cubed.devconsole";
 
@@ -72,6 +73,7 @@ public sealed class Plugin : BaseUnityPlugin
             ColdWeather.Apply();
             FailedGates.Apply();
             Settlement.Apply();
+            Rimecoat.Apply();
             Newcomers.Apply();
             TestWall.Apply();
             if (Chainloader.PluginInfos.ContainsKey(DevConsoleId)) DebugCommands.Register();

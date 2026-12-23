@@ -313,17 +313,26 @@ About 50 rooms and 70 screens in all. Added after the first play of milestone 5,
 - [x] A look after Garbage Wastes: rubbish heaps, black inside, rust and dead growth, and real light and shadow. Built in 0.5.1
 - [x] The first 17 rooms, in loops, with 3 shelters. Built in 0.5.1
 - [x] All 14 ordinary rooms reshaped after studying how the game's own are laid out: tighter, with a second way through each. Built in 0.5.2
-- [x] Four sets of materials instead of one: the dump (`A01`, `A02`, `A06`, `A08`, `B04`), drains (`A05`, `A07`, `A09`), rooftops (`B01`, `B02`, `B03`) and works (`A03`, `A04`, `C01`, the gate). Built in 0.5.2
+- [x] Four sets of materials instead of one: the dump (`A01`, `A02`, `A06`, `A08`, `B04`), drains (`A05`, `A07`, `A09`), rooftops (`B01`, `B02`, `B03`) and works (`A03`, `A04`, `C01`, `C02`, the gate). Built in 0.5.2
+- [x] The Middens gate moved to the west end, with a junction, `C02`, and a shelter, `S04`. Built in 0.10.1
 - [x] Does it still feel linear? No, settled by playing it on December 23, 2026
-- [ ] The remaining 33 or so rooms, including the ways to the Cable Canopy and the Rootdeep. The way to the Sluiceworks is in, from `DGUT_A09`
+- [ ] The remaining 31 or so rooms, including the ways to the Cable Canopy and the Rootdeep. The way to the Sluiceworks is in, from `DGUT_A09`
 
-Three ways lead from the start to the gatehouse, `DGUT_C01`:
+The start is in the middle, so the first choice is which way to go. Two ways lead west to the gatehouse, `DGUT_C01`, and the Middens gate:
 
-- **Middle:** `A01` → `A02` → `A03`. Short, with a lizard in each of the last two.
-- **High:** `A02` → `A06` → `B01`, then straight on or over the rooftops, `B02` (shelter `S03`). Open to the sky.
-- **Low:** `A01` → `A05` → `A07` (shelter `S02`) → `A09` → `A04`. Long and wet.
+- **Over the heaps:** `A01` → `A02` (shelter `S01`) → `A06` → `C01` (shelter `S04`). Open to the sky.
+- **Under them:** `A01` → `A05` → `A08` → `C01`. Wet, then a climb. `B04`, a larder, is off `A08`.
 
-`A08` joins high to low near the start and hides `B04`, a larder. `B03` joins them again near the end. `S01` is off `A02`.
+Two ways lead east to the tank, `DGUT_A09`, and the Sluiceworks gate:
+
+- **Dry:** `A02` → `A03` → `A04` → `A09`. Short, with a lizard in each of the first two.
+- **Wet:** `A05` → `A07` (shelter `S02`) → `A09`. Tight, with few lizards.
+
+A third loop runs over the top of the east side: `A06` → `B01` → `B02` (shelter `S03`) → `B03` → `A04`. `C02` joins it to `A03`.
+
+To test:
+
+- [ ] The gatehouse is reached from both sides, and the gate in it leads west into the Middens
 
 **Pass:** testers get to the gate by different routes, and come back to a room they know from a side they didn't expect.
 
@@ -347,7 +356,8 @@ Three ways lead through the Middens, and they cross at the camp, `DMID_A04`, and
 
 To test:
 
-- [ ] Both gates open, and ask for the right karma on each side: 2 and 1, then 3 and 2
+- [ ] Both gates open, and ask for the right karma on each side: 2 and 1, then 3 and 2. The way on is to the left
+- [ ] The in-game map shows the same karma for them
 - [ ] The toll stops the Forebear and lets him by once he pays, and the merchant trades
 - [ ] Scavengers get about on the scaffolding without getting stuck
 - [ ] The colours change gradually from the start to the wall
@@ -463,7 +473,7 @@ Two ways lead up from the gate, `GATE_DSLU_DEWL`, and meet halfway:
 - **Outside:** `A01` runoff → `A02` downpipes (shelter `S01`) → `B01` gutters (shelter `S02`) → tower `T01`. Ropes, or a sail in the updrafts.
 - **Inside:** `A01` → `A03` lamp gallery → `A04` lift shaft → `B01`. Longer, but all on foot.
 
-The iterators are on the outer sides of the map, so this wall is on the right with the sky on the left. The West Wall should be the other way round, but its stand-in rooms aren't. Turn it when milestone 6 rebuilds it.
+The iterators are on the outer sides of the map, so this wall is on the right with the sky on the left. The West Wall is the other way round, since 0.10.1.
 
 To test. `downstream_forebear finished east` in Dev Console is the quick way to an east Heir:
 
@@ -522,13 +532,25 @@ To test. `downstream_future` in Dev Console shows the weather, the failed gates 
 **Pass:** the Heir can reach the Rootdeep with every mix of tower and sluice, and both futures feel about as hard as Survivor.
 
 ### 11. Remaining gear and new creatures
-Each of these can be built and tested alone.
+Each of these can be built and tested alone. Started in 0.11.0, before the rest of milestones 6 to 10. Both new things were tried in the real game by a script (`tools/playtest`), but nobody has played them yet.
 
-- [ ] Cling resin
-- [ ] Drift cell
-- [ ] Rimecoat
+- [x] Cling resin
+- [ ] Drift cell, which waits for the Crown
+- [x] Rimecoat
 - [ ] Sailback
-- [ ] Linewalker
+- [ ] Linewalker. This and the sailback wait for taller walls
+
+**Cling resin** is a lump of amber with three uses. Thrown while he is in the air against a wall, it sticks him there for five seconds. Jump leaps about four tiles straight up, jump and away kicks off, and down lets go. On the ground it is only tossed. Every grip leaves a mark, and for the Heir those marks have set hard into handholds he can hang from. The 30 newest in each region are kept. It lies in `DGUT_B04`, `DGUT_A09`, `DMID_B02`, `DEWL_A02`, `DEWL_B01` and `DSLU_A03`, always on solid ground near a bare wall, with another way round.
+
+**The rimecoat** is a pale lizard, only in the Heir's cold rooms, and only with Downpour or The Watcher. It digs into flat snow until only its breath shows. Walking within about five tiles sets it off: the snow shakes for a third of a second, then it lunges. Creeping past, standing still or jumping over it is safe. After a chase it finds somewhere new to lie. One lives in `DMID_B01`, or two after an east ending.
+
+To test:
+
+- [ ] Resin is found and worked out without being told, and reaching the top of a bare wall with it feels good
+- [ ] The Heir notices an old handhold and uses it
+- [ ] Two resins in two hands can be used one after the other
+- [ ] The breath is seen in time, and being caught feels fair
+- [ ] A rimecoat can be crept past, and one hit with a rock comes out
 
 **Pass:** testers use or notice each one without being told what it does. Drop any that don't earn their place.
 

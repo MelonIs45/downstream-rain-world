@@ -59,4 +59,10 @@ $westEnd=lasts 1 (24000*$dw) (cold 'dmid_a02' $w); $eastEnd=lasts 1 (24000*$de) 
 ok 'there is time to cross a few rooms before he goes numb' ($west0.Numb -ge 240 -and $east0.Numb -ge 180)
 ok 'nobody can stay out all day without warming up' ($west0.Dead -lt 24000*$dw/40*1.25 -and $east0.Dead -lt 24000*$de/40)
 ok 'being out after the end kills, a little slower than rain would' ($westEnd.Dead -lt 240 -and $eastEnd.Dead -lt 150 -and $eastEnd.Dead -gt 30)
+
+# Whichever side costs the Forebear more on his way up should cost the Heir less, and the other way about.
+$costs=$a.GetType('Downstream.Gate.HeirGates').GetField('Costs',$sf).GetValue($null); $odd=@()
+foreach($line in Get-Content "$world/../modify/world/gates/locks.txt"){ $p=$line.Replace('[ADD]','') -split ' : '; if(-not $costs.ContainsKey($p[0])){ $odd+=$p[0]; continue }
+    $his=$costs[$p[0]]; if([Math]::Sign([int]$p[1]-[int]$p[2]) -ne -[Math]::Sign([int]$his.Item1-[int]$his.Item2)){ $odd+=$p[0] } }
+ok "every gate is dear one way for the Forebear and the other way for the Heir$(if($odd){': not '+($odd -join ', ')})" (-not $odd)
 "failures: $bad"

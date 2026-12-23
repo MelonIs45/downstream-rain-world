@@ -5,18 +5,22 @@ internal static class GearTypes
 {
     public static AbstractPhysicalObject.AbstractObjectType TetherSpool = null!;
     public static AbstractPhysicalObject.AbstractObjectType SailSeed = null!;
+    public static AbstractPhysicalObject.AbstractObjectType ClingResin = null!;
 
     // Room settings use these to say where gear lies and where air rises.
     public static PlacedObject.Type PlacedTetherSpool = null!;
     public static PlacedObject.Type PlacedSailSeed = null!;
+    public static PlacedObject.Type PlacedClingResin = null!;
     public static PlacedObject.Type Updraft = null!;
 
     public static void Register()
     {
         TetherSpool = new AbstractPhysicalObject.AbstractObjectType("DownstreamTetherSpool", true);
         SailSeed = new AbstractPhysicalObject.AbstractObjectType("DownstreamSailSeed", true);
+        ClingResin = new AbstractPhysicalObject.AbstractObjectType("DownstreamClingResin", true);
         PlacedTetherSpool = new PlacedObject.Type("DownstreamTetherSpool", true);
         PlacedSailSeed = new PlacedObject.Type("DownstreamSailSeed", true);
+        PlacedClingResin = new PlacedObject.Type("DownstreamClingResin", true);
         Updraft = new PlacedObject.Type("DownstreamUpdraft", true);
     }
 }

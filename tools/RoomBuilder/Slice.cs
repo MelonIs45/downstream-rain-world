@@ -11,6 +11,11 @@ internal sealed class RegionPlan
     public string Title = "";
     public Look[] Looks = { };
     public Style Style = Scenery.WestWall;
+    /// <summary>
+    /// For the regions west of the start. Their rooms are written as if they ran from left to right, then Slice swaps left and right for all of it.
+    /// So in the code for these, "right" is west in the game.
+    /// </summary>
+    public bool TurnedRound;
     /// <summary>Parts of the region built and coloured differently from the rest, and the rooms in each.</summary>
     public List<(Style Style, Look[] Looks, string[] Rooms)> Districts = new();
     /// <summary>Rooms, with the middle of each on the map, in tiles.</summary>
@@ -34,13 +39,17 @@ internal sealed class RegionPlan
 internal static class Slice
 {
     public const string MiddensGate = "gate_dgut_dmid", WallGate = "gate_dmid_dwwl", DeepwayGate = "gate_dmid_drot", SluiceGate = "gate_dgut_dslu", EastGate = "gate_dslu_dewl";
-    /// <summary>Every karma gate, with what it costs to go through from the left and from the right.</summary>
-    public static readonly (string Name, int FromLeft, int FromRight)[] Gates = { (MiddensGate, 2, 1), (WallGate, 3, 2), (DeepwayGate, 1, 1), (SluiceGate, 3, 1), (EastGate, 3, 2) };
+    /// <summary>
+    /// Every karma gate, with what it costs to go through from the left and from the right.
+    /// Swapped means the region named first is on the right. The in-game map needs telling, or it shows the wrong side's karma.
+    /// </summary>
+    public static readonly (string Name, int FromLeft, int FromRight, bool Swapped)[] Gates =
+        { (MiddensGate, 1, 2, true), (WallGate, 2, 3, true), (DeepwayGate, 1, 1, false), (SluiceGate, 3, 1, false), (EastGate, 3, 2, false) };
     public const string Forebear = "DownstreamForebear", HeirWest = "DownstreamHeirWest", HeirEast = "DownstreamHeirEast";
 
     public static List<RegionPlan> Build()
     {
-        Layout middensGate = Gate(MiddensGate, "DGUT_C01", "DMID_A01"), wallGate = Gate(WallGate, "DMID_A06", "DWWL_A01"), deepwayGate = Gate(DeepwayGate, "DMID_C03", "DROT_A01"),
+        Layout middensGate = Gate(MiddensGate, "DMID_A01", "DGUT_C01"), wallGate = Gate(WallGate, "DWWL_A01", "DMID_A06"), deepwayGate = Gate(DeepwayGate, "DMID_C03", "DROT_A01"),
             sluiceGate = Gate(SluiceGate, "DGUT_A09", "DSLU_A01"), eastGate = Gate(EastGate, "DSLU_D01", "DEWL_A01");
         var regions = new List<RegionPlan>
         {
@@ -53,6 +62,7 @@ internal static class Slice
             {
                 Code = "DWWL",
                 Title = "West Wall",
+                TurnedRound = true,
                 Looks = new Look[]
                 {
                     new("", 29, "Fog-0.3-20-20, Flies-0.1-20-20, "),
@@ -71,12 +81,21 @@ internal static class Slice
                 },
             },
         };
+        foreach (RegionPlan region in regions.Where(r => r.TurnedRound)) TurnRound(region);
         foreach (RegionPlan region in regions) FaceShelters(region);
         Journey.Measure(regions, "dgut_a01", "dwwl_a01", "dewl_a01");
         foreach (RegionPlan region in regions)
             foreach ((_, string name, Layout instead) in region.Changed)
                 instead.Progress.AddRange(region.Rooms.First(r => string.Equals(r.Room.Name, name, StringComparison.OrdinalIgnoreCase)).Room.Progress);
         return regions;
+    }
+
+    /// <summary>Swaps left and right for a whole region. Gates belong to both of their regions, so they are written the right way round to begin with.</summary>
+    private static void TurnRound(RegionPlan region)
+    {
+        foreach (Layout room in region.Rooms.Select(r => r.Room).Concat(region.Changed.Select(c => c.Instead)))
+            if (!room.Gate && !room.Shelter) room.TurnRound();
+        for (int i = 0; i < region.Rooms.Count; i++) region.Rooms[i] = (region.Rooms[i].Room, -region.Rooms[i].X, region.Rooms[i].Y);
     }
 
     /// <summary>Puts each shelter's door on the side you arrive from. A pipe heading right leads to a door on the left. Any other leads to one on the right.</summary>
@@ -183,7 +202,8 @@ internal static class Slice
     private static Layout Tower()
     {
         Layout room = Screens("dwwl_t01", 1, 1);
-        // The Heir starts here, and the game drops new players in at (15, 25).
+        // The Heir starts here, and the game drops new players in at (15, 25). That is (52, 25) before the region is turned round.
+        room.Keep(52, 25);
         room.Carve(8, 6, 53, 31).Block(29, 6, 38, 8).Block(8, 27, 20, 31).Block(47, 26, 53, 31).Block(44, 14, 53, 15);
         Pole(room, 42, 6, 17);
         room.Place("DownstreamBeacon", 33, 9);

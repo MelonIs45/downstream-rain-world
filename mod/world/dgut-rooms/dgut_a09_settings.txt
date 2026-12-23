@@ -10,5 +10,5 @@ FadePalette: 29, 0.27, 0.292, 0.27, 0.33
 EffectColorA: 5
 EffectColorB: 3
 Effects: 
-PlacedObjects: DownstreamTetherSpool><1450><510><, DangleFruit><250><890><0~0~2~3, DangleFruit><810><1150><0~0~2~3, DangleFruit><1330><570><0~0~2~3, DangleFruit><1850><1150><0~0~2~3, DownstreamSluiceWater><0><0><-1~32, 
+PlacedObjects: DownstreamTetherSpool><1450><510><, DownstreamClingResin><290><830><, DangleFruit><250><890><0~0~2~3, DangleFruit><810><1150><0~0~2~3, DangleFruit><1330><570><0~0~2~3, DangleFruit><1850><1150><0~0~2~3, DownstreamSluiceWater><0><0><-1~32, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

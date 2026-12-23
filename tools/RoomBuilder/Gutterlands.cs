@@ -5,11 +5,10 @@ using static Downstream.RoomBuilder.Slice;
 namespace Downstream.RoomBuilder;
 
 /// <summary>
-/// The Gutterlands: 17 rooms so far, out of about 50. Three ways lead from the start to the gatehouse, and they cross.
-///   Middle: A01 washout, A02 terraces, A03 drain. Short, with lizards in both.
-///   High: A02, A06 heaps, B01 pipeyard, then straight on or over the rooftops (B02). Open ground, with scavengers about.
-///   Low: A01, A05 undertow, A07 crawlways, A09 settling tank, A04 camp. Long and wet, with few lizards.
-/// A08 (chimney) joins the high road to the low one near the start, and B03 (stairwell) joins them again near the end.
+/// The Gutterlands: 19 rooms so far, out of about 50. The start is in the middle, with a way out at either end.
+///   West, to the Middens gate: over the heaps (A01 washout, A02 terraces, A06), or under them (A01, A05 undertow, A08 chimney). Both come out in the gatehouse, C01.
+///   East, to the Sluiceworks gate in A09 (settling tank): through the drain (A02, A03, A04 camp), or below it (A05, A07 crawlways). Short and dry, or wet and tight.
+/// Over the top of the east side, B01 (pipeyard), B02 (rooftops) and B03 (stairwell) lead from the heaps round to the camp, and C02 (valve house) joins them to the drain.
 /// </summary>
 internal static class Gutterlands
 {
@@ -26,13 +25,13 @@ internal static class Gutterlands
             {
                 (Scenery.Drains, Eras("", (5, 3)), new[] { "dgut_a05", "dgut_a07", "dgut_a09", "dgut_s02" }),
                 (Scenery.Rooftops, Eras("Flies-0.1-20-20, ", (6, 14)), new[] { "dgut_b01", "dgut_b02", "dgut_b03", "dgut_s03" }),
-                (Scenery.Works, Eras("", (10, 15)), new[] { "dgut_a03", "dgut_a04", "dgut_c01", MiddensGate, SluiceGate }),
+                (Scenery.Works, Eras("", (10, 15)), new[] { "dgut_a03", "dgut_a04", "dgut_c01", "dgut_c02", "dgut_s04", MiddensGate, SluiceGate }),
             },
             Rooms =
             {
                 (A01(), 0, 0), (A02(), 112, 0), (A03(), 224, 14), (A04(), 304, 0), (A05(), 20, -50), (A06(), 10, 60), (A07(), 130, -54),
-                (A08(), -76, 2), (A09(), 270, -62), (B01(), 152, 88), (B02(), 270, 118), (B03(), 372, 50), (B04(), -150, 0), (C01(), 226, 74),
-                (Shelter("dgut_s01", "DGUT_A02"), 160, 42), (Shelter("dgut_s02", "DGUT_A07"), 130, -100), (Shelter("dgut_s03", "DGUT_B02"), 370, 118), (gate, 296, 74), (sluiceGate, 376, -46),
+                (A08(), -76, 2), (A09(), 270, -62), (B01(), 152, 88), (B02(), 270, 118), (B03(), 372, 50), (B04(), -150, 0), (C01(), -136, 66), (C02(), 226, 74),
+                (Shelter("dgut_s01", "DGUT_A02"), 160, 42), (Shelter("dgut_s02", "DGUT_A07"), 130, -100), (Shelter("dgut_s03", "DGUT_B02"), 370, 118), (Shelter("dgut_s04", "DGUT_C01"), -136, 112), (gate, -210, 58), (sluiceGate, 376, -46),
             },
         };
 
@@ -41,7 +40,7 @@ internal static class Gutterlands
             foreach ((string room, string spawns) in creatures) region.Creatures.Add((timelines, room, spawns));
         }
         Live(Forebear, ("DGUT_A02", "{0}-Green"), ("DGUT_A03", "{0}-Pink"), ("DGUT_A05", "{0}-Snail-2"), ("DGUT_A06", "{0}-Pink"), ("DGUT_A07", "{0}-Small Centipede-2"),
-            ("DGUT_A09", "{0}-Salamander"), ("DGUT_B01", "{0}-CicadaB-2"), ("DGUT_B03", "{0}-Green"));
+            ("DGUT_A09", "{0}-Salamander"), ("DGUT_B01", "{0}-CicadaB-2"), ("DGUT_B03", "{0}-Green"), ("DGUT_C02", "{0}-Small Centipede-2"));
         Live(HeirWest, ("DGUT_A02", "{0}-White"), ("DGUT_A03", "{0}-Green"), ("DGUT_A05", "{0}-Snail"), ("DGUT_A07", "{0}-Small Centipede-2"), ("DGUT_A09", "{0}-Salamander"), ("DGUT_B03", "{0}-White"));
         Live(HeirEast, ("DGUT_A02", "{0}-Green"), ("DGUT_A03", "{0}-Pink"), ("DGUT_A05", "{0}-Snail-3"), ("DGUT_A07", "{0}-Small Centipede-3"), ("DGUT_A09", "{0}-Salamander-2"), ("DGUT_B01", "{0}-CicadaB-2"));
         Live($"{Forebear},{HeirWest},{HeirEast}", ("DGUT_A04", "{0}-Scavenger-2"), ("OFFSCREEN", "0-Scavenger-3"));
@@ -99,7 +98,7 @@ internal static class Gutterlands
         return room;
     }
 
-    /// <summary>Drain: an old pump house, two screens tall. Two shafts climb it side by side. The straight way to the gate.</summary>
+    /// <summary>Drain: an old pump house, two screens tall. Two shafts climb it side by side.</summary>
     private static Layout A03()
     {
         Layout room = Screens("dgut_a03", 1, 2);
@@ -115,7 +114,7 @@ internal static class Gutterlands
         Pole(room, 44, 57, 71);
         Exit(room, "DGUT_A02", 4, 6, -1, 0);
         Exit(room, "DGUT_A04", 63, 22, 1, 0);
-        Exit(room, "DGUT_C01", 44, 71, 0, 1);
+        Exit(room, "DGUT_C02", 44, 71, 0, 1);
         Den(room, 56, 6, 1, 0);
         Gear(room, "TetherSpool", 12, 29);
         Gear(room, "TetherSpool", 38, 58);
@@ -186,7 +185,7 @@ internal static class Gutterlands
         Pole(room, 71, 6, 17);
         Pole(room, 104, 9, 24);
         Pole(room, 142, 15, 26);
-        Exit(room, "DGUT_A08", 4, 16, -1, 0);
+        Exit(room, "DGUT_C01", 4, 16, -1, 0);
         Drop(room, "DGUT_A02", 64, 6);
         Exit(room, "DGUT_B01", 199, 15, 1, 0);
         Den(room, 166, 14, 0, -1);
@@ -226,7 +225,7 @@ internal static class Gutterlands
         return room;
     }
 
-    /// <summary>Chimney: a crooked flue, two screens tall. It joins the heaps to the undertow, and something is tucked away halfway up.</summary>
+    /// <summary>Chimney: a crooked flue, two screens tall. It joins the gatehouse to the undertow, and something is tucked away halfway up.</summary>
     private static Layout A08()
     {
         Layout room = Screens("dgut_a08", 1, 2);
@@ -238,7 +237,7 @@ internal static class Gutterlands
         Pole(room, 30, 45, 63);
         Exit(room, "DGUT_A05", 63, 6, 1, 0);
         Exit(room, "DGUT_B04", 4, 43, -1, 0);
-        Exit(room, "DGUT_A06", 63, 64, 1, 0);
+        Exit(room, "DGUT_C01", 63, 64, 1, 0);
         Gear(room, "TetherSpool", 56, 24);
         room.Fruit((50, 8), (32, 30), (12, 45), (40, 65));
         Weathered(room, 3);
@@ -268,6 +267,8 @@ internal static class Gutterlands
         Den(room, 42, 5, 0, -1);
         Spear(room, 64, 45);
         Gear(room, "TetherSpool", 72, 25);
+        // By the way in, for the bare wall of the tower. Not on the catwalk itself: one bump and it would drop through into the water.
+        Gear(room, "ClingResin", 14, 41);
         room.Fruit((12, 44), (40, 52), (66, 28), (92, 52));
         Weathered(room, 4);
         room.Sluice(-1, 32);
@@ -275,7 +276,7 @@ internal static class Gutterlands
         return room;
     }
 
-    /// <summary>Pipeyard: a street with houses over it. The high road splits here, along the street to the gatehouse or up through the attics to the rooftops.</summary>
+    /// <summary>Pipeyard: a street with houses over it. The high road splits here, along the street to the valve house or up through the attics to the rooftops.</summary>
     private static Layout B01()
     {
         Layout room = Screens("dgut_b01", 1, 1);
@@ -288,7 +289,7 @@ internal static class Gutterlands
         Pole(room, 19, 15, 26);
         Pole(room, 54, 16, 25);
         Exit(room, "DGUT_A06", 4, 6, -1, 0);
-        Exit(room, "DGUT_C01", 63, 6, 1, 0);
+        Exit(room, "DGUT_C02", 63, 6, 1, 0);
         Exit(room, "DGUT_B02", 63, 22, 1, 0);
         Den(room, 38, 28, 0, 1);
         Spear(room, 36, 15);
@@ -315,7 +316,7 @@ internal static class Gutterlands
         Pole(room, 111, 5, 25);
         Pole(room, 115, 5, 21);
         Exit(room, "DGUT_B01", 4, 17, -1, 0);
-        Drop(room, "DGUT_C01", 28, 5);
+        Drop(room, "DGUT_C02", 28, 5);
         Drop(room, "DGUT_B03", 113, 5);
         Exit(room, "DGUT_S03", 131, 19, 1, 0);
         Spear(room, 50, 21);
@@ -360,30 +361,58 @@ internal static class Gutterlands
         Exit(room, "DGUT_A08", 63, 8, 1, 0);
         Spear(room, 15, 9);
         Gear(room, "SailSeed", 27, 22);
+        // Somewhere quiet to find out what it does.
+        Gear(room, "ClingResin", 18, 10);
         room.Fruit((15, 13), (19, 12), (27, 11), (31, 14), (17, 23), (54, 11));
         Weathered(room, 3);
         room.Tunnel(35, 11, 46, 11).Tunnel(31, 23, 50, 23).Tunnel(50, 13, 50, 23);
         return room;
     }
 
-    /// <summary>Gatehouse: every road ends up in this one great hall, in front of the gate.</summary>
+    /// <summary>Gatehouse: both ways west end up in this one great hall, in front of the gate.</summary>
     private static Layout C01()
     {
         Layout room = Screens("dgut_c01", 1, 1);
-        room.Carve(18, 6, 63, 26).Carve(4, 17, 17, 21).Carve(5, 5, 14, 10).Carve(15, 6, 17, 9).Carve(9, 11, 11, 16).Carve(39, 27, 41, 33);
-        room.Block(18, 14, 24, 16).Block(57, 20, 63, 26);
-        room.Platform(33, 47, 18).Platform(9, 11, 16);
-        Pole(room, 10, 5, 19);
-        Pole(room, 26, 6, 19);
-        Pole(room, 40, 19, 33);
-        Pole(room, 48, 6, 21);
-        Drop(room, "DGUT_A03", 7, 5);
-        Exit(room, "DGUT_B01", 4, 17, -1, 0);
-        Exit(room, "DGUT_B02", 40, 33, 0, 1);
-        Exit(room, MiddensGate.ToUpperInvariant(), 63, 6, 1, 0);
-        Spear(room, 21, 17);
-        room.Fruit((7, 19), (30, 22), (53, 22));
+        room.Carve(4, 6, 49, 26).Carve(50, 17, 63, 21).Carve(53, 5, 62, 10).Carve(50, 6, 52, 9).Carve(56, 11, 58, 16).Carve(26, 27, 28, 33);
+        room.Block(43, 14, 49, 16).Block(4, 20, 10, 26);
+        room.Platform(20, 34, 18).Platform(56, 58, 16);
+        Pole(room, 57, 5, 19);
+        Pole(room, 41, 6, 19);
+        Pole(room, 27, 19, 33);
+        Pole(room, 19, 6, 21);
+        Drop(room, "DGUT_A08", 60, 5);
+        Exit(room, "DGUT_A06", 63, 17, 1, 0);
+        Exit(room, "DGUT_S04", 27, 33, 0, 1);
+        Exit(room, MiddensGate.ToUpperInvariant(), 4, 6, -1, 0);
+        Spear(room, 46, 17);
+        room.Fruit((60, 19), (37, 22), (14, 22));
         Weathered(room, 4);
+        return room;
+    }
+
+    /// <summary>Valve house: galleries round a solid core, with a store shut up inside it. The street, the rooftops and the drain all meet here.</summary>
+    private static Layout C02()
+    {
+        Layout room = Screens("dgut_c02", 1, 1);
+        room.Carve(4, 10, 21, 15).Way(5, (20, 10), (27, 6)).Carve(26, 6, 50, 10).Carve(46, 11, 50, 20).Carve(12, 21, 54, 25).Carve(14, 16, 17, 20).Carve(29, 26, 31, 33);
+        room.Carve(27, 14, 40, 17).Carve(55, 17, 62, 22);
+        room.Block(38, 6, 41, 7).Block(22, 21, 26, 22).Block(38, 24, 44, 25).Block(8, 14, 13, 15);
+        room.Platform(14, 17, 20).Platform(46, 50, 15).Platform(46, 50, 20);
+        Pole(room, 15, 10, 23);
+        Pole(room, 48, 6, 23);
+        Pole(room, 30, 21, 33);
+        Pole(room, 55, 17, 23);
+        Exit(room, "DGUT_B01", 4, 10, -1, 0);
+        Exit(room, "DGUT_B02", 30, 33, 0, 1);
+        Drop(room, "DGUT_A03", 33, 6);
+        Den(room, 62, 17, 1, 0);
+        Spear(room, 30, 14);
+        Gear(room, "TetherSpool", 37, 14);
+        room.Fruit((10, 12), (34, 15), (43, 8), (52, 23));
+        Weathered(room, 3);
+        // Into the store from the shaft, or up through its floor. The way round the outside is for anyone in a hurry to get down.
+        room.Tunnel(41, 15, 45, 15).Tunnel(28, 11, 28, 13).Platform(28, 28, 13);
+        room.Tunnel(56, 9, 56, 16).Platform(56, 56, 16).Tunnel(51, 9, 56, 9);
         return room;
     }
 }

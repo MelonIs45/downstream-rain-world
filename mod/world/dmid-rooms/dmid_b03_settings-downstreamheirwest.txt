@@ -9,5 +9,5 @@ Palette: 13
 EffectColorA: 13
 EffectColorB: 8
 Effects: Fog-0.3-20-20, Desaturation-0.2-20-20, 
-PlacedObjects: DownstreamSailSeed><730><530><, DownstreamWornPainting1><670><570><, DangleFruit><290><430><0~0~2~3, DangleFruit><770><330><0~0~2~3, DangleFruit><530><570><0~0~2~3, DangleFruit><1170><490><0~0~2~3, DownstreamCold><0><0><0.35, 
+PlacedObjects: DownstreamSailSeed><630><530><, DownstreamWornPainting1><690><570><, DangleFruit><1070><430><0~0~2~3, DangleFruit><590><330><0~0~2~3, DangleFruit><830><570><0~0~2~3, DangleFruit><190><490><0~0~2~3, DownstreamCold><0><0><0.35, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

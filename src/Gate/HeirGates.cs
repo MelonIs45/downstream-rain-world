@@ -6,11 +6,11 @@ namespace Downstream.Gate;
 /// <summary>What karma gates ask of the Heir. The game's own file has one set of numbers for everyone, and those are the Forebear's.</summary>
 internal static class HeirGates
 {
-    /// <summary>What it costs from the left, going back up, and from the right, going down.</summary>
+    /// <summary>What it costs from the left and from the right. Going back up is cheap, and going down isn't. The Middens and the West Wall are to the left of their gates.</summary>
     private static readonly Dictionary<string, (string FromLeft, string FromRight)> Costs = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["GATE_DGUT_DMID"] = ("1", "2"),
-        ["GATE_DMID_DWWL"] = ("1", "3"),
+        ["GATE_DGUT_DMID"] = ("2", "1"),
+        ["GATE_DMID_DWWL"] = ("3", "1"),
         ["GATE_DGUT_DSLU"] = ("1", "2"),
         ["GATE_DSLU_DEWL"] = ("1", "3"),
         // The same for both of them, and listed so it stays that way if the file changes.

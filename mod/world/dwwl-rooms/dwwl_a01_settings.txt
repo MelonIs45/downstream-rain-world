@@ -7,5 +7,5 @@ Grime: 0.4
 RandomItemDensity: 0
 Palette: 29
 Effects: Fog-0.3-20-20, Flies-0.1-20-20, 
-PlacedObjects: DownstreamTetherSpool><490><330><, DownstreamSailSeed><190><130><, DownstreamUpdraft><241><121><118~318, DownstreamSailSeed><850><470><, DangleFruit><490><230><0~0~2~3, DangleFruit><830><370><0~0~2~3, DangleFruit><850><210><0~0~2~3, 
+PlacedObjects: DownstreamTetherSpool><870><330><, DownstreamSailSeed><1170><130><, DownstreamUpdraft><1001><121><118~318, DownstreamSailSeed><510><470><, DangleFruit><870><230><0~0~2~3, DangleFruit><530><370><0~0~2~3, DangleFruit><510><210><0~0~2~3, 
 AmbientSounds: OMNI><AM_ENV-NatWind.ogg><838><650><0.45><1, OMNI><AM_ENV-LightWind.ogg><660><650><0.42><0.9, 

@@ -175,7 +175,7 @@ def check(path):
             if at(x, y)[0] != "1": problems.append(f"{name}: a painting at {x},{y} hangs in the air")
             continue
         if kind not in ("DownstreamUpdraft", "DownstreamSluiceWater", "DownstreamCold") and (at(x, y)[0] == "1" or (x, y) not in seen): problems.append(f"{name}: {kind} at {x},{y} is stuck")
-        if kind.startswith("DownstreamS") or kind.startswith("DownstreamT") or kind == "DownstreamBeacon":
+        if kind.startswith("DownstreamS") or kind.startswith("DownstreamT") or kind in ("DownstreamBeacon", "DownstreamClingResin"):
             if at(x, y-1)[0] not in "12": problems.append(f"{name}: {kind} at {x},{y} is floating")
         if kind == "DownstreamHearth" and at(x, y-3)[0] not in "12": problems.append(f"{name}: the lantern at {x},{y} has nothing to stand on")
         if kind == "DangleFruit" and not any(at(x, y+i)[0] != "0" for i in range(1, 30)): problems.append(f"{name}: fruit at {x},{y} hangs from nothing")
@@ -207,7 +207,11 @@ if __name__ == "__main__":
             if name == "OFFSCREEN": continue
             first = rooms[name]["exits"]
             if not first <= int(spawner) < first + rooms[name]["dens"]: problems.append(f"{name}: creature in node {spawner}, which isn't a den")
+    # The game's list of gates says which karma is for which side, and the map has to be told when the region named first is on the right.
+    locks = dict(re.findall(r"\[ADD\](\w+) : (.*)", open(f"{root}/../modify/world/gates/locks.txt").read()))
     for (region, name), exits in links.items():
+        if name.startswith("GATE_") and ((exits[0] == "DISCONNECTED") == (name.split("_")[1].lower() == region)) != ("SWAPMAPSYMBOL" in locks[name]):
+            problems.append(f"{name}: the map would show the karma for the wrong side")
         for other in exits:
             if other != "DISCONNECTED" and name not in links.get((region, other), []): problems.append(f"{name} leads to {other}, but not back")
         # Go into a pipe heading right, and you should come out of the shelter's pipe heading right too.

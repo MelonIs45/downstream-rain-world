@@ -6,9 +6,9 @@ Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
 Palette: 74101
-FadePalette: 29, 0.685, 0.703
+FadePalette: 29, 0.703, 0.685
 EffectColorA: 13
 EffectColorB: 8
 Effects: 
-PlacedObjects: DownstreamTetherSpool><2410><170><, DangleFruit><530><370><0~0~2~3, DangleFruit><1010><450><0~0~2~3, DangleFruit><1330><350><0~0~2~3, DangleFruit><1850><450><0~0~2~3, DangleFruit><2330><310><0~0~2~3, 
+PlacedObjects: DownstreamTetherSpool><310><170><, DangleFruit><2190><370><0~0~2~3, DangleFruit><1710><450><0~0~2~3, DangleFruit><1390><350><0~0~2~3, DangleFruit><870><450><0~0~2~3, DangleFruit><390><310><0~0~2~3, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.3><0.8, OMNI><SO_WAT-ProperDrips.ogg><490><650><0.26><1, 

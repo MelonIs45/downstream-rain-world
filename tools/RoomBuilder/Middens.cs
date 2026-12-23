@@ -10,6 +10,7 @@ namespace Downstream.RoomBuilder;
 ///   Through: A02, A04 camp, A05 press, A06. Short, and scavengers all the way.
 ///   Under: A01, A03 burrows, C01 old line, C02 sump, C03 depot, A05. Dark, with nobody to pay.
 /// They cross at the camp and the press. D01, off the press, is the merchant.
+/// This region is west of the start, so Slice swaps left and right for all of it. What is on the right here is on the left in the game.
 /// </summary>
 internal static class Middens
 {
@@ -20,6 +21,7 @@ internal static class Middens
             Code = "DMID",
             Title = "The Middens",
             Style = Scenery.Midden,
+            TurnedRound = true,
             Looks = Eras("Flies-0.15-20-20, ", (13, 8), Creeping, Deep),
             Districts =
             {
@@ -267,6 +269,8 @@ internal static class Middens
         Drop(room, "DMID_A04", 32, 6);
         Spear(room, 58, 46);
         Spear(room, 32, 32);
+        // For the bare side of the shaft. Things fall through planks, so it lies on the ledge below them.
+        Gear(room, "ClingResin", 34, 32);
         room.Fruit((33, 27), (40, 49), (34, 64), (55, 48));
         Weathered(room, 3);
         Scaffold(room, new[] { 24, 32, 41 }, 7, 12, 17, 22);
