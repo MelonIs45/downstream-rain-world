@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>MapExporter</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <SteamApps Condition="'$(SteamApps)' == ''">C:\Program Files (x86)\Steam\steamapps</SteamApps>
+    <GameDir>$(SteamApps)\common\Rain World</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(GameDir)\BepInEx\utils\PUBLIC-Assembly-CSharp.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\BepInEx\plugins\HOOKS-Assembly-CSharp.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\BepInEx\core\BepInEx.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\BepInEx\core\MonoMod.RuntimeDetour.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\BepInEx\core\MonoMod.Utils.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\RainWorld_Data\Managed\Assembly-CSharp-firstpass.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\RainWorld_Data\Managed\UnityEngine.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\RainWorld_Data\Managed\UnityEngine.CoreModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\RainWorld_Data\Managed\UnityEngine.ImageConversionModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDir)\RainWorld_Data\Managed\Unity.Mathematics.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
