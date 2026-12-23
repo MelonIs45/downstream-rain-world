@@ -153,6 +153,7 @@ The map is ten regions stacked from the deep gate to above the clouds. The two i
 + West Wall — Cable Canopy (side links, either way)
 + Cable Canopy — East Wall (side links, either way)
 + The Middens — Gutterlands (side links, either way)
++ The Middens — Cable Canopy (side links, either way)
 + Gutterlands — Sluiceworks (side links, either way)
 
 The Forebear can cross between sides through the Cable Canopy, so his choice of tower stays open until late.

@@ -115,7 +115,7 @@ These codes don't clash with the game or your installed mods.
 
 ### Draft map
 
-[docs/region-map.svg](docs/region-map.svg) shows how the regions connect. Any two regions share one connection at most. The dashed link from the Middens to the Cable Canopy is only a suggestion. Redraw it with `python tools/region_map.py`.
+[docs/region-map.svg](docs/region-map.svg) shows how the regions connect. Any two regions share one connection at most. The Middens to Cable Canopy link was added after the first plan, to give the west side a second way up. Redraw it with `python tools/region_map.py`.
 
 ### Region sizes
 
@@ -150,6 +150,7 @@ Karma runs from 1 to 5 here, because neither slugcat can go above 5 without some
 | Gutterlands – Middens | 2 | 1 | 2 | 1 |
 | Gutterlands – Sluiceworks | 3 | 1 | 2 | 1 |
 | Gutterlands – Cable Canopy | 5 | 2 | 4 | 1 |
+| Middens – Cable Canopy | 5 | 2 | 4 | 1 |
 | Middens – West Wall | 3 | 2 | 3 | 1 |
 | Sluiceworks – East Wall | 3 | 2 | 3 | 1 |
 | West Wall – Cable Canopy | 3 | 3 | 2 | 2 |

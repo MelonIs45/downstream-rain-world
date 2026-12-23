@@ -29,8 +29,10 @@ LINKS = [
     ("The Middens", "West Wall"), ("Gutterlands", "Cable Canopy"), ("Sluiceworks", "East Wall"),
     ("The Middens", "Gutterlands"), ("Gutterlands", "Sluiceworks"),
     ("The Middens", "The Rootdeep"), ("Gutterlands", "The Rootdeep"), ("Sluiceworks", "The Rootdeep"),
+    ("The Middens", "Cable Canopy"),
 ]
-SUGGESTED = [("The Middens", "Cable Canopy")]
+# Ideas that are not in the plan yet. Drawn dashed.
+SUGGESTED = []
 assert len({frozenset(pair) for pair in LINKS + SUGGESTED}) == len(LINKS + SUGGESTED)
 
 
@@ -128,8 +130,9 @@ for name, (colour, (x, y), *_) in REGIONS.items():
     out.append(f'<text x="{x}" y="{y}" fill="#fff" font-size="25" font-weight="600" text-anchor="middle" stroke="#0e0f13" stroke-width="6" paint-order="stroke">{name}</text>')
 
 key = [('<circle cx="0" cy="0" r="7" fill="#0e0f13" stroke="#fff" stroke-width="3"/>', "Gate, used both ways"),
-       ('<circle cx="0" cy="0" r="7" fill="#0e0f13" stroke="#ff7f9f" stroke-width="3"/>', "Way into the Rootdeep"),
-       ('<path d="M-13 0H13" stroke="#fff" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>', "Extra link, my suggestion")]
+       ('<circle cx="0" cy="0" r="7" fill="#0e0f13" stroke="#ff7f9f" stroke-width="3"/>', "Way into the Rootdeep")]
+if SUGGESTED:
+    key.append(('<path d="M-13 0H13" stroke="#fff" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>', "Suggested, not in the plan yet"))
 for i, (mark, text) in enumerate(key):
     out.append(f'<g transform="translate(40 {1440 + i * 32})">{mark}<text x="24" y="6" fill="#dfe3ea" font-size="17">{text}</text></g>')
 out.append("</svg>")
