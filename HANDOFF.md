@@ -1,16 +1,16 @@
 # Handoff
 
-Written on December 23, 2026, for picking Downstream up on another PC. It covers setup, where things stand, and what isn't obvious from the code.
+Last updated on December 24, 2026, for a fresh session. It covers where things stand and what isn't obvious from the code or the outline, plus how to set up another PC.
 
 - [Game plan](Downstream%20a%20Rain%20World%20successor%20game%20plan.md): the original design
 - [OUTLINE.md](OUTLINE.md): the living plan, with milestones, region sizes, gate karma, and what is built and tested
 - [docs/region-map.svg](docs/region-map.svg): the draft map of every region
 
-If you use Claude on the new PC, open it in this folder and ask it to read this file and `OUTLINE.md` first. It won't remember any earlier conversations.
+A new Claude session won't remember earlier conversations. Have it read this file and `OUTLINE.md` first. `CLAUDE.md` holds the short rules it loads by itself.
 
 ## Where things stand
 
-- **Version 0.12.0 is built, but nobody has played it, or anything since 0.6.0.** 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Version 0.12.0 is built, installed and pushed, but nothing since 0.6.0 has been tested properly.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the three room changes below. Nothing on the playtest checklist is ticked. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
 - **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 4 West Wall rooms and 8 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
@@ -23,12 +23,59 @@ If you use Claude on the new PC, open it in this folder and ask it to read this 
 - **0.11.0 added** the start of milestone 11: cling resin for bare walls, which leaves handholds for the Heir, and the rimecoat, a lizard that hides under the snow. A script has tried both in the real game.
 - **0.12.0 added** the start of milestone 12: background sounds for each kind of place and future, and danger music, which was silent before.
 
-### Next
+### What was being worked on
 
-1. Install 0.12.0 and restart both campaigns. The rooms have changed shape, so his old spears and ropes may be in odd places.
-2. Play it and check whether any room is too dark to read, then go through the test lists under milestones 6 to 12.
-3. Carry on with milestones 6 to 9: the West Wall, and the rest of the Middens, the Rootdeep, the Sluiceworks and the East Wall. The other 31 or so Gutterlands rooms (milestone 5b) are still to do.
-4. Milestones 3, 4 and 5 in the outline have test lists with boxes still to tick.
+The first piece of milestone 12, sound, is finished as 0.12.0. A muted script saw two rooms' sounds and danger music play in the real game, but nobody has judged how it sounds. No code is half-written. The rest of milestone 12 is art, songs, scenes, menu art and the balance pass, and most of it needs the 193 missing rooms.
+
+### Next, in this order
+
+1. **Audit the early code before adding any features, starting with save data.** See "Audit" below.
+2. **Make the three room changes below.** They change rooms that already exist, so the rule about new rooms doesn't stop them. Done before the playtest, they save testing those rooms twice.
+3. **Work through the playtest checklist in `OUTLINE.md`.** Restart both campaigns first, because rooms have changed shape since older saves.
+4. **No new rooms until that checklist is done.** After that, 193 of 255 are left. The West Wall (4 of 25) and the East Wall (8 of 25) were suggested first. The Cable Canopy and the Twin Spires haven't been started.
+
+### Room changes asked for, not started
+
+- **`DROT_E01` and six others: take out the plank floors across the join between two screens.** The others are `DROT_A01`, `DMID_B02`, `DMID_C02`, `DSLU_B01`, `DSLU_C02` and `DGUT_A09`. They come from `Planks(...)`, or a wide `Platform(..., 38)` in `DGUT_A09`. They were a clumsy answer to "no drops you can't see". That rule still holds, so reshape the rooms with a slope, ledge or pole, or a landing in view. Don't weaken `check_rooms.py`, and don't use such floors in new rooms.
+- **`DMID_A06`: the gap to the right of the first screen should be visible from it.** This is most likely the one-tile hole at x=69, y=9 to 11 in game tiles. The view ends at about x=68. `A06()` and `A06(true)` both need it. Then look for other holes just past a screen edge.
+- **`DEWL_A03`: probably make it darker, for the lantern mice.** It has no darkness set in any era. There are 3 mice for the Forebear, 2 for the Heir after an east ending, and none after a west ending, so whether that last one gets darker is undecided. It only changes settings, so nothing needs redrawing.
+
+### Known bugs and open questions
+
+- **From the stand-in towers, the Heir's first gate costs 3 karma. Check he can't get stuck there.** The plan was a first gate that costs 1, at the Twin Spires, but those aren't built. It applies on both sides: `GATE_DMID_DWWL` in the west and `GATE_DSLU_DEWL` in the east.
+  - He starts at karma 1, so he needs two good sleeps in a row, at 3 food each.
+  - The West Wall is the tight one: 9 fruit, one shelter and two white lizard dens. A fruit takes 2 to 3 cycles to grow back. On paper that is enough, but nobody has tried it. The East Wall has 29 fruit and two shelters.
+  - It is number 27 on the checklist. If he can get stuck, that is a bug, but ask before making the gate cheaper.
+- **Rain couldn't kill in the open from 0.4.0 until 0.10.0, so earlier difficulty testing doesn't count.** Every one of the mod's rooms asked for a strength of exactly 0.5, and it has to be above that. That includes the playthrough of 0.5.1.
+- **The in-game map shows the Forebear's karma numbers on gates in the Heir's campaign.** `HeirGates.cs` changes the gate itself, not the map. Not fixed.
+- **Resin lying in grass in a dark room is only partly visible.** Not fixed.
+- **Never seen in the game:** how readable the painted symbols are, whether there is time to swim out of the deep gate's flood, and the credits and statistics screens after the ending.
+- **The map in `map/` is from 0.9.0,** so it still shows the Middens and the West Wall the wrong way round. Remake it only when asked.
+
+## Audit
+
+### Which code was written without the decompiled source
+
+| Versions | Decompiled copy? | Code |
+| --- | --- | --- |
+| 0.3.2 to 0.5.1, on the old PC | Yes, according to `OUTLINE.md`. Nothing records which hooks were checked against it | `History/`, `Eras/`, `Heir/`, `CampaignMenu/`, the ropes, sails and updrafts in `Gear/`, `Towers/Beacon.cs` |
+| 0.5.2 to 0.10.1 | **No.** Method names and pieces of compiled code were read straight from the game's DLL | All of `Gate/`, `Sluice/` and `Futures/`, `Towers/TowerRooms.cs`, and later changes to `Beacon.cs`, `Era.cs` and `HistoryStore.cs` |
+| 0.11.0 onward | Yes | `Creatures/`, the resin in `Gear/`, `Sounds.cs`, and changes to `Newcomers.cs` and `ForebearHistory.cs` |
+
+So the riskiest code is the middle row, but start with save data whichever row it is in, because mistakes there ruin campaigns.
+
+### Where to start
+
+1. **Save data:** `HistoryStore`, `SlotProgress`, `ForebearHistory`, `SpearRecorder`, `Stashes`, `PlacedRopes`, `LizardDens`, `ScavengerStanding` and `Era`. Compare each with `SaveState`, `PlayerProgression`, `RegionState` and `DeathPersistentSaveData`.
+2. **Creature spawns:** `LizardDens`, `WaterCreatures` and `Newcomers` all hook `WorldLoader.GeneratePopulation` and edit the same list. Check that they work in any order, and that the game's counting of who respawns survives it.
+3. **Gates:** `HeirGates`, `FailedGates` and `DeepGate`, against `RegionGate`.
+4. **Everything else in the middle row.**
+
+Things noticed while reading, none of them tested:
+
+- An Heir who starts with no history, which only the console can cause, takes on the next one that gets locked, partway through his campaign. `Era` tries to inherit on every load, not only on the first.
+- Lighting the lamp locks in whatever was done that cycle, even though he hasn't slept. Decide whether that is wanted.
+- Cling resin isn't in the list of things that last in a stash (`Stashes.Lasts`), though ropes and sail seeds are. It may just have been missed in 0.11.0.
 
 ## Setting up the other PC
 
@@ -82,7 +129,7 @@ Version 2.5.1 was used, with its tile data downloaded from inside the app, about
 
 ### The decompiled game
 
-It is only for reference. To make one, install `ilspycmd` (some versions install it as `ilspycmd.cmd`) and run it on `RainWorld_Data\Managed\Assembly-CSharp.dll` in the game's folder. Keep the result out of this repository, because it is the game's code.
+It is only for reference. On the current PC it is in `C:\Users\ryanp\Documents\CS\Claude\rw-decompiled`, next to this project, and matches the installed game, v1.11.8. The `Documents/rea/rainworld-decompiled` folder that `OUTLINE.md` mentions was on the old PC. To make one, install `ilspycmd` (some versions install it as `ilspycmd.cmd`) and run it on `RainWorld_Data\Managed\Assembly-CSharp.dll` in the game's folder. Keep the result out of this repository, because it is the game's code.
 
 ## Everyday commands
 
@@ -124,6 +171,12 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 
 ## Decisions already made
 
+- Never soften the difficulty.
+- Install, commit and push only when asked. Work goes straight to `main`.
+- Hidden tunnels stay hidden, and the cables in front of rooms and the random plants stay as they are. The flooded tunnel in `DGUT_A05` is meant to be there.
+- When a room fix is asked for, apply it everywhere the same thing happens, and add it to `check_rooms.py` if it can be checked.
+- Danger music is borrowed from the game, one set per region, the same in both eras. Each kind of place keeps one background sound in both eras, because the Heir is meant to recognise it. Only the second sound changes.
+- Resin only lies on solid ground, because it falls through catwalks when bumped.
 - Nothing goes on the Steam Workshop until every milestone is done.
 - Any two regions share one connection at most.
 - Regions sit where the region map puts them: the Middens and the West Wall to the west of the start, the Sluiceworks and the East Wall to the east. The way on leads that way too.
@@ -138,8 +191,23 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 - The Heir ignores Downpour's "unlock all campaigns" setting on purpose.
 - Both towers are stand-ins until the real ones are built. If the Forebear lights both lamps, the last one counts.
 
+## Things that didn't work
+
+- **Copying Garbage Wastes closely, and big caves with ledges floating in them.** Both were played in 0.5.1 and rejected. Compare new rooms with the game's own first.
+- **A palette for each part of a region.** Replaced by one long blend.
+- **Plank floors to stop blind falls.** See the room changes above.
+- **Rained's "Dirt" material.** It leaves white specks.
+- **Two updrafts that touch.** They make one free ride up the wall.
+- **Steps two tiles high near dens.** Creatures can't get over them, so use one-tile steps or slopes.
+- **Letting the game pick where the rimecoat hides.** It keeps choosing again, and the lizard never settles. `RimecoatAmbush.FindSpot` picks instead, and `Creeping()` allows for the moments when the game drops out of a crawl.
+- **Giving background sounds the same volume.** The recordings differ by over 25 dB, so thunder, howling wind and caves are turned down to let the rest be heard.
+- **Installing while rooms are still being drawn.** The pictures and the walls then don't match.
+
 ## Things that cost time to find out
 
+- **PowerShell ignores case in variable names,** so `$K` and `$k` are the same. This broke several tests.
+- **`check_rooms.py` should only complain about `su_walltest: not rendered`.** That room was never redrawn.
+- **In-game tests go through `tools/playtest`.** It blocks saving, checks the save files afterwards, and gives the game a copy of the rooms, because the game writes into room files it loads.
 - **Close the game before installing,** or it keeps the mod's file locked.
 - **Version numbers** are in both `src/Plugin.cs` and `mod/modinfo.json`. Change them together. A new version is also what makes the game merge the region files again.
 - **SlugBase matches save keys by how they start,** so no key may begin with another. A test checks this.
@@ -148,6 +216,7 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 - **Rain only kills above a strength of 0.5.** `check_rooms.py` checks that every room is over it.
 - **The game's cold works in any room whose danger type is `Blizzard`,** not only in Saint's campaign. It needs Downpour or The Watcher.
 - **New players appear at tile (15, 25)** of the starting room, so it has to be open there.
+- **`exceptionLog.txt` and `consoleLog.txt` are wiped each time the game starts,** so copy them before restarting. Lines the mod writes itself are in `BepInEx\LogOutput.log`.
 - **Scavengers and lizards mostly don't jump.** Poles have to touch the ledges they lead to, or creatures get stuck in their dens.
 - **The Middens and the West Wall are written back to front.** Their code runs from left to right, and `Slice.cs` swaps left and right for the whole region, so "right" there is west in the game. Gates are already the right way round.
 - **A gate whose first-named region is on the right needs `SWAPMAPSYMBOL`** in `locks.txt`, or the in-game map shows the wrong side's karma. `check_rooms.py` checks this.

@@ -576,6 +576,104 @@ To test:
 - [ ] The insides of Still Water and Lantern
 - [ ] Lantern's pearl errand, which needs Still Water's wreck
 
+## Playtest checklist
+
+Every open test from the milestones above, in the order that takes the fewest runs. Sessions 2 to 5 are two full playthroughs, west then east. The tag at the end of each line says which milestone it comes from.
+
+Tick a test here once it has been seen working in the game, then tick the matching one under its milestone. #13 and #35, #36 and #57, and #37 and #43 are each two halves of one test, so tick the milestone once both halves pass. Tests marked *(setup)* and *(extra)* are only listed here.
+
+### Session 1: History
+Back up the save folder first. Use a spare save slot, with Dev Console on. `downstream_history` shows what is recorded, locked and inherited.
+
+- [ ] **1.** Forebear: stick a spear in a wall, then die. It is not recorded *(M3)*
+- [ ] **2.** Stick a spear in a wall, then quit mid-cycle and reload. It is not recorded *(M3)*
+- [ ] **3.** Stick a spear in a wall, sleep, then pull it out. It is forgotten *(M3)*
+- [ ] **4.** Place a spear and sleep starving, then die next cycle: it is not recorded. Do it again but survive the next cycle: it is *(M3)*
+- [ ] **5.** Hang a rope and sleep, then hang another and die. The first is still there and the second is gone *(M4)*
+- [ ] **6.** Record a spear, run `downstream_forebear finished west` and start the Heir. Then reset the Forebear's save. The Heir keeps his poles *(M3)*
+- [ ] **7.** Finish a second Forebear with a spear somewhere else. The same Heir keeps his old poles, and a restarted Heir gets the new ones *(M3)*
+- [ ] **8.** Heir: sleep starving, then fill the meter with `food 1`. Grey fur and 1.27× at most until it is full, then 1.75× *(M2)*
+
+### Session 2: West Forebear
+Use a different, empty save slot. Start a new Forebear, avoid commands that change the game, and keep the scavengers friendly.
+
+- [ ] **9.** Before lighting the west lamp, leave a stash in a Gutterlands shelter, an emptied lizard den, a rope and a resin mark. Note where they are, and don't touch the sluice *(setup)*
+- [ ] **10.** Every pipe and the gate lead where they should, and both of milestone 5's shelters work *(M5)*
+- [ ] **11.** Reach the gatehouse, `DGUT_C01`, over the heaps and then under them. Its gate leads west into the Middens *(M5b)*
+- [ ] **12.** Use the resin in `DGUT_B04` on a bare wall. It explains itself, and reaching the top feels good. Best judged by someone new to the mod *(M11)*
+- [ ] **13.** Stay in the open in the Gutterlands past the end of a cycle. The rain kills the Forebear *(M10)*
+- [ ] **14.** Use both Middens gates both ways. The Gutterlands one asks for 2 going in and 1 coming back, and the West Wall one for 3 and 2. The way on is to the left *(M6)*
+- [ ] **15.** The in-game map shows the same karma for them *(M6)*
+- [ ] **16.** Scavengers get about on the Middens scaffolding without getting stuck *(M6)*
+- [ ] **17.** Hold two resins and use one after the other. Both work *(M11)*
+- [ ] **18.** The merchant in `DMID_D01` trades. The toll stops him until he pays *(M6)*
+- [ ] **19.** Detour from `DMID_C03` to the deep gate, `DROT_C01`, and enter the right five symbols from `downstream_key`. It never opens for the Forebear *(M7)*
+- [ ] **20.** The colours change gradually from the start to the wall *(M6)*
+- [ ] **21.** Each region's danger music suits it. Check the Sluiceworks and East Wall in session 4 *(M12)*
+- [ ] **22.** The small updraft at the foot of the wall teaches the sail seed. Best judged by someone new to the mod *(M5)*
+- [ ] **23.** `exceptionLog.txt` has no errors from Downstream. Check again after every later session *(extra)*
+
+### Session 3: West Heir
+Same slot, with Downpour or The Watcher on. Write down the lamp's five symbols as it flashes. After the Middens, detour to the Gutterlands, then go back for the Rootdeep.
+
+- [ ] **24.** Light the west lamp. The Heir is unlocked and starts in the tower *(M5)*
+- [ ] **25.** It is the west tower, `DWWL_T01` *(M9)*
+- [ ] **26.** The lamp repeats five symbols, and the painting in the tower shows the same five *(M7)*
+- [ ] **27.** Check his starting karma, then get through his first gate without commands. It asks for 3, and the spire gate that should cost 1 isn't built yet. He can get there without starving on the wall *(extra)*
+- [ ] **28.** The Forebear's rope is a leafy vine in the same place *(M4)*
+- [ ] **29.** The Forebear's resin mark is a hard handhold. He notices it and can hang from it *(M11)*
+- [ ] **30.** In `DMID_B01`, the rimecoat's breath is seen in time, and being caught feels fair *(M11)*
+- [ ] **31.** It can be crept past, and comes out when hit with a rock *(M11)*
+- [ ] **32.** Cross the Middens in the cold in one day. The cold is a worry but not a wall, and lanterns help. Repeat in session 5, where it is colder *(M10)*
+- [ ] **33.** He finds the stash once, and not again after sleeping *(M5)*
+- [ ] **34.** The emptied den holds egg bugs and a centipede *(M5)*
+- [ ] **35.** Stay in the open in the Gutterlands past the end of a cycle. The rain kills the Heir *(M10)*
+- [ ] **36.** The low road, `DGUT_A05` and `A09`, is dry, because the sluice was left shut *(M8)*
+- [ ] **37.** The Sluiceworks gate asks the Heir for 1 going in and 2 coming back *(M8)*
+- [ ] **38.** The worn paintings in `DMID_B03`, `DMID_A05` and `DROT_A02` agree with the key *(M7)*
+- [ ] **39.** The gates asked for 3 into the Middens, 2 into the Gutterlands and 1 into the Rootdeep *(M7)*
+- [ ] **40.** Choose three wrong sets at the deep gate. The chamber floods, and there is time to swim out *(M7)*
+- [ ] **41.** It stays flooded until the next cycle, and then the right five open it *(M7)*
+- [ ] **42.** Go through to `DROT_E01`. The credits play, and his save shows as finished *(M7)*
+
+### Session 4: East Forebear
+Same slot. Restart the Forebear and head east through the Sluiceworks.
+
+- [ ] **43.** The Sluiceworks gate asks the Forebear for 3 going in and 1 coming back *(M8)*
+- [ ] **44.** Turn the wheel on the dam, `DSLU_B01`. The gate rises and the dam's water goes down *(M8)*
+- [ ] **45.** Turn it back. The usual water returns *(M8)*
+- [ ] **46.** Turn it, then die before sleeping. The sluice is back as it was *(M8)*
+- [ ] **47.** Open it again and sleep. The Gutterlands' low road is flooded and can still be crossed *(M8)*
+- [ ] **48.** Leave the sluice open, and kill several scavengers in one region. Note which *(setup)*
+- [ ] **49.** The East Wall gate asks for 3 going in and 2 coming back *(M9)*
+- [ ] **50.** In `DEWL_A02`, a sail can change from the first updraft to the second *(M9)*
+- [ ] **51.** In `DEWL_B01`, a sail from the top of the mast reaches the second or third step *(M9)*
+- [ ] **52.** The outside and inside routes both work, and it is clear which rooms need gear *(M9)*
+- [ ] **53.** The east lamp flashes the key, and `downstream_history` shows an east ending *(M9)*
+
+### Session 5: East Heir
+Same slot, with Downpour or The Watcher on. **Restart the Heir from the campaign menu first,** or he keeps the west history.
+
+- [ ] **54.** He starts in the east tower, in a wetter, greener world, with the same key on the wall *(M9)*
+- [ ] **55.** Each place's own sound can still be heard under the wind and thunder *(M12)*
+- [ ] **56.** The gate from the Sluiceworks to the Gutterlands has burst *(M10)*
+- [ ] **57.** The low road, `DGUT_A05` and `A09`, is flooded *(M8)*
+- [ ] **58.** Scavengers are hostile in the region where the Forebear killed them *(M5)*
+- [ ] **59.** `DMID_B01` and `DMID_A06`, under the fallen wall, can be crossed both ways *(M10)*
+- [ ] **60.** The gate between the Middens and the West Wall opens for anyone, with sparks, and leads to the right place *(M10)*
+- [ ] **61.** Snow in the Middens and on the West Wall looks right, and is thicker than in session 3. Take screenshots in both *(M10)*
+- [ ] **62.** Go on to the deep gate and finish again. No flood, fallen wall or burst gate blocks the way *(extra)*
+
+### Session 6: Quick checks
+Use the spare slot from session 1. Commands are fine here. The last four are in Outskirts, where the campaigns no longer start, so they need another way in, such as a room warp.
+
+- [ ] **63.** `downstream_middens town`, `camp` and `ruin` each look different in `DMID_A04` *(M10)*
+- [ ] **64.** Turn off Downpour and The Watcher, and restart the game. Play the Heir in the Middens until the cycle ends. Nothing breaks, and it rains *(M10)*
+- [ ] **65.** `SU_C04` looks colder after `finished west`, and greener and wetter after `finished east` *(M3)*
+- [ ] **66.** In `SU_WALLTEST`, both ways up work: ropes through the gaps, and sails in the updrafts *(M4)*
+- [ ] **67.** Gliding down, diving and landing there feel right *(M4)*
+- [ ] **68.** Its pipe leads back to `SU_C04` *(M4)*
+
 ## Project layout
 
 ```text
