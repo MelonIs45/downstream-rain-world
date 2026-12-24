@@ -126,12 +126,12 @@ Each new region is sized against one from the base game. A screen is one camera 
 | Gutterlands | Same as Outskirts | 51 rooms, 71 screens | 50 rooms, 70 screens | 3 |
 | Sluiceworks | Same as Drainage System | 42 rooms, 67 screens | 40 rooms, 65 screens | 4 |
 | The Middens | Same as Garbage Wastes | 49 rooms, 95 screens | 50 rooms, 95 screens | 6 |
-| Cable Canopy | About ¾ of Chimney Canopy | 34 rooms, 76 screens | 25 rooms, 55 screens | 3 |
-| West Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 23 rooms, about 72 screens | 3 |
-| East Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 22 rooms, 62 screens | 3 |
-| Twin Spires, both together | About half of Sky Islands | 36 rooms, 78 screens | 20 rooms, 40 screens | 2 |
+| Cable Canopy | About ¾ of Chimney Canopy | 34 rooms, 76 screens | 25 rooms, 57 screens | 3 |
+| West Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 22 rooms, 71 screens | 3 |
+| East Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 21 rooms, 61 screens | 3 |
+| Twin Spires, both together | About half of Sky Islands | 36 rooms, 78 screens | 18 rooms, 42 screens | 2 |
 | The Rootdeep | About a third of Subterranean | 56 rooms, 209 screens | 20 rooms, 70 screens | 2 |
-| **First full version** | **About 40% of the base game** | **596 rooms, 1,418 screens** | **250 rooms, 529 screens** | **26** |
+| **First full version** | **About 40% of the base game** | **596 rooms, 1,418 screens** | **246 rooms, 533 screens** | **26** |
 | Still Water, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
 | Lantern, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
 
@@ -316,7 +316,8 @@ About 50 rooms and 70 screens in all. Added after the first play of milestone 5,
 - [x] Four sets of materials instead of one: the dump (`A01`, `A02`, `A06`, `A08`, `B04`), drains (`A05`, `A07`, `A09`), rooftops (`B01`, `B02`, `B03`) and works (`A03`, `A04`, `C01`, `C02`, the gate). Built in 0.5.2
 - [x] The Middens gate moved to the west end, with a junction, `C02`, and a shelter, `S04`. Built in 0.10.1
 - [x] Does it still feel linear? No, settled by playing it on December 23, 2026
-- [ ] The remaining 31 or so rooms, including the ways to the Cable Canopy and the Rootdeep. The way to the Sluiceworks is in, from `DGUT_A09`
+- [x] The way up to the Cable Canopy, from the roofs of `DGUT_B02`. Built on December 24, 2026, not played yet
+- [ ] The remaining 31 or so rooms, including the way to the Rootdeep. The way to the Sluiceworks is in, from `DGUT_A09`
 
 The start is in the middle, so the first choice is which way to go. Two ways lead west to the gatehouse, `DGUT_C01`, and the Middens gate:
 
@@ -341,11 +342,12 @@ About 175 new screens, in rough rooms.
 
 - [x] The first 13 rooms of the Middens, with 2 shelters, a toll and a merchant. Built in 0.6.0, not played yet
 - [x] Karma gates on both sides of the Middens, in place of the one that joined the Gutterlands straight to the wall. Built in 0.6.0
-- [ ] The rest of the Middens: about 35 rooms and 4 shelters, with the ways to the Cable Canopy and the Rootdeep
-- [x] The rest of the West Wall: 23 rooms and 72 screens in all, with 3 shelters. Built on December 24, 2026, not played yet
-- [ ] The west half of the Twin Spires
-- [ ] The gates from the West Wall to the spires, at `DWWL_E02`, and to the Cable Canopy, at `DWWL_C06`
-- [ ] The real tower replaces the stand-in, locks history and shows the key
+- [ ] The rest of the Middens: about 35 rooms and 4 shelters. The ways to the Rootdeep, from `DMID_C03`, and up to the Cable Canopy, from the top of `DMID_B02`, are in
+- [x] The rest of the West Wall: 22 rooms and 71 screens in all, with 3 shelters. Built on December 24, 2026, not played yet
+- [x] The west half of the Twin Spires: 9 rooms and 21 screens, with a shelter. Built on December 24, 2026, not played yet
+- [x] The gate from the West Wall to the spires, at `DWWL_E02`
+- [x] The gate from the West Wall to the Cable Canopy, inside the cable that is made fast to the orb, `DWWL_C06`
+- [x] The real tower replaces the stand-in, locks history and shows the key
 
 Three ways lead through the Middens, and they cross at the camp, `DMID_A04`, and the press, `DMID_A05`:
 
@@ -363,7 +365,7 @@ The West Wall has two ways up in each band, and they meet at the top of each. **
 | Face | `C01` lip → `C02` sheer, six screens tall (shelter `S02`) | `C01` → `C03` ribs → `C04` fan hall |
 | Between them | `C05` overhang → `C06` the orb → `D05` weathervane | `C05` → `D01`, on foot |
 | Cloudline | `D01` cloud step → `D02` blind climb, five screens tall | `D01` → `D03` ducts |
-| Crown | `D04` missing section → `E01` → `E02` colonnade (shelter `S03`) → tower `T01` | `E01` → `E03` relay → `E02` |
+| Crown | `D04` missing section → `E01` → `E02` colonnade (shelter `S03`) → gate to the west spire | `E01` → `E03` relay → `E02` |
 
 - **From `C02` up, the open rooms have no floor,** only ledges under the doors and what has to be walked across. Falling past them kills, as on the game's own Wall. `C01` still has a floor, and so has the walkway of `E02`.
 - **`E01` can't be avoided.** It is above the clouds, and nobody gets up it on foot. Going down it needs no gear.
@@ -372,6 +374,21 @@ The West Wall has two ways up in each band, and they meet at the top of each. **
 - **Each of the three climbs is made of different things:** `C02` of machinery bolted to the wall, `D02` of rails and gangways, and `E01` of a few huge pieces. All three used the same slab at first, and it was noticed at once.
 - **The orb, `C06`,** is this wall's answer to the one in the game's `UW_J01`, with four floors and a pack of yellow lizards. It hangs over open sky with no floor under it, so a fall kills. The way in is up through the wall and out along its arm, or down the mast from `D05`. The broken ledge at the bottom door is too far down to reach it, even by rope.
 - **Vultures** hunt the Forebear outside. A red lizard lives in `D04`.
+
+**The Twin Spires,** `DSPR`, are one region in two halves that don't meet. The west one is below, and the east one under milestone 9. A wall has rock on one side and sky on the other, but a spire is a thin mast with sky on both, so the way up goes round it and through it. Outside needs gear and has no floor, and inside needs none and is harder, as on the walls. The two ways meet in the middle and again near the top. No rain gets that high.
+
+| West spire | Outside | Inside |
+| --- | --- | --- |
+| Lower half | `W01` causeway → `W02` stays, three screens tall | `W01` → `W03` relays |
+| Landmark | `W04` the bells (shelter `S01`) | the same room |
+| Upper half | `W05` counterweights, three screens tall | `W04` → `W06` winding drums |
+| Top | `W07` quarters → `T01` the lamp | the same rooms |
+
+- **Everything on it hangs,** and some has fallen: a hung bridge, cables, bells and weights. It is climbed by rope, and nothing works any more.
+- **The mast leans in `W02`, and has snapped.** Its top half hangs beside the stump, and the way up crosses from one to the other.
+- **The bells** are what this tower called with before it had lamps. The way up is inside the biggest, by its own rope.
+- **The rot has started in the relays,** in the Forebear's time, and nobody has admitted to it.
+- **The quarters are the Heir's home.** Two lanterns there are lit in his time, and another beside the bed he wakes in.
 
 To test:
 
@@ -384,7 +401,7 @@ To test:
 - [ ] The inside way can be done with no gear, from `A01` to `D04`, and is harder than the outside
 - [ ] `C02`, `D02` and `E01` can be climbed with a rope, and with a sail, using what lies about in them
 - [ ] The clouds in the Cloudline and the Crown look right, and no rain falls in the Crown
-- [ ] The Heir gets from `T01` to the Middens gate on foot, and can sleep often enough to open it
+- [ ] The Heir gets from `DSPR_T01` to the Middens gate on foot, and can sleep often enough to open it
 - [ ] Three shelters feel hard but fair
 
 Miros birds are planned for the tunnels under here. They need rooms with open sides, so they come with the rest of the region.
@@ -396,7 +413,7 @@ About 70 new screens, plus the Heir's versions of the west regions.
 
 Started in 0.7.0, before the rest of milestone 6. Not tried in the game yet.
 
-- [x] The Heir starts at the top of the tower. For now that is the stand-in one
+- [x] The Heir starts at the top of the tower
 - [x] The Heir's karma gate values, for the gates that exist
 - [x] The key: five symbols flashed by the lamp, painted in the tower for the Heir, and three worn copies on the way down
 - [x] The deep gate, which floods its chamber after three wrong tries
@@ -481,18 +498,35 @@ About 155 new screens.
 
 Started in 0.9.0, before the rest of milestones 6, 7 and 8. Not tried in the game yet.
 
-- [x] The Forebear can choose either tower. The east one is a stand-in for now, like the west one
+- [x] The Forebear can choose either tower
 - [x] The Heir starts in the tower the Forebear climbed
 - [x] The first 6 rooms and 2 shelters of the East Wall, with a gate from the Sluiceworks
-- [x] The rest of the East Wall: 22 rooms and 62 screens in all, with 3 shelters. Built on December 24, 2026, not played yet
-- [ ] The gates from the East Wall to the Cable Canopy, at `DEWL_C06`, and to the spires, at `DEWL_E02`
-- [ ] The east half of the Twin Spires, with the real tower and its gate
-- [ ] The Cable Canopy, linking the two walls
+- [x] The rest of the East Wall: 21 rooms and 61 screens in all, with 3 shelters. Built on December 24, 2026, not played yet
+- [x] The east half of the Twin Spires, with the real tower and its gate at `DEWL_E02`: 9 rooms and 21 screens, with a shelter. Built on December 24, 2026, not played yet
+- [x] The gate from the East Wall to the Cable Canopy, along the cable that caught the ring, `DEWL_C06`
+- [x] The Cable Canopy, linking the two walls: 22 rooms and 3 shelters, 57 screens in all. Built on December 24, 2026, not played yet
+- [ ] The linewalker, the creature planned for the Canopy
+
+**The Cable Canopy,** `DCAN`, is what is left of the cables strung between the two iterators. It has four gates: the Gutterlands and the Middens below, and one wall at each end. Above the moorings nothing has a floor.
+
+| Part | Rooms |
+| --- | --- |
+| Moorings | `A01` mooring (Gutterlands gate), `A02` bottlescrew, `A03` slack, `A04` tie-down (Middens gate, shelter `S01`), `A05` winch house |
+| Tangle | `B01` nest, `B02` net, `B03` core, `B04` spool, `B06` hut (shelter `S02`) |
+| Middle | `X01`, the crossing, where every cable meets and both walls can be seen |
+| West | `C01` long span → `C02` cable car → `C03` birdcage → `C04` saddle (West Wall gate) |
+| East | `D01` twin span → `D02` insulators → `D04` clamp (East Wall gate, shelter `S03`). `D03`, a fallen pylon, goes there straight from the net |
+| Over the top | `B05` tackle → `E01` high mast → `E02` aerie, then down to `D02`. `E01` is the only room that has to be climbed with gear |
+
+- **Two ways up from the bottom:** by the spool, `A02` → `B04` → `X01`, or inside the cable, `A03` → `B03` → `X01`. The winch house and the core are dark, and have centipedes in them.
+- **The Heir's cables have come down.** `C01` and `D01` have another shape in both of his futures, with the same way out at each end.
+- **Colours** go from the Gutterlands' brown at the bottom to the walls' dusty ones at the gates, a little at a time.
+- **The west half is as cold as the West Wall** for the Heir. The crossing and everything east of it only has rain.
 
 How the choice works:
 
 - Each lamp belongs to its own side. If the Forebear lights both, the last one counts.
-- After a west ending the Heir starts in `DWWL_T01`, and after an east one in `DEWL_T01`, with the painted key on the wall of either. Once he has slept in a shelter, he wakes there as usual.
+- After a west ending the Heir starts in `DSPR_T01`, and after an east one in `DSPR_T02`, with the painted key on the wall of either. Once he has slept in a shelter, he wakes there as usual.
 - He can cross to the other side at the bottom. All three worn copies of the key are on the west side or in the Rootdeep, so the east will need its own.
 
 This is the side of the iterator that still works, where the West Wall is the dead one. Like the West Wall it has two ways up in each band, which meet at the top of each, and no floors in the open rooms from `C01` up:
@@ -506,9 +540,23 @@ This is the side of the iterator that still works, where the West Wall is the de
 | Shed | `B01` gutters (shelter `S02`) → `C01` weir → `C02` the long glide, five screens tall | `C01` → `C03` switch room → `C04` coil shaft |
 | Between them | `C05` aqueduct → `C06` the ring | `C05` → `D01`, through the halls behind it |
 | Cloudline | `D01` rain steps → `D02` spouts, five screens tall | `D01` → `D03` pumps |
-| Crown | `D04` reservoir → `E01` vent stack → `E02` signal deck (shelter `S03`) → tower `T01` | `E01` → `E03` conduit → `E02` |
+| Crown | `D04` reservoir → `E01` vent stack → `E02` signal deck (shelter `S03`) → gate to the east spire | `E01` → `E03` conduit → `E02` |
 
 The ring is this wall's landmark, as the orb is the west's: a huge broken wheel standing out over the drop. One of its missing pieces has fallen as far as the wall and stuck. Warm air goes straight up through the gaps. `E01` is the only way past the reservoir, and has to be climbed with gear.
+
+The east spire has the same shape of route as the west one, but this tower still sends, so nothing on it is broken and everything matches from side to side:
+
+| East spire | Outside | Inside |
+| --- | --- | --- |
+| Lower half | `E01` fins → `E02` condensers, three screens tall | `E01` → `E03` fuses |
+| Landmark | `E04` the great dish (shelter `S02`) | the same room |
+| Upper half | `E05` chimney, three screens tall | `E04` → `E06` lens hall |
+| Top | `E07` listening hall → `T02` the lamp | the same rooms |
+
+- **It is flown rather than climbed.** Warm air comes off the fins, up past the rims of the condensers, and up the hollow mast in `E05`, which has no bottom.
+- **The great dish** is two screens across and faces up. The way on is through a hole in the middle of it, then up the mast of its horn.
+- **Inside is still live:** coils in `E03`, and coils and weak gravity in `E06`.
+- **The listening hall** is where they sat to hear what the dish brought in: seats in rings, going down to the middle of a dome.
 
 The iterators are on the outer sides of the map, so this wall is on the right with the sky on the left. The West Wall is the other way round, since 0.10.1.
 
@@ -532,7 +580,7 @@ Started in 0.10.0, for the regions that exist so far. Not tried in the game yet.
 - [x] The west future's weather: creeping cold in the west and lighter rain everywhere else
 - [ ] The leaning wreck, which needs Still Water in the background of the real West Wall
 - [x] The east future: deep cold in the west, short days and violent rain in the east, and the fallen wall across the Middens
-- [x] Two failed gates. The third, from the West Wall to the Cable Canopy, comes with the canopy
+- [x] Three failed gates
 - [x] The scavenger town or ruin, and the first lizard changes
 - [ ] The same for the rest of each region as it is built
 
@@ -541,9 +589,10 @@ What decides what:
 | | West ending | East ending |
 | --- | --- | --- |
 | Length of a day | 1.1 times as long | 0.78 times as long |
-| West Wall and the Middens, in the open | Creeping cold (0.35 of Saint's) | Deep cold (0.6 of Saint's) |
+| West Wall, the Middens and the west of the Cable Canopy, in the open | Creeping cold (0.35 of Saint's) | Deep cold (0.6 of Saint's) |
 | Everywhere else | Rain at 0.7 | Rain at full strength |
 | `GATE_DMID_DWWL` | Works | Smashed: no karma needed, and a white lizard has come through |
+| `GATE_DWWL_DCAN` | Pulled open: no karma needed, and a yellow lizard has come through into `DCAN_C04` | Works |
 | `DMID_B01`, `DMID_A06` | As they were | Under Still Water's fallen wall |
 
 If the sluice was left open, `GATE_DGUT_DSLU` has burst as well, whichever tower it was.
@@ -595,12 +644,12 @@ To test:
 Started in 0.12.0 with sound, for the regions that exist so far. A script checked in the real game that it loads and plays, but nobody has listened to it in play yet.
 
 - [x] Background sounds and danger music for the first six regions, in both eras. The rules are in `tools/RoomBuilder/Sounds.cs`
-- [ ] Final art and palettes for each region, in both eras, and sound for the last two
+- [ ] Final art and palettes for each region, in both eras, and sound for the last one
 - [ ] Songs that play on reaching a new region
 - [ ] Opening, tower and ending scenes, plus campaign menu art
 - [ ] Final balance pass, then the first public release, on the Steam Workshop. Nothing is uploaded before every milestone is done
 
-Each kind of place has a voice that stays the same for the Heir, and a second sound over it that shows the future: winter hum and near silence in the west, howling wind and far thunder in the east. Danger music is borrowed from the game: Garbage Wastes for the Gutterlands, Farm Arrays for the Middens, Industrial Complex for the Sluiceworks, Five Pebbles for the Rootdeep, Sky Islands for the West Wall and Chimney Canopy for the East Wall.
+Each kind of place has a voice that stays the same for the Heir, and a second sound over it that shows the future: winter hum and near silence in the west, howling wind and far thunder in the east. Danger music is borrowed from the game: Garbage Wastes for the Gutterlands, Farm Arrays for the Middens, Industrial Complex for the Sluiceworks, Five Pebbles for the Rootdeep, Sky Islands for the West Wall, Chimney Canopy for the East Wall and Outskirts for the Cable Canopy.
 
 To test:
 
@@ -721,7 +770,7 @@ Added on December 24, 2026, for the 19 new rooms. Use a spare slot, and climb it
 - [ ] **73.** The orb, `C06`, can be reached through the wall and left without gear, but not reached from the ledge at the bottom door even with it. Falling off kills, and its yellow lizards make it a risk worth thinking about *(M6)*
 - [ ] **74.** From `D05` upward there are clouds in the distance, and in the Crown they are below. They look right *(M6)*
 - [ ] **75.** Stay in the open in `E02` past the end of a cycle. No rain falls *(M6)*
-- [ ] **76.** West Heir: go from `DWWL_T01` to the Middens gate on foot. Every fall is one he can see or survive *(M6)*
+- [ ] **76.** West Heir: go from `DSPR_T01` to the Middens gate on foot. Every fall is one he can see or survive *(M6)*
 - [ ] **77.** He can reach 3 karma for that gate without starving *(M6)*
 - [ ] **78.** The three shelters are far enough apart to be hard, but fair *(M6)*
 - [ ] **79.** `exceptionLog.txt` has no errors from Downstream *(extra)*
@@ -737,9 +786,41 @@ Added on December 24, 2026, for the 14 new rooms. Use a spare slot, and climb it
 - [ ] **85.** The ring, `C06`, can be flown up through and also crossed on foot from the walkway. The fallen piece can be climbed down to and back *(M9)*
 - [ ] **86.** Water falls off the weir, the gutters and the spouts, and looks right *(M9)*
 - [ ] **87.** From `D01` upward the clouds look right, and no rain falls in `E02` *(M9)*
-- [ ] **88.** East Heir: go from `DEWL_T01` to the Sluiceworks gate on foot. Every fall is one he can see or survive *(M9)*
+- [ ] **88.** East Heir: go from `DSPR_T02` to the Sluiceworks gate on foot. Every fall is one he can see or survive *(M9)*
 - [ ] **89.** The three shelters are far enough apart to be hard, but fair *(M9)*
 - [ ] **90.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
+### Session 9: The Twin Spires
+Added on December 24, 2026. Carry on up from sessions 7 and 8, or go to either gate with Dev Console.
+
+- [ ] **91.** The gate at `DWWL_E02` asks the Forebear for 4 going up and 1 coming back, and so does the one at `DEWL_E02`. The Heir needs 1 either way *(M6, M9)*
+- [ ] **92.** West spire: climb inside, by `W03` and `W06`, without gear. Every pipe leads where it should, and it is harder than going outside *(M6)*
+- [ ] **93.** Climb `W02` and `W05` with ropes. What lies about there is enough, and nobody is stuck in either for good *(M6)*
+- [ ] **94.** The bells in `W04` can be climbed up through, and look like bells *(M6)*
+- [ ] **95.** East spire: climb inside, by `E03` and `E06`, without gear. The coils are easy to see before they matter *(M9)*
+- [ ] **96.** Climb `E02` and `E05` on their updrafts. Missing one in `E05` kills, and that feels fair *(M9)*
+- [ ] **97.** The great dish, `E04`, can be crossed and climbed on foot, by the mast through the middle *(M9)*
+- [ ] **98.** Light the lamp in `T01`, and in another slot the one in `T02`. Each saves that side's history *(M6, M9)*
+- [ ] **99.** The Heir wakes on the porch of the tower that was lit, under the painted key, with a lantern beside him *(M6, M9)*
+- [ ] **100.** He gets from the top down to the wall on foot, and through the gate at karma 1 *(M6, M9)*
+- [ ] **101.** The clouds are below in every open room, the two spires look nothing alike, and no rain falls *(M6, M9)*
+- [ ] **102.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
+### Session 10: The Cable Canopy
+Added on December 24, 2026. Use a spare slot, and go up from `DGUT_B02` as the Forebear. For the Heir, `downstream_forebear finished west` or `finished east` skips ahead to him.
+
+- [ ] **103.** The gate over `DGUT_B02` asks the Forebear for 5 going up and 2 coming back, and so does the one over `DMID_B02`. The Heir needs 4 to go down by either and 1 to go up *(M9)*
+- [ ] **104.** The gates at `DCAN_C04` and `DCAN_D04` ask the Forebear for 3 both ways, and the Heir for 2. They come out in the orb, `DWWL_C06`, and the ring, `DEWL_C06` *(M9)*
+- [ ] **105.** From `A01`, get to either wall without gear. Every pipe leads where it should *(M9)*
+- [ ] **106.** Both walls can be seen from the arms of `X01`, and it is clear which way each one is *(M9)*
+- [ ] **107.** The inside ways, `A05` and `B03`, are harder than the outside ones *(M9)*
+- [ ] **108.** Yellow lizard packs in `A03`, `B02`, `C02` and `D03`, and the vultures over the open cables, are dangerous but fair *(M9)*
+- [ ] **109.** Climb `E01` with ropes. What lies about there is enough, and nobody is stuck in it for good *(M9)*
+- [ ] **110.** Every fall that kills looks like one, and no hole comes as a surprise *(M9)*
+- [ ] **111.** As the Heir, `C01` and `D01` have fallen in, and can still be crossed both ways *(M9, M10)*
+- [ ] **112.** After `finished west`, the gate at `DCAN_C04` is open with sparks and no karma needed. After `finished east` it works *(M10)*
+- [ ] **113.** The three shelters are far enough apart to be hard, but fair *(M9)*
+- [ ] **114.** `exceptionLog.txt` has no errors from Downstream *(extra)*
 
 ## Project layout
 

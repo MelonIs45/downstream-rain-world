@@ -10,15 +10,16 @@ DEWL_C02 : DEWL_C05, DEWL_C04, DEWL_C01
 DEWL_C03 : DEWL_C04, DEWL_C01
 DEWL_C04 : DEWL_C05, DEWL_C02, DEWL_C03
 DEWL_C05 : DEWL_D01, DEWL_C06, DEWL_C02, DEWL_C04
-DEWL_C06 : DEWL_D01, DEWL_C05
+DEWL_C06 : DEWL_D01, DEWL_C05, GATE_DCAN_DEWL
 DEWL_D01 : DEWL_D02, DEWL_D03, DEWL_C06, DEWL_C05
 DEWL_D02 : DEWL_D04, DEWL_D01
 DEWL_D03 : DEWL_D04, DEWL_D01
 DEWL_D04 : DEWL_E01, DEWL_D02, DEWL_D03
 DEWL_E01 : DEWL_E02, DEWL_E03, DEWL_D04
 DEWL_E03 : DEWL_E02, DEWL_E01
-DEWL_E02 : DEWL_T01, DEWL_S03, DEWL_E01, DEWL_E03
-DEWL_T01 : DEWL_E02
+DEWL_E02 : GATE_DEWL_DSPR, DEWL_S03, DEWL_E01, DEWL_E03
+GATE_DEWL_DSPR : DEWL_E02, DISCONNECTED : GATE
+GATE_DCAN_DEWL : DISCONNECTED, DEWL_C06 : GATE
 DEWL_S03 : DEWL_E02 : SHELTER
 DEWL_S01 : DEWL_A02 : SHELTER
 DEWL_S02 : DEWL_B01 : SHELTER
@@ -33,7 +34,7 @@ CREATURES
 (DownstreamForebear)DEWL_C01 : 3-Blue-2
 (DownstreamForebear)DEWL_C02 : 3-CicadaA-2
 (DownstreamForebear)DEWL_C05 : 4-Cyan
-(DownstreamForebear)DEWL_C06 : 2-CicadaB-3
+(DownstreamForebear)DEWL_C06 : 3-CicadaB-3
 (DownstreamForebear)DEWL_D01 : 4-White
 (DownstreamForebear)DEWL_D02 : 2-CicadaB-2
 (DownstreamForebear)DEWL_D03 : 2-Bro
@@ -45,7 +46,7 @@ CREATURES
 (DownstreamHeirWest)DEWL_B01 : 4-Blue
 (DownstreamHeirWest)DEWL_C01 : 3-White
 (DownstreamHeirWest)DEWL_C05 : 4-White-2
-(DownstreamHeirWest)DEWL_C06 : 2-CicadaB
+(DownstreamHeirWest)DEWL_C06 : 3-CicadaB
 (DownstreamHeirWest)DEWL_D01 : 4-White
 (DownstreamHeirWest)DEWL_D03 : 2-Bro
 (DownstreamHeirWest)DEWL_D04 : 3-Salamander
@@ -58,7 +59,7 @@ CREATURES
 (DownstreamHeirEast)DEWL_C01 : 3-Blue-2
 (DownstreamHeirEast)DEWL_C02 : 3-CicadaA-2
 (DownstreamHeirEast)DEWL_C05 : 4-Cyan-2
-(DownstreamHeirEast)DEWL_C06 : 2-CicadaB-3
+(DownstreamHeirEast)DEWL_C06 : 3-CicadaB-3
 (DownstreamHeirEast)DEWL_D01 : 4-White-2
 (DownstreamHeirEast)DEWL_D02 : 2-CicadaB
 (DownstreamHeirEast)DEWL_D03 : 2-Bro-2

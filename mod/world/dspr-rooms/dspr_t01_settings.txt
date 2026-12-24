@@ -1,0 +1,11 @@
+Template: NONE
+DangerType: None
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 29
+Effects: Fog-0.1-20-20, AboveCloudsView-1-20-20, 
+PlacedObjects: DownstreamBeacon><1030><270><, DownstreamKeyPainting><350><570><, DownstreamSailSeed><1910><330><, DownstreamTetherSpool><1370><210><, DangleFruit><870><490><0~0~2~3, DangleFruit><1170><490><0~0~2~3, DangleFruit><210><570><0~0~2~3, 
+AmbientSounds: OMNI><AM_ENV-NatWind.ogg><830><650><0.48><1, OMNI><AM_WIN-NiceWnd.ogg><830><590><0.42><1, 

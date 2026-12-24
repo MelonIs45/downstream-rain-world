@@ -5,22 +5,22 @@ using static Downstream.RoomBuilder.Slice;
 namespace Downstream.RoomBuilder;
 
 /// <summary>
-/// The West Wall: Still Water's side, dry and rusting. All 25 rooms, in four bands, with a stand-in tower on top.
+/// The West Wall: Still Water's side, dry and rusting. All 22 rooms, in four bands, with the west spire on top.
 ///   Skirt: A01 foot, B01 climb (ropes or sails), or inside by A02 boilers, A03 flue, A04 grilles.
 ///   Face: C01 lip, C02 sheer (ropes or sails), or inside by C03 ribs, C04 fan hall. C05 overhang, and C06 cable anchor out over the drop.
 ///   Cloudline: D05 weathervane, D01 cloud step, D02 blind climb (ropes or sails), or inside by D03 ducts. D04 is where a piece is missing.
-///   Crown: E01 above the clouds, which has to be climbed with gear, E03 relay, E02 colonnade, T01 tower. No rain gets this high.
+///   Crown: E01 above the clouds, which has to be climbed with gear, E03 relay, E02 colonnade, with the gate to the spire. No rain gets this high.
 /// The outside is the way most people should go, for the view: open sky, nothing underneath, and most of the food and gear.
 /// The inside needs no gear, but it is the harder way: longer, dark, and full of things that wait for you. It is out of the cold. Every band can be left for the other way at its top.
 /// Shelters: S01 off the climb, S02 partway up the sheer and S03 at the top. Only three, because the game's own Wall has two for half the size.
-/// Later gates: the Cable Canopy's belongs at C06, and the Twin Spires' at E02.
+/// The gate to the Cable Canopy is at C06, along the cable that is still made fast to it.
 /// This region is west of the start, so Slice swaps left and right for all of it. The wall is on the right here, and on the left in the game.
 /// </summary>
 internal static class WestWall
 {
     private const string Clouds = "AboveCloudsView-1-20-20, ";
 
-    public static RegionPlan Region(Layout middensGate)
+    public static RegionPlan Region(Layout middensGate, Layout spireGate, Layout canopyGate)
     {
         // The haze thickens up to the clouds and is gone above them.
         Look[] Outside(float fog, string more = "") => new Look[]
@@ -49,7 +49,6 @@ internal static class WestWall
                 (Scenery.WestHalls, inside, new[] { "dwwl_e03", "dwwl_s02", "dwwl_s03" }),
                 (Scenery.WestHeights, Outside(0.55f, Clouds), new[] { "dwwl_d01", "dwwl_d02", "dwwl_d04", "dwwl_d05" }),
                 (Scenery.WestHeights, Outside(0.1f, Clouds), new[] { "dwwl_e01", "dwwl_e02" }),
-                (Scenery.WestWall, Outside(0.1f, Clouds), new[] { "dwwl_t01" }),
             },
             Rooms =
             {
@@ -58,11 +57,11 @@ internal static class WestWall
                 (C01(), 300, 150), (C02(), 266, 310), (C03(), 452, 240), (C04(), 452, 330), (Shelter("dwwl_s02", "DWWL_C02"), 326, 290),
                 (C05(), 340, 490), (C06(), 190, 525),
                 (D05(), 180, 604), (D01(), 340, 600), (D02(), 270, 745), (D03(), 430, 700), (D04(), 370, 890),
-                (E01(), 330, 1020), (E03(), 410, 1040), (E02(), 380, 1130), (Shelter("dwwl_s03", "DWWL_E02"), 480, 1125), (T01(), 480, 1180),
+                (E01(), 330, 1020), (E03(), 410, 1040), (E02(), 380, 1130), (Shelter("dwwl_s03", "DWWL_E02"), 480, 1125), (spireGate, 480, 1180), (canopyGate, 92, 560),
             },
         };
         foreach (Layout room in region.Rooms.Select(r => r.Room))
-            if (!room.Gate && !room.Shelter && room.Name is not ("dwwl_a01" or "dwwl_b01" or "dwwl_t01")) room.Tidy();
+            if (!room.Gate && !room.Shelter && room.Name is not ("dwwl_a01" or "dwwl_b01")) room.Tidy();
 
         void Live(string timelines, params (string Room, string Spawns)[] creatures)
         {
@@ -433,12 +432,12 @@ internal static class WestWall
         for (int up = -radius; up <= radius; up++)
         {
             int half = (int)System.Math.Round(System.Math.Sqrt((radius + 0.4) * (radius + 0.4) - up * up));
-            room.Fill(layer, x - half, y + up, x + half, y + up, value);
+            if (y + up >= 0 && y + up < room.Height) room.Fill(layer, x - half, y + up, x + half, y + up, value);
         }
     }
 
     /// <summary>
-    /// Cable anchor: an orb high over the drop, on one arm and a strut, where a cable once ran out to the canopy. A pack of yellow lizards has it now.
+    /// Cable anchor: an orb high over the drop, on one arm and a strut, where a cable runs out to the canopy. A pack of yellow lizards has it now.
     /// It can't be reached from the ledge below, not even by rope. The way in is up through the wall and out along the arm, or down from above.
     /// </summary>
     private static Layout C06()
@@ -463,8 +462,8 @@ internal static class WestWall
         }
         // Portholes.
         foreach ((int x, int y) in new[] { (43, 72), (32, 81), (43, 89), (55, 81) }) Disc(room, room.Backing, x, y, 2, false);
-        // What the cable was made fast to, on the far side.
-        room.Block(11, 76, 20, 84).Block(8, 78, 10, 82);
+        // What the cable is made fast to, on the far side, and the end of it. It is hollow, and the gate is along it.
+        room.Block(8, 72, 23, 89).Block(0, 74, 7, 86).Carve(4, 78, 25, 81);
         // A mast up to the underside of the platform above.
         room.Carve(X - 1, 97, X + 1, 101);
         Pole(room, X, 94, 108);
@@ -485,7 +484,8 @@ internal static class WestWall
         Pole(room, 123, 74, 88);
         Pole(room, 121, 52, 60);
         Exit(room, "DWWL_C05", 131, 8, 1, 0);
-        Den(room, 24, 78, -1, 0);
+        Den(room, 25, 86, -1, 0);
+        Exit(room, GateName(WestCanopyGate), 4, 78, -1, 0);
         Spear(room, 38, 86);
         Gear(room, "TetherSpool", 52, 94);
         Gear(room, "TetherSpool", 53, 94);
@@ -756,29 +756,11 @@ internal static class WestWall
         Drop(room, "DWWL_E01", 20, 10);
         Drop(room, "DWWL_E03", 50, 10);
         Exit(room, "DWWL_S03", 131, 10, 1, 0);
-        Chute(room, "DWWL_T01", 114, 26, 10);
+        Chute(room, GateName(WestSpireGate), 114, 26, 10);
         Gear(room, "SailSeed", 74, 21);
         Spear(room, 40, 23);
         room.Fruit((24, 25), (120, 18));
         Weathered(room, 3);
-        return room;
-    }
-
-    /// <summary>The stand-in for the west tower.</summary>
-    private static Layout T01()
-    {
-        Layout room = Screens("dwwl_t01", 1, 1);
-        room.AboveRain = true;
-        // The Heir starts here, and the game drops new players in at (15, 25). That is (52, 25) before the region is turned round.
-        room.Keep(52, 25);
-        room.Carve(8, 6, 53, 31).Block(29, 6, 38, 8).Block(8, 27, 20, 31).Block(47, 26, 53, 31).Block(44, 14, 53, 15);
-        Pole(room, 42, 6, 17);
-        room.Place("DownstreamBeacon", 33, 9);
-        room.Place("DownstreamKeyPainting", 33, 16);
-        room.Place("DownstreamSailSeed", 49, 16);
-        Hang(room, (22, 28), (45, 28));
-        room.AddPipe(PipeKind.Exit, "DWWL_E02", 7, 6, -1, 0, 6);
-        room.Soften(5);
         return room;
     }
 }

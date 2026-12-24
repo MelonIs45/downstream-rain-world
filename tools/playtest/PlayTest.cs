@@ -71,6 +71,12 @@ sealed class PlayTest : BaseUnityPlugin
             string mine = Path.Combine(project, path.Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar));
             return path.StartsWith("world", StringComparison.OrdinalIgnoreCase) && File.Exists(mine) ? mine : o(path, merged, console);
         };
+        // Without this, the rooms of a region that has never been installed load one at a time, with no map or clouds.
+        On.AssetManager.ResolveDirectory += (o, path) =>
+        {
+            string mine = Path.Combine(project, path.Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar));
+            return path.StartsWith("world", StringComparison.OrdinalIgnoreCase) && Directory.Exists(mine) ? mine : o(path);
+        };
         On.SaveState.GetSaveStateDenToUse += (o, s) => startRoom;
         if (scene == "bake") On.Room.LoadFromDataString += Bake_LoadFromDataString;
         if (scene.EndsWith("paths") || scene.EndsWith("swim")) WatchRoutes();
@@ -210,7 +216,7 @@ sealed class PlayTest : BaseUnityPlugin
         int loaded = 0, bad = 0; long links = 0;
         foreach (string timeline in scene.StartsWith("heir") ? new[] { "DownstreamHeirWest", "DownstreamHeirEast" } : new[] { "DownstreamForebear" })
             foreach (bool open in new[] { false, true })
-                foreach (string name in new[] { "DGUT", "DMID", "DROT", "DSLU", "DWWL", "DEWL" })
+                foreach (string name in new[] { "DGUT", "DMID", "DROT", "DSLU", "DWWL", "DEWL", "DSPR", "DCAN" })
                 {
                     SetSluice(game, open);
                     Region region = game.overWorld.regions.FirstOrDefault(r => r.name == name) ?? throw new Exception($"no {name}, only {string.Join(" ", game.overWorld.regions.Select(r => r.name).ToArray())}");
@@ -241,7 +247,8 @@ sealed class PlayTest : BaseUnityPlugin
                             if (RoomPreprocessor.ConnMapToString(20, room.nodes) != lines[9]) wrong += " links between exits are for another level";
                         }
                         int usable = Links(room.nodes); loaded++; links += usable;
-                        if (usable == 0 && room.nodes.Length > 1) wrong += " NO LINKS";
+                        // The sky and the sides of an open room count as ways in too, but nothing that uses a pipe goes on through them.
+                        if (usable == 0 && room.nodes.Count(n => n.type == AbstractRoomNode.Type.Exit || n.type == AbstractRoomNode.Type.Den) > 1) wrong += " NO LINKS";
                         if (wrong != "") { bad++; Say($"{timeline} {(open ? "open" : "shut")} {room.name} at {level}: {wrong}"); }
                         else if (preparer.room.roomSettings.placedObjects.Any(o => o.type.value == "DownstreamSluiceWater")) Say($"{timeline} {(open ? "open" : "shut")} {room.name} at {level}: fits, {usable} links");
                         room.realizedRoom = null;

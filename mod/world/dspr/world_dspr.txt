@@ -1,0 +1,49 @@
+ROOMS
+GATE_DSPR_DWWL : DSPR_W01, DISCONNECTED : GATE
+DSPR_W01 : DSPR_W03, DSPR_W02, GATE_DSPR_DWWL
+DSPR_W02 : DSPR_W04, DSPR_W01
+DSPR_W03 : DSPR_W04, DSPR_W01
+DSPR_W04 : DSPR_W06, DSPR_W05, DSPR_S01, DSPR_W02, DSPR_W03
+DSPR_S01 : DSPR_W04 : SHELTER
+DSPR_W05 : DSPR_W07, DSPR_W04
+DSPR_W06 : DSPR_W07, DSPR_W04
+DSPR_W07 : DSPR_T01, DSPR_W05, DSPR_W06
+DSPR_T01 : DSPR_W07
+GATE_DEWL_DSPR : DISCONNECTED, DSPR_E01 : GATE
+DSPR_E01 : DSPR_E02, DSPR_E03, GATE_DEWL_DSPR
+DSPR_E02 : DSPR_E04, DSPR_E01
+DSPR_E03 : DSPR_E04, DSPR_E01
+DSPR_E04 : DSPR_E05, DSPR_E06, DSPR_S02, DSPR_E02, DSPR_E03
+DSPR_S02 : DSPR_E04 : SHELTER
+DSPR_E05 : DSPR_E07, DSPR_E04
+DSPR_E06 : DSPR_E07, DSPR_E04
+DSPR_E07 : DSPR_T02, DSPR_E05, DSPR_E06
+DSPR_T02 : DSPR_E07
+END ROOMS
+
+CREATURES
+(DownstreamForebear)DSPR_W01 : 3-White
+(DownstreamForebear)DSPR_W03 : 2-Bro
+(DownstreamForebear)DSPR_W06 : 2-DropBug-2
+(DownstreamForebear)DSPR_E01 : 3-Cyan
+(DownstreamForebear)DSPR_E04 : 5-Cyan-2
+(DownstreamForebear)DSPR_E07 : 3-Mouse-2
+(DownstreamForebear)OFFSCREEN : 0-Vulture-1, 0-KingVulture-1
+(DownstreamHeirWest)DSPR_W01 : 3-White-2
+(DownstreamHeirWest)DSPR_W03 : 2-Bro-2
+(DownstreamHeirWest)DSPR_W06 : 2-DropBug
+(DownstreamHeirWest)DSPR_E01 : 3-Blue
+(DownstreamHeirWest)DSPR_E04 : 5-Cyan
+(DownstreamHeirWest)DSPR_E07 : 3-Mouse
+(DownstreamHeirWest)OFFSCREEN : 0-Vulture-1
+(DownstreamHeirEast)DSPR_W01 : 3-White-2
+(DownstreamHeirEast)DSPR_W03 : 2-Bro-2
+(DownstreamHeirEast)DSPR_W06 : 2-DropBug-2
+(DownstreamHeirEast)DSPR_E01 : 3-Cyan-2
+(DownstreamHeirEast)DSPR_E04 : 5-Cyan-2
+(DownstreamHeirEast)DSPR_E07 : 3-Mouse-3
+(DownstreamHeirEast)OFFSCREEN : 0-Vulture-1
+END CREATURES
+
+BAT MIGRATION BLOCKAGES
+END BAT MIGRATION BLOCKAGES

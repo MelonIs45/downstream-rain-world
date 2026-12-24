@@ -1,0 +1,9 @@
+Palette: 29
+overseersSpawnChance: 0
+overseersMin: 0
+overseersMax: 0
+playerGuideOverseerSpawnChance: 0.0
+Subregion: Twin Spires
+proceduralMusicBank: sl
+cloudsStart: 10500
+cloudsEnd: 23500

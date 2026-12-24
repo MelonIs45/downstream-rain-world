@@ -1,0 +1,11 @@
+Template: NONE
+DangerType: None
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 29
+Effects: Fog-0.1-20-20, AboveCloudsView-1-20-20, 
+PlacedObjects: DownstreamTetherSpool><1570><1130><, DownstreamTetherSpool><1590><1130><, DownstreamClingResin><2210><1130><, DownstreamSailSeed><2450><1130><, DangleFruit><450><970><0~0~2~3, DangleFruit><850><970><0~0~2~3, DangleFruit><1830><970><0~0~2~3, DangleFruit><1330><270><0~0~2~3, DangleFruit><2490><1170><0~0~2~3, 
+AmbientSounds: OMNI><AM_ENV-NatWind.ogg><830><650><0.48><1, OMNI><AM_WIN-NiceWnd.ogg><830><590><0.42><1, 

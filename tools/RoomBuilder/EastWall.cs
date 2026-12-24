@@ -6,22 +6,22 @@ using static Downstream.RoomBuilder.WestWall;
 namespace Downstream.RoomBuilder;
 
 /// <summary>
-/// The East Wall: the side of the iterator that still works. 22 rooms in four bands, with a stand-in tower on top.
+/// The East Wall: the side of the iterator that still works. 21 rooms in four bands, with the east spire on top.
 ///   Foot: A01 runoff, then A02 downpipes outside, or A03 lamp gallery and A04 lift shaft inside. B01 gutters is where they meet.
 ///   Shed: C01 weir, then C02 the long glide outside, or C03 switch room and C04 coil shaft inside. C05 aqueduct, and C06 the ring out over the drop.
 ///   Cloudline: D01 rain steps, then D02 spouts outside, or D03 pumps inside. They come into D04 reservoir from opposite ends.
-///   Crown: E01 vent stack, which has to be climbed with gear, E03 conduit, E02 signal deck, T01 tower. No rain gets this high.
+///   Crown: E01 vent stack, which has to be climbed with gear, E03 conduit, E02 signal deck, with the gate to the spire. No rain gets this high.
 /// The outside is the way most people should go. It is a wall for flying up: warm air comes off it all the way, and ropes are for when that goes wrong.
 /// The inside needs no gear but is the harder way. It is lit and level, and still switched on: coils that kill at a touch, and weak gravity.
 /// From C01 up the open rooms have no floor. Shelters: S01 off the downpipes, S02 off the gutters and S03 at the top.
-/// Later gates: the Cable Canopy's belongs at C06, and the Twin Spires' at E02.
+/// The gate to the Cable Canopy is at C06, where a cable runs in under the rim of the ring.
 /// The iterator is further east, so the wall is on the right and the sky on the left.
 /// </summary>
 internal static class EastWall
 {
     private const string Clouds = "AboveCloudsView-1-20-20, ", WeakGravity = "ZeroG-0.6-20-20, ZeroGSpecks-0.15-20-20, ";
 
-    public static RegionPlan Region(Layout sluiceworksGate)
+    public static RegionPlan Region(Layout sluiceworksGate, Layout spireGate, Layout canopyGate)
     {
         var region = new RegionPlan
         {
@@ -41,14 +41,14 @@ internal static class EastWall
                 (sluiceworksGate, 0, 0), (A01(), 106, 2), (A03(), 252, -8), (A02(), 212, 78), (A04(), 360, 58), (B01(), 290, 184),
                 (C01(), 300, 246), (C02(), 250, 364), (C03(), 442, 250), (C04(), 420, 330), (C05(), 340, 502), (C06(), 196, 520),
                 (D01(), 330, 600), (D02(), 290, 718), (D03(), 420, 670), (D04(), 350, 856),
-                (E01(), 310, 974), (E03(), 400, 970), (E02(), 330, 1074), (T01(), 300, 1120), (Shelter("dewl_s03", "DEWL_E02"), 430, 1074),
+                (E01(), 310, 974), (E03(), 400, 970), (E02(), 330, 1074), (spireGate, 300, 1120), (canopyGate, 98, 530), (Shelter("dewl_s03", "DEWL_E02"), 430, 1074),
                 (Shelter("dewl_s01", "DEWL_A02"), 286, 78), (Shelter("dewl_s02", "DEWL_B01"), 396, 190),
             },
         };
         // Dark enough for the lantern mice to light it, wherever there are any. Their glow, and how dark the game thinks a room is, both come
         // from the palette, and the game's own mouse rooms use 10, which is as dark as it gets.
         region.Districts.Add((Scenery.EastHalls, region.Looks.Select(look => look.Suffix == "-downstreamheirwest" ? look : look with { Along = 10, Blend = 0.5f }).ToArray(), new[] { "dewl_a03" }));
-        region.Districts.Add((Scenery.EastHalls, region.Looks, new[] { "dewl_a04", "dewl_c03", "dewl_d04", "dewl_t01", "dewl_s01", "dewl_s02", "dewl_s03" }));
+        region.Districts.Add((Scenery.EastHalls, region.Looks, new[] { "dewl_a04", "dewl_c03", "dewl_d04", "dewl_s01", "dewl_s02", "dewl_s03" }));
         Look[] With(string more) => region.Looks.Select(look => look with { Effects = look.Effects + more }).ToArray();
         region.Districts.Add((Scenery.EastHalls, With(WeakGravity), new[] { "dewl_c04", "dewl_d03", "dewl_e03" }));
         region.Districts.Add((Scenery.EastHeights, With(Clouds), new[] { "dewl_d01", "dewl_d02", "dewl_e01", "dewl_e02" }));
@@ -485,6 +485,15 @@ internal static class EastWall
         Rail(room, 30, 51, 58);
         Pole(room, 66, 44, 66);
         Pole(room, 50, 44, 66);
+        // The cable that caught it, which is hollow, and goes all the way out to the canopy.
+        for (int x = 0; x <= 30; x++)
+        {
+            int floor = 52 + x / 6;
+            room.Block(x, floor - 4, x, floor + 7);
+            if (x >= 4) room.Carve(x, floor, x, floor + 3);
+        }
+        room.Carve(31, 57, 33, 60);
+        Exit(room, GateName(EastCanopyGate), 4, 52, -1, 0);
         // A hatch down to it.
         Open(room, 90, 54, 91, 56);
         Pole(room, 91, 36, 59);
@@ -723,7 +732,7 @@ internal static class EastWall
         room.Block(8, 27, 28, 37).Block(8, 23, 11, 26);
         room.Carve(85, 9, 131, 15);
         foreach (int x in new[] { 90, 104, 118 }) room.Block(x, 14, x + 3, 15);
-        Chute(room, "DEWL_T01", 18, 27, 9);
+        Chute(room, GateName(EastSpireGate), 18, 27, 9);
         Drop(room, "DEWL_E01", 97, 9);
         Drop(room, "DEWL_E03", 112, 9);
         Exit(room, "DEWL_S03", 131, 9, 1, 0);
@@ -731,25 +740,6 @@ internal static class EastWall
         Spear(room, 66, 9);
         room.Fruit((24, 14), (100, 12), (126, 12), (60, 12));
         room.Soften(2);
-        return room;
-    }
-
-    /// <summary>The stand-in for the east tower. Everything in it is even, clean and in its place, unlike the other one.</summary>
-    private static Layout T01()
-    {
-        Layout room = Screens("dewl_t01", 1, 1);
-        // The Heir starts here, and the game drops new players in at (15, 25).
-        room.Carve(9, 8, 58, 30);
-        room.Block(28, 8, 39, 9).Block(9, 28, 18, 30).Block(49, 28, 58, 30).Block(9, 17, 13, 18).Block(54, 17, 58, 18);
-        Pole(room, 20, 8, 27);
-        Pole(room, 47, 8, 27);
-        room.Platform(14, 19, 18).Platform(48, 53, 18);
-        room.Place("DownstreamBeacon", 34, 10);
-        room.Place("DownstreamKeyPainting", 34, 19);
-        room.Place("DownstreamSailSeed", 56, 19);
-        room.Fruit((24, 30), (43, 30));
-        Drop(room, "DEWL_E02", 52, 8);
-        room.Soften(3);
         return room;
     }
 }

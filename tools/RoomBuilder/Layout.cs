@@ -32,6 +32,10 @@ internal sealed class Layout
     public readonly bool[,] Slope;
     /// <summary>A back wall behind open tiles, which slugcats can't use but which shows in the art.</summary>
     public readonly bool[,] Backing;
+    /// <summary>Solid tiles that are part of a cable, and so are drawn as one.</summary>
+    public readonly bool[,] Cable;
+    /// <summary>What can be seen far off through open sky. Only for looks.</summary>
+    public readonly bool[,] Distant;
     /// <summary>Where running water starts. It falls from there to whatever is below.</summary>
     public readonly HashSet<(int X, int Y)> Falls = new();
     public readonly List<Pipe> Pipes = new();
@@ -71,6 +75,8 @@ internal sealed class Layout
         Thin = new bool[width, height];
         Backing = new bool[width, height];
         Slope = new bool[width, height];
+        Cable = new bool[width, height];
+        Distant = new bool[width, height];
     }
 
     /// <summary>Fills a rectangle. All four edges are included.</summary>
@@ -356,7 +362,7 @@ internal sealed class Layout
     public void TurnRound()
     {
         const int ScreenWidth = 1400;
-        foreach (bool[,] layer in new[] { Solid, VerticalPole, HorizontalPole, Thin, Slope, Backing })
+        foreach (bool[,] layer in new[] { Solid, VerticalPole, HorizontalPole, Thin, Slope, Backing, Cable, Distant })
             for (int x = 0; x < Width / 2; x++)
                 for (int y = 0; y < Height; y++) (layer[x, y], layer[Width - 1 - x, y]) = (layer[Width - 1 - x, y], layer[x, y]);
         foreach (Pipe pipe in Pipes) pipe.Path = pipe.Path.Select(t => (Width - 1 - t.X, t.Y)).ToList();

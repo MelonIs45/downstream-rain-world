@@ -33,12 +33,21 @@ internal static class Sounds
         [Scenery.EastWall] = (("AM_WIN-NiceWnd", 0.42f), ("AM_ENV-LightWind", 0.36f)),
         [Scenery.EastHeights] = (("AM_WIN-NiceWnd", 0.48f), ("AM_ENV-NatWind", 0.3f)),
         [Scenery.EastHalls] = (("AM_ENV-WallHum", 0.4f), ("AM_ENV-LightWind", 0.24f)),
+        [Scenery.WestSpire] = (("AM_ENV-NatWind", 0.48f), ("AM_WIN-NiceWnd", 0.42f)),
+        [Scenery.WestSpireHalls] = (("AM_ENV-LightWind", 0.36f), ("AM_ENV-WallHum", 0.24f)),
+        [Scenery.EastSpire] = (("AM_WIN-NiceWnd", 0.45f), ("AM_ENV-WallHum", 0.24f)),
+        [Scenery.Canopy] = (("AM_ENV-WinterTrees", 0.42f), ("AM_ENV-NatWind", 0.3f)),
+        [Scenery.Moorings] = (("AM_ENV-WinterTrees", 0.42f), ("AM_ENV-LightWind", 0.3f)),
+        [Scenery.CanopyWest] = (("AM_ENV-WinterTrees", 0.42f), ("AM_ENV-NatWind", 0.36f)),
+        [Scenery.CanopyEast] = (("AM_ENV-WinterTrees", 0.42f), ("AM_WIN-NiceWnd", 0.36f)),
+        [Scenery.CanopyHalls] = (("AM_ENV-WallHum", 0.36f), ("AM_ENV-WinterTrees", 0.3f)),
+        [Scenery.EastSpireHalls] = (("AM_ENV-WallHum", 0.45f), ("AM_IND-Utility02", 0.24f)),
     };
 
     /// <summary>The danger music each region borrows. The game looks for some named after the region, and is silent if there is none.</summary>
     public static readonly Dictionary<string, string> DangerMusic = new()
     {
-        ["DGUT"] = "gw", ["DMID"] = "lf", ["DSLU"] = "hi", ["DROT"] = "ss", ["DWWL"] = "si", ["DEWL"] = "cc",
+        ["DGUT"] = "gw", ["DMID"] = "lf", ["DSLU"] = "hi", ["DROT"] = "ss", ["DWWL"] = "si", ["DEWL"] = "cc", ["DSPR"] = "sl", ["DCAN"] = "su",
     };
 
     /// <summary>The room's line for its settings file.</summary>

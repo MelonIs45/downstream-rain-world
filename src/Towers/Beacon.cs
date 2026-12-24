@@ -7,9 +7,8 @@ using UnityEngine;
 namespace Downstream.Towers;
 
 /// <summary>
-/// The signal lamp in either stand-in tower. When the Forebear stands by it for a moment it lights up,
+/// The signal lamp at the top of either spire. When the Forebear stands by it for a moment it lights up,
 /// locks his history, unlocks the Heir and flashes the key until he leaves. By the Heir's time it has gone out.
-/// The real towers replace this in milestones 6 and 9.
 /// </summary>
 internal sealed class Beacon : UpdatableAndDeletable, IDrawable
 {

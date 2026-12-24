@@ -1,0 +1,13 @@
+Template: NONE
+DangerType: Rain
+RainIntensity: 0.7
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 13
+EffectColorA: 5
+EffectColorB: 3
+Effects: Fog-0.2-20-20, Desaturation-0.15-20-20, AboveCloudsView-1-20-20, 
+PlacedObjects: DownstreamUpdraft><1081><1><118~818, DownstreamUpdraft><81><441><118~818, DownstreamUpdraft><1081><841><118~778, DownstreamUpdraft><81><1161><118~858, DownstreamSailSeed><810><170><, DownstreamSailSeed><910><170><, DownstreamSailSeed><670><550><, DownstreamSailSeed><690><950><, DownstreamSailSeed><670><1310><, DownstreamTetherSpool><690><1710><, DownstreamTetherSpool><650><950><, DangleFruit><670><610><0~0~2~3, DangleFruit><670><1370><0~0~2~3, DangleFruit><830><810><0~0~2~3, DangleFruit><510><1570><0~0~2~3, 
+AmbientSounds: OMNI><AM_WIN-NiceWnd.ogg><830><650><0.45><1, OMNI><SO_NAT-LilDrips.ogg><830><590><0.24><1, 

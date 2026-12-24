@@ -15,6 +15,8 @@ internal sealed record Style
     public string[] Far = { };
     /// <summary>What lies on the surface of the walls and floors, if it differs from what is inside them.</summary>
     public string[] Skin = { };
+    /// <summary>What cables are made of, near and far.</summary>
+    public string[] Strands = { };
     /// <summary>Whether the back layers are piled up in heaps, rather than built of pillars and beams.</summary>
     public bool Heaped;
     /// <summary>For heaps: whether anyone left signs and pipes in them.</summary>
@@ -342,12 +344,108 @@ internal static class Scenery
         },
     };
 
+    /// <summary>The west spire: bare metal plates, streaked where things have hung off them for too long.</summary>
+    public static readonly Style WestSpire = WestWall with
+    {
+        ClearSky = true,
+        Walls = new[] { "SuperStructure", "BigMetal", "Standard" },
+        Back = new[] { "BigMetal", "Standard" },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 55, "All", null, Where.Everywhere),
+            ("Erode", 30, "All", null, Where.Everywhere),
+            ("Wires", 40, "2+3", null, Where.Ceilings),
+            ("Chains", 45, "2+3", null, Where.Ceilings),
+        },
+    };
+
+    public static readonly Style WestSpireHalls = WestHalls with { Walls = new[] { "SuperStructure", "BigMetal", "Random Machines", "Standard" } };
+
+    /// <summary>The east spire: clean tiles and hardly a mark on them.</summary>
+    public static readonly Style EastSpire = EastWall with
+    {
+        ClearSky = true,
+        Walls = new[] { "Tiled Stone", "SuperStructure", "Standard" },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 12, "All", null, Where.Everywhere),
+            ("Slime", 25, "All", null, Where.Everywhere),
+            ("Wires", 20, "2+3", null, Where.Ceilings),
+        },
+    };
+
+    public static readonly Style EastSpireHalls = EastHalls with { Walls = new[] { "Tiled Stone", "SuperStructure", "Standard" } };
+
+    /// <summary>The canopy: iron fittings on cables as thick as a house, with the rags of other things caught in them.</summary>
+    public static readonly Style Canopy = new()
+    {
+        Walls = new[] { "BigMetal", "Standard", "SuperStructure" },
+        Back = new[] { "Scaffolding", "Dense Pipes", "Standard" },
+        Far = new[] { "Standard", "BigMetal", "Dense Pipes" },
+        Strands = new[] { "Dense Pipes", "Dense Pipes", "Small Pipes" },
+        ClearSky = true,
+        Landmarks = new[] { ("Big Wheel", 4, 4, 1, 1), ("Crossbox A", 3, 3, 1, 1), ("cage", 5, 2, 2, 0) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 55, "All", null, Where.Everywhere),
+            ("Erode", 20, "All", null, Where.Everywhere),
+            ("Rain Moss", 15, "All", "Color1", Where.Everywhere),
+            ("Hang Roots", 30, "All", null, Where.Ceilings),
+            ("Wires", 60, "All", null, Where.Ceilings),
+            ("Chains", 40, "2+3", null, Where.Ceilings),
+        },
+    };
+
+    /// <summary>Its feet, in concrete that has been holding on for a very long time.</summary>
+    public static readonly Style Moorings = Canopy with
+    {
+        Walls = new[] { "Concrete", "BigMetal", "Tiled Stone" },
+        Back = new[] { "Concrete", "Scaffolding", "Standard" },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 40, "All", null, Where.Everywhere),
+            ("Erode", 45, "All", null, Where.Everywhere),
+            ("Rubble", 35, "1+2", null, Where.Floors),
+            ("Rain Moss", 30, "All", "Color1", Where.Everywhere),
+            ("Grass", 25, "All", "Color1", Where.Floors),
+            ("Hang Roots", 35, "All", null, Where.Ceilings),
+            ("Wires", 45, "All", null, Where.Ceilings),
+        },
+    };
+
+    /// <summary>Towards Still Water, where it has rusted, and towards Lantern, where things grow on it.</summary>
+    public static readonly Style CanopyWest = Canopy with
+    {
+        Effects = Canopy.Effects.Where(e => e.Name != "Rain Moss").Select(e => e.Name == "Rust" ? ("Rust", 80, "All", null, Where.Everywhere) : e).ToArray(),
+    };
+
+    public static readonly Style CanopyEast = Canopy with
+    {
+        Walls = new[] { "Standard", "BigMetal", "Tiled Stone" },
+        Effects = Canopy.Effects.Where(e => e.Name != "Erode").Select(e => e.Name == "Rust" ? ("Rust", 30, "All", null, Where.Everywhere)
+            : e.Name == "Rain Moss" ? ("Rain Moss", 40, "All", "Color1", Where.Everywhere) : e).ToArray(),
+    };
+
+    /// <summary>Inside the cables and the winch house.</summary>
+    public static readonly Style CanopyHalls = Canopy with
+    {
+        Walls = new[] { "BigMetal", "Dense Pipes", "Standard" },
+        Back = new[] { "Dense Pipes", "Random Machines", "BigMetal" },
+        ClearSky = false,
+        Sunlit = false,
+        Landmarks = new[] { ("Giant Screw", 4, 4, 1, 1), ("Big Wheel", 4, 4, 1, 1), ("Crossbox B", 4, 4, 1, 1) },
+    };
+
     public static void Write(Layout room, Style style, string path)
     {
         int width = room.Width + Left + Right, height = room.Height + Top + Bottom;
         var geometry = new StringBuilder[3];
         var materials = new StringBuilder[3];
-        string[] names = style.Walls.Concat(style.Back).Concat(style.Far).Concat(style.Skin).Distinct().ToArray();
+        string[] names = style.Walls.Concat(style.Back).Concat(style.Far).Concat(style.Skin).Concat(style.Strands).Distinct().ToArray();
         for (int layer = 0; layer < 3; layer++)
         {
             geometry[layer] = new StringBuilder();
@@ -361,7 +459,8 @@ internal static class Scenery
                     int x = column - Left, y = room.Height - 1 - (row - Top);
                     char shape = layer == 0 ? Front(room, x, y) : (style.Sealed && layer == 2) || (style.Heaped ? HeapedBehind(room, x, y, layer) : Behind(room, x, y, layer, style.ClearSky)) ? '1' : '0';
                     geometry[layer].Append(shape);
-                    materials[layer].Append(shape == '0' ? '.' : (char)('a' + Array.IndexOf(names, layer == 0 && style.Skin.Length > 0 && DepthInside(room, x, y) <= 3 ? Pick(style.Skin, x, y, 7) : Pick(choices, x, y, layer))));
+                    materials[layer].Append(shape == '0' ? '.' : (char)('a' + Array.IndexOf(names, style.Strands.Length > 0 && Layout.At(layer == 2 && !Layout.At(room.Solid, x, y) ? room.Distant : room.Cable, x, y) ? Pick(style.Strands, x, y, 3)
+                        : layer == 0 && style.Skin.Length > 0 && DepthInside(room, x, y) <= 3 ? Pick(style.Skin, x, y, 7) : Pick(choices, x, y, layer))));
                 }
                 geometry[layer].Append('\n');
                 materials[layer].Append('\n');
@@ -498,8 +597,10 @@ internal static class Scenery
         bool backed = Layout.At(room.Backing, x, y);
         if (!backed)
         {
-            // Open sky: only distant towers, and only in the farthest layer.
-            if (layer == 1 || clear) return false;
+            // Open sky: only what is far off, and only in the farthest layer.
+            if (layer == 1) return false;
+            if (Layout.At(room.Distant, x, y)) return true;
+            if (clear) return false;
             int tower = Floor(x, 9), height = 14 + Hash(tower, room.Name.Length, 2) % 22, width = 3 + Hash(tower, 3, 3) % 3;
             // Each one narrows towards the top, and about one in three is missing.
             if (y > height * 2 / 3) width -= 1 + Hash(tower, 9, 4) % 2;

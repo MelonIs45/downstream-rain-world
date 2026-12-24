@@ -29,8 +29,8 @@ sealed class MapExporter : BaseUnityPlugin
     static readonly (string timeline, string slugcat, string start)[] Eras =
     {
         ("DownstreamForebear", "DownstreamForebear", "DGUT_A01"),
-        ("DownstreamHeirWest", "DownstreamHeir", "DWWL_T01"),
-        ("DownstreamHeirEast", "DownstreamHeir", "DWWL_T01"),
+        ("DownstreamHeirWest", "DownstreamHeir", "DSPR_T01"),
+        ("DownstreamHeirEast", "DownstreamHeir", "DSPR_T01"),
     };
 
     static readonly HashSet<string> Insects = new() { "Flies", "FireFlies", "TinyDragonFly", "RockFlea", "RedSwarmer", "Ant", "Beetle", "WaterGlowworm", "Wasp", "Moth" };

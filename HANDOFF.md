@@ -11,7 +11,7 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 ## Where things stand
 
 - **Version 0.12.0 is built, installed and pushed, and the whole playtest checklist passed on December 24, 2026, apart from the error log.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the room changes below. Session 1, on history, was played on this PC. Sessions 2 to 6 were played on another one. Sessions 2 and 3, the west Forebear and west Heir, were most likely on `a6a1ab7`, which was GitHub's latest then and has none of the audit fixes, creature routes or new room shapes. Sessions 4 to 6 came after `ea148c7` was pushed, which has them all, but nobody confirmed that PC was updated. Check 23, the error log, was skipped for session 2 and has no result for the others. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
-- **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 23 West Wall rooms and 22 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
+- **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, eleven karma gates, 22 West Wall rooms, 21 East Wall rooms, 25 in the Cable Canopy between them, and 9 rooms in each of the Twin Spires on top. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
 - **0.6.0 added** the first part of the Middens, with a gate on each side, a toll and a merchant. Colours now change bit by bit, from the brown of Garbage Wastes at the start to the dusty colours of the wall.
@@ -27,7 +27,29 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ### What was being worked on
 
-**The rest of the West Wall, on December 24.** All 23 rooms are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the way through them under milestone 6, and session 7 of the checklist is for them.
+**The Cable Canopy, last on December 24.** All 22 rooms, 3 shelters and four gates are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the way through them under milestone 9, and session 10 of the checklist is for them.
+
+- **It is one region, `DCAN`,** in `CableCanopy.cs`. `Strand` lays a cable from one point to another with a sag, `Stay` is for steep ones, and `Ring` for loops. Tiles marked `Cable` in a layout are drawn as bundled pipes.
+- **`Distant` in a layout is what can be seen far off,** and is only for looks. The far cables and both walls are made with it.
+- **Four older rooms were changed and redrawn** for the gates: `DGUT_B02`, `DMID_B02`, `DWWL_C06` and `DEWL_C06`. The den in `DWWL_C06` moved up one floor.
+- **The third failed gate is in,** `GATE_DWWL_DCAN`, after a west ending. In `FailedGates`, `Climbed` says which ending breaks a gate.
+- **`DCAN_C01DOWN` and `DCAN_D01DOWN`** replace the two long spans for the Heir in both futures.
+- **Every danger music bank that suits is now used up.** This region has Outskirts'. A new region needs a look at what else the game has, because `sounds.ps1` wants a different one for each.
+- **The scripts are done with it.** Every room has routes and loads in the real game in every era, and all 12 tests pass. `view@` pictures show the far walls, the core with its centipedes and the Heir's fallen spans working. The third failed gate passes its tests, but nobody has seen it in the game.
+- **Ten rooms were drawn twice,** because pieces hung in the air with nothing holding them, and the mast in `E01` had a row of matching yards. Look for that before showing anyone.
+- **The linewalker, the creature planned for here, isn't started.**
+
+**The Twin Spires, earlier on December 24.** All 18 rooms and both gates are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the west spire under milestone 6 and the east one under milestone 9, and session 9 of the checklist is for them.
+
+- **The stand-in towers are gone.** `DWWL_T01` and `DEWL_T01` are deleted, and the lamps, the painted key and the Heir's start are in `DSPR_T01` and `DSPR_T02`. A save whose Heir was still in a stand-in is moved to the real one, in `TowerRooms.Start`. Installing only copies, so the old rooms' files stay in the installed mod, where nothing uses them.
+- **Both are one region, `DSPR`,** in `TwinSpires.cs`. The halves don't connect. It has its own map, so its cloud heights are separate from the walls'.
+- **The gates cost the Heir 1 both ways,** the one exception to the rule that a gate is dear one way for each of them. `futures.ps1` checks it.
+- **They follow the walls' rules** on floors and on inside being harder, which nobody asked for here by name.
+- **The scripts are done with them.** Every room has routes and loads in the real game in every era, and all 12 tests pass. `view@` pictures show the clouds, coils, lanterns and painted key working. The clouds are thick at the foot and drop out of sight towards the top.
+- **Three rooms were drawn twice.** `W02` first looked the same as `E02`, `E07` the same as `W07`, and `W03` was random blocks. Look for that before showing anyone.
+- **`PlayTest.cs` now finds regions that were never installed.** Before that, a photo of one showed an empty sky, because the game loaded the room without its region.
+
+**The rest of the West Wall, on December 24.** All 22 rooms are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the way through them under milestone 6, and session 7 of the checklist is for them.
 
 - **The scripts are done with it.** Creatures have routes through every room, all 12 tests pass, and every room loads in the real game for both slugcats in both futures.
 - **The clouds work.** `view@` pictures show thick cloud from `D05` and `D01`, and clear sky above it from `E01` up. If they need changing, use `CloudsFrom` and `CloudsTo` in `WestWall.cs`.
@@ -35,7 +57,7 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 - **The outside is meant to be the main way up, for the view, and the inside the harder one.** So the inside is dark, holds dropwigs, spiders and centipedes, and has little food and no ropes or sails. The middle shelter, `S02`, is on the outside climb `C02`. Whether it really plays harder is for session 7 to say.
 - **`check_rooms.py` was too generous, then too strict.** It counted sloped ceilings as footing. It now doesn't, and knows wall jumps instead. That found three corners in the new rooms that were too far to jump, now fixed with poles. It still complains about one step in `DEWL_A01`, 4 tiles up from a pole, which has been climbed in the game.
 
-**The rest of the East Wall, later the same day.** All 22 rooms are written, drawn, installed and pushed as well, and not played either. The way through them is under milestone 9, and session 8 is for them.
+**The rest of the East Wall, later the same day.** All 21 rooms are written, drawn, installed and pushed as well, and not played either. The way through them is under milestone 9, and session 8 is for them.
 
 - **It follows the West Wall's rules:** three shelters, no floors in the open rooms from `C01` up, outside for the view and inside for the challenge. Nobody asked for that on this side by name, so check it is wanted.
 - **What makes it different** is that this side still works. Outside it is climbed by updraft more than by rope, with water running off everything. Inside it is lit, with live coils and weak gravity.
@@ -48,9 +70,10 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 1. **Play session 7, the West Wall.** On another PC, pull and install first.
 2. **Play session 8, the East Wall.**
-3. **Build the missing rooms.** 155 of 250 are left. The Cable Canopy and the Twin Spires haven't been started, and are what the two walls lead to.
-4. **When someone is next in the game, look at what the checklist didn't cover.** That is the ending with Downpour off, the key staying the same after a death before the first sleep, rimecoats in dens the Forebear emptied, gate costs on the Heir's map, the rimecoat's voice, and the new shapes of `DMID_B02` and `DMID_C02`.
-5. **Fix the smaller mistakes in `AUDIT.md`'s tables.** They are still open.
+3. **Play session 9, the Twin Spires, and session 10, the Cable Canopy.**
+4. **Build the missing rooms.** 110 of 246 are left, in the Middens, Gutterlands, Sluiceworks and Rootdeep.
+5. **When someone is next in the game, look at what the checklist didn't cover.** That is the ending with Downpour off, the key staying the same after a death before the first sleep, rimecoats in dens the Forebear emptied, gate costs on the Heir's map, the rimecoat's voice, and the new shapes of `DMID_B02` and `DMID_C02`.
+6. **Fix the smaller mistakes in `AUDIT.md`'s tables.** They are still open.
 
 ### Room changes made on December 24
 
@@ -62,9 +85,9 @@ Sessions 4 to 6 of the playtest pass through most of these, and nothing was repo
 
 ### Known bugs and open questions
 
-- **From the stand-in towers, the Heir's first gate costs 3 karma. Check he can't get stuck there.** The plan was a first gate that costs 1, at the Twin Spires, but those aren't built. It applies on both sides: `GATE_DMID_DWWL` in the west and `GATE_DSLU_DEWL` in the east.
-  - He starts at karma 1, so he needs two good sleeps in a row, at 3 food each.
-  - The West Wall is the tight one: 9 fruit, one shelter and two white lizard dens. A fruit takes 2 to 3 cycles to grow back. On paper that is enough, and on December 24 the west Heir got through without commands. The East Wall has 29 fruit and two shelters.
+- **The Heir's gate at the foot of either wall costs 3 karma. Check he can't get stuck above it.** His first gate, out of the spire, costs 1 as planned. This one is `GATE_DMID_DWWL` in the west and `GATE_DSLU_DEWL` in the east.
+  - He starts at karma 1, so he needs two good sleeps in a row, at 3 food each. He now has the spire's food and shelter for that as well, and the rest of the wall's.
+  - The West Wall was the tight one when it was tested: 9 fruit, one shelter and two white lizard dens. A fruit takes 2 to 3 cycles to grow back. On paper that is enough, and on December 24 the west Heir got through without commands. The East Wall has 29 fruit and two shelters.
   - It is number 27 on the checklist, which passed in the west, most likely before creatures had real routes. The east Heir also finished his campaign, in session 5, but nobody noted how hard his first gate was. If he can get stuck, that is a bug, but ask before making the gate cheaper.
 - **Rain couldn't kill in the open from 0.4.0 until 0.10.0, so earlier difficulty testing doesn't count.** Every one of the mod's rooms asked for a strength of exactly 0.5, and it has to be above that. That includes the playthrough of 0.5.1.
 - **Resin lying in grass in a dark room is only partly visible.** Not fixed.
@@ -209,7 +232,7 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 - A shelter's door faces the way you arrive. The room tool turns it by itself, and `check_rooms.py` checks it.
 - Gear is explained by meeting it somewhere safe first, not with text.
 - The Heir ignores Downpour's "unlock all campaigns" setting on purpose.
-- Both towers are stand-ins until the real ones are built. If the Forebear lights both lamps, the last one counts.
+- If the Forebear lights both lamps, the last one counts.
 
 ## Things that didn't work
 

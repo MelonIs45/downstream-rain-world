@@ -12,12 +12,12 @@ ok 'days are longer in the west future and shorter in the east' ($dw -gt 1 -and 
 
 $F=$a.GetType('Downstream.Futures.FailedGates').GetMethod('For',$sf)
 function failed($t,$open){ (@($F.Invoke($null,@($t,[bool]$open)))|%{$_.GetType().GetField('Gate',$if).GetValue($_)}|sort) -join ',' }
-ok 'nothing fails after a west ending with the sluice shut' ((failed $west $false) -eq '')
+ok 'her lean pulls the canopy gate open after a west ending' ((failed $west $false) -eq 'GATE_DWWL_DCAN')
 ok 'the wall falls on the Middens gate after an east ending' ((failed $east $false) -eq 'GATE_DMID_DWWL')
-ok 'an open sluice bursts the Gutterlands gate' ((failed $west $true) -eq 'GATE_DGUT_DSLU' -and (failed $east $true) -eq 'GATE_DGUT_DSLU,GATE_DMID_DWWL')
+ok 'an open sluice bursts the Gutterlands gate' ((failed $west $true) -eq 'GATE_DGUT_DSLU,GATE_DWWL_DCAN' -and (failed $east $true) -eq 'GATE_DGUT_DSLU,GATE_DMID_DWWL')
 # Every room something broke into needs a den for it.
 $world=(Resolve-Path "$PSScriptRoot/../../mod/world").Path; $missing=@()
-foreach($f in $F.Invoke($null,@($east,$true))){ foreach($p in $f.GetType().GetField('Prowlers',$if).GetValue($f)){
+foreach($f in @($F.Invoke($null,@($east,$true)))+@($F.Invoke($null,@($west,$true)))){ foreach($p in $f.GetType().GetField('Prowlers',$if).GetValue($f)){
     $r=$p.Item1.ToLower(); $dens=([regex]::Matches([IO.File]::ReadAllText("$world/$($r.Split('_')[0])-rooms/$r.txt"),',5\b')).Count
     if($dens -lt 1 -or -not $p.Item2){ $missing+=$r } } }
 ok "what came through has a den to live in$(if($missing){': not '+($missing -join ', ')})" (-not $missing)
@@ -61,9 +61,11 @@ ok 'nobody can stay out all day without warming up' ($west0.Dead -lt 24000*$dw/4
 ok 'being out after the end kills, a little slower than rain would' ($westEnd.Dead -lt 240 -and $eastEnd.Dead -lt 150 -and $eastEnd.Dead -gt 30)
 
 # Whichever side costs the Forebear more on his way up should cost the Heir less, and the other way about.
+# The spires' gates are the exception: whichever he starts in, that is his first, and it must cost 1 both ways.
 $costs=$a.GetType('Downstream.Gate.HeirGates').GetField('Costs',$sf).GetValue($null); $odd=@()
 foreach($line in Get-Content "$world/../modify/world/gates/locks.txt"){ $p=$line.Replace('[ADD]','') -split ' : '; if(-not $costs.ContainsKey($p[0])){ $odd+=$p[0]; continue }
-    $his=$costs[$p[0]]; if([Math]::Sign([int]$p[1]-[int]$p[2]) -ne -[Math]::Sign([int]$his.Item1-[int]$his.Item2)){ $odd+=$p[0] } }
+    $his=$costs[$p[0]]; if($p[0] -match 'DSPR'){ if($his.Item1 -ne '1' -or $his.Item2 -ne '1'){ $odd+=$p[0] }; continue }
+    if([Math]::Sign([int]$p[1]-[int]$p[2]) -ne -[Math]::Sign([int]$his.Item1-[int]$his.Item2)){ $odd+=$p[0] } }
 ok "every gate is dear one way for the Forebear and the other way for the Heir$(if($odd){': not '+($odd -join ', ')})" (-not $odd)
 # The map has to know which side of each gate a region is on. The game's file says so with SWAPMAPSYMBOL.
 $from=$a.GetType('Downstream.Gate.HeirGates').GetMethod('From',$sf); $wrong=@()

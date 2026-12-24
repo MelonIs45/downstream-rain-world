@@ -6,12 +6,13 @@ from concurrent.futures import ProcessPoolExecutor
 
 root = os.path.join(os.path.dirname(__file__), "..", "mod", "world")
 work, problems, rooms = sys.argv[1], [], {}
-regions = [r.lower() for r in sys.argv[2:]] or ["dewl", "dgut", "dmid", "drot", "dslu", "dwwl", "walltest"]
+regions = [r.lower() for r in sys.argv[2:]] or ["dcan", "dewl", "dgut", "dmid", "drot", "dslu", "dspr", "dwwl", "walltest"]
 
 # On the open wall: rooms with a long way to fall, rooms that can only be climbed with gear, and the first ones built, which are checked by playing them.
-OPEN_WALLS = {"dewl_b01", "dewl_c01", "dewl_c05", "dewl_c06", "dewl_d01", "dewl_e02", "dwwl_c01", "dwwl_c05", "dwwl_c06", "dwwl_d01", "dwwl_d04"}
-GEAR = {"dewl_c02", "dewl_d02", "dewl_e01", "dwwl_c02", "dwwl_d02", "dwwl_e01"}
-OLD_WALLS = {"dewl_a02", "dwwl_a01", "dwwl_b01", "dwwl_t01"}
+OPEN_WALLS = {"dcan_a02", "dcan_a04", "dcan_b01", "dcan_b02", "dcan_b04", "dcan_b05", "dcan_x01", "dcan_c01", "dcan_c01down", "dcan_c02", "dcan_c03", "dcan_c04", "dcan_d01", "dcan_d01down", "dcan_d02", "dcan_d03", "dcan_d04", "dcan_e02",
+              "dspr_w01", "dspr_w04", "dspr_t01", "dspr_e01", "dspr_e04", "dspr_t02", "dewl_b01", "dewl_c01", "dewl_c05", "dewl_c06", "dewl_d01", "dewl_e02", "dwwl_c01", "dwwl_c05", "dwwl_c06", "dwwl_d01", "dwwl_d04"}
+GEAR = {"dcan_e01", "dspr_w02", "dspr_w05", "dspr_e02", "dspr_e05", "dewl_c02", "dewl_d02", "dewl_e01", "dwwl_c02", "dwwl_d02", "dwwl_e01"}
+OLD_WALLS = {"dewl_a02", "dwwl_a01", "dwwl_b01"}
 
 def load(path):
     lines = open(path, encoding="utf-8").read().replace("\r\n", "\n").replace("\r", "\n").split("\n")
@@ -75,7 +76,7 @@ def check(path):
     # Could a slugcat get from every pipe to every other with no gear? Deliberately a poor jumper: 3 tiles up and 6 across.
     # The climbs are meant to need ropes or sails, so there he has as many of both as he likes. The oldest wall rooms are left out.
     climb_room = name in GEAR
-    if name.startswith(("dewl", "dgut", "dmid", "drot", "dslu", "dwwl")) and name not in OLD_WALLS:
+    if name.startswith(("dcan", "dewl", "dgut", "dmid", "drot", "dslu", "dspr", "dwwl")) and name not in OLD_WALLS:
         water = int(open(path).read().split("\n")[1].split("|")[1])
         free = lambda x, y: at(x, y)[0] not in "1"
         # Touching a live coil kills: the top and bottom of a wide one, or the sides of a tall one.
@@ -235,7 +236,7 @@ def check(path):
         if kind == "DownstreamHearth" and at(x, y-3)[0] not in "12": problems.append(f"{name}: the lantern at {x},{y} has nothing to stand on")
         if kind == "DangleFruit" and not any(at(x, y+i)[0] != "0" for i in range(1, 30)): problems.append(f"{name}: fruit at {x},{y} hangs from nothing")
     # The game drops a new player at this tile. It must be open, with ground somewhere below.
-    if name in ("dgut_a01", "dwwl_t01", "dewl_t01") and (at(15, 25)[0] != "0" or (15, 25) not in seen): problems.append(f"{name}: a new player would start inside a wall")
+    if name in ("dgut_a01", "dspr_t01", "dspr_t02") and (at(15, 25)[0] != "0" or (15, 25) not in seen): problems.append(f"{name}: a new player would start inside a wall")
     order = lambda kind: sorted((e for e in ends.values() if kind in at(*e)[1:]), key=lambda e: (-e[1], e[0]))
     return name.upper(), problems, {"exits": len(order("4")), "dens": len(order("5")), "all": len(ends), "headings": [heading[e] for e in order("4")], "ends": (width, height, order("4"), order("5"))}
 

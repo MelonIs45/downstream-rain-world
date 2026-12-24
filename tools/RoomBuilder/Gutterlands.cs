@@ -12,7 +12,7 @@ namespace Downstream.RoomBuilder;
 /// </summary>
 internal static class Gutterlands
 {
-    public static RegionPlan Region(Layout gate, Layout sluiceGate)
+    public static RegionPlan Region(Layout gate, Layout sluiceGate, Layout canopyGate)
     {
         var region = new RegionPlan
         {
@@ -25,13 +25,13 @@ internal static class Gutterlands
             {
                 (Scenery.Drains, Eras("", (5, 3)), new[] { "dgut_a05", "dgut_a07", "dgut_a09", "dgut_s02" }),
                 (Scenery.Rooftops, Eras("Flies-0.1-20-20, ", (6, 14)), new[] { "dgut_b01", "dgut_b02", "dgut_b03", "dgut_s03" }),
-                (Scenery.Works, Eras("", (10, 15)), new[] { "dgut_a03", "dgut_a04", "dgut_c01", "dgut_c02", "dgut_s04", MiddensGate, SluiceGate }),
+                (Scenery.Works, Eras("", (10, 15)), new[] { "dgut_a03", "dgut_a04", "dgut_c01", "dgut_c02", "dgut_s04", MiddensGate, SluiceGate, CanopyGate }),
             },
             Rooms =
             {
                 (A01(), 0, 0), (A02(), 112, 0), (A03(), 224, 14), (A04(), 304, 0), (A05(), 20, -50), (A06(), 10, 60), (A07(), 130, -54),
                 (A08(), -76, 2), (A09(), 270, -62), (B01(), 152, 88), (B02(), 270, 118), (B03(), 372, 50), (B04(), -150, 0), (C01(), -136, 66), (C02(), 226, 74),
-                (Shelter("dgut_s01", "DGUT_A02"), 160, 42), (Shelter("dgut_s02", "DGUT_A07"), 130, -100), (Shelter("dgut_s03", "DGUT_B02"), 370, 118), (Shelter("dgut_s04", "DGUT_C01"), -136, 112), (gate, -210, 58), (sluiceGate, 376, -46),
+                (Shelter("dgut_s01", "DGUT_A02"), 160, 42), (Shelter("dgut_s02", "DGUT_A07"), 130, -100), (Shelter("dgut_s03", "DGUT_B02"), 370, 118), (Shelter("dgut_s04", "DGUT_C01"), -136, 112), (gate, -210, 58), (sluiceGate, 376, -46), (canopyGate, 270, 166),
             },
         };
 
@@ -302,7 +302,7 @@ internal static class Gutterlands
         return room;
     }
 
-    /// <summary>Rooftops: over the top and jump the gaps, or go in through the windows. Two of the alleys lead somewhere.</summary>
+    /// <summary>Rooftops: over the top and jump the gaps, or go in through the windows. Two of the alleys lead somewhere. A cable comes down here from the canopy.</summary>
     private static Layout B02()
     {
         Layout room = Screens("dgut_b02", 2, 1);
@@ -310,6 +310,9 @@ internal static class Gutterlands
         room.Carve(36, 9, 52, 13).Carve(64, 6, 82, 11).Carve(92, 8, 106, 11).Carve(92, 15, 106, 18).Carve(98, 12, 100, 14);
         room.Block(10, 17, 13, 19).Block(42, 21, 45, 22).Block(100, 23, 102, 25).Block(72, 6, 75, 7);
         room.Ledge(66, 22, 78, 23).Platform(40, 48, 11);
+        // The foot of the canopy, and the way up into it.
+        room.Block(34, 31, 54, 37).Block(38, 29, 50, 30);
+        WestWall.Chute(room, GateName(CanopyGate), 46, 29, 23);
         Pole(room, 26, 5, 19);
         Pole(room, 30, 8, 23);
         Pole(room, 58, 9, 23);

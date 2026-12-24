@@ -36,31 +36,41 @@ internal sealed class RegionPlan
 }
 
 /// <summary>
-/// Everything playable so far: the Gutterlands, the Middens, the first of the Sluiceworks and the Rootdeep, the West Wall and the start of the East Wall. Both walls have a stand-in tower on top.
+/// Everything playable so far: the Gutterlands, the Middens, the first of the Sluiceworks and the Rootdeep, both walls, the canopy between them and the spires on top.
 /// </summary>
 internal static class Slice
 {
-    public const string MiddensGate = "gate_dgut_dmid", WallGate = "gate_dmid_dwwl", DeepwayGate = "gate_dmid_drot", SluiceGate = "gate_dgut_dslu", EastGate = "gate_dslu_dewl";
+    public const string MiddensGate = "gate_dgut_dmid", WallGate = "gate_dmid_dwwl", DeepwayGate = "gate_dmid_drot", SluiceGate = "gate_dgut_dslu", EastGate = "gate_dslu_dewl",
+        WestSpireGate = "gate_dspr_dwwl", EastSpireGate = "gate_dewl_dspr",
+        CanopyGate = "gate_dgut_dcan", MiddensCanopyGate = "gate_dmid_dcan", WestCanopyGate = "gate_dwwl_dcan", EastCanopyGate = "gate_dcan_dewl";
+    internal static string GateName(string gate) => gate.ToUpperInvariant();
     /// <summary>
     /// Every karma gate, with what it costs to go through from the left and from the right.
     /// Swapped means the region named first is on the right. The in-game map needs telling, or it shows the wrong side's karma.
     /// </summary>
     public static readonly (string Name, int FromLeft, int FromRight, bool Swapped)[] Gates =
-        { (MiddensGate, 1, 2, true), (WallGate, 2, 3, true), (DeepwayGate, 1, 1, false), (SluiceGate, 3, 1, false), (EastGate, 3, 2, false) };
+        { (MiddensGate, 1, 2, true), (WallGate, 2, 3, true), (DeepwayGate, 1, 1, false), (SluiceGate, 3, 1, false), (EastGate, 3, 2, false),
+          (WestSpireGate, 1, 4, false), (EastSpireGate, 4, 1, false),
+          (CanopyGate, 5, 2, false), (MiddensCanopyGate, 5, 2, false), (WestCanopyGate, 3, 3, false), (EastCanopyGate, 3, 3, false) };
     public const string Forebear = "DownstreamForebear", HeirWest = "DownstreamHeirWest", HeirEast = "DownstreamHeirEast";
 
     public static List<RegionPlan> Build()
     {
         Layout middensGate = Gate(MiddensGate, "DMID_A01", "DGUT_C01"), wallGate = Gate(WallGate, "DWWL_A01", "DMID_A06"), deepwayGate = Gate(DeepwayGate, "DMID_C03", "DROT_A01"),
-            sluiceGate = Gate(SluiceGate, "DGUT_A09", "DSLU_A01"), eastGate = Gate(EastGate, "DSLU_D01", "DEWL_A01");
+            sluiceGate = Gate(SluiceGate, "DGUT_A09", "DSLU_A01"), eastGate = Gate(EastGate, "DSLU_D01", "DEWL_A01"),
+            westSpireGate = Gate(WestSpireGate, "DSPR_W01", "DWWL_E02"), eastSpireGate = Gate(EastSpireGate, "DEWL_E02", "DSPR_E01"),
+            canopyGate = Gate(CanopyGate, "DGUT_B02", "DCAN_A01"), middensCanopyGate = Gate(MiddensCanopyGate, "DMID_B02", "DCAN_A04"),
+            westCanopyGate = Gate(WestCanopyGate, "DWWL_C06", "DCAN_C04"), eastCanopyGate = Gate(EastCanopyGate, "DCAN_D04", "DEWL_C06");
         var regions = new List<RegionPlan>
         {
-            Gutterlands.Region(middensGate, sluiceGate),
+            Gutterlands.Region(middensGate, sluiceGate, canopyGate),
             Sluiceworks.Region(sluiceGate, eastGate),
-            EastWall.Region(eastGate),
-            Middens.Region(middensGate, wallGate, deepwayGate),
+            EastWall.Region(eastGate, eastSpireGate, eastCanopyGate),
+            Middens.Region(middensGate, wallGate, deepwayGate, middensCanopyGate),
             Rootdeep.Region(deepwayGate),
-            WestWall.Region(wallGate),
+            WestWall.Region(wallGate, westSpireGate, westCanopyGate),
+            TwinSpires.Region(westSpireGate, eastSpireGate),
+            CableCanopy.Region(canopyGate, middensCanopyGate, westCanopyGate, eastCanopyGate),
         };
         foreach (RegionPlan region in regions.Where(r => r.TurnedRound)) TurnRound(region);
         foreach (RegionPlan region in regions) FaceShelters(region);

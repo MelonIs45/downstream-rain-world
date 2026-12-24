@@ -14,7 +14,7 @@ namespace Downstream.RoomBuilder;
 /// </summary>
 internal static class Middens
 {
-    public static RegionPlan Region(Layout gutterlandsGate, Layout wallGate, Layout deepwayGate)
+    public static RegionPlan Region(Layout gutterlandsGate, Layout wallGate, Layout deepwayGate, Layout canopyGate)
     {
         var region = new RegionPlan
         {
@@ -26,14 +26,14 @@ internal static class Middens
             Districts =
             {
                 (Scenery.OldLine, Eras("", (13, 8)), new[] { "dmid_c01", "dmid_c02", "dmid_c03", DeepwayGate }),
-                (Scenery.Works, Eras("", (10, 8), Creeping, Deep), new[] { "dmid_a05", WallGate }),
+                (Scenery.Works, Eras("", (10, 8), Creeping, Deep), new[] { "dmid_a05", WallGate, MiddensCanopyGate }),
                 (Scenery.FallenWall, Eras("Flies-0.15-20-20, ", (13, 8), Creeping, Deep), new[] { "dmid_a06east", "dmid_b01east" }),
             },
             Rooms =
             {
                 (gutterlandsGate, 0, 0), (A01(), 112, 0), (A02(), 226, 20), (A03(), 112, -52), (A04(), 340, 12), (A05(), 454, 10), (A06(), 568, -8),
                 (B01(), 256, 86), (B02(), 404, 96), (B03(), 484, 90), (C01(), 262, -74), (C02(), 410, -72), (C03(), 524, -62), (D01(), 534, 40),
-                (Shelter("dmid_s01", "DMID_A03"), 112, -98), (Shelter("dmid_s02", "DMID_B03"), 554, 90), (wallGate, 674, -8), (deepwayGate, 560, -112),
+                (Shelter("dmid_s01", "DMID_A03"), 112, -98), (Shelter("dmid_s02", "DMID_B03"), 554, 90), (wallGate, 674, -8), (deepwayGate, 560, -112), (canopyGate, 404, 160),
             },
             Changed = { (HeirEast, "DMID_A06", A06(true)), (HeirEast, "DMID_B01", B01(true)) },
         };
@@ -280,6 +280,8 @@ internal static class Middens
         Pole(room, 22, 16, 35);
         Pole(room, 17, 41, 53);
         Pole(room, 46, 20, 50);
+        // Up out of the top of it, to the canopy.
+        WestWall.Chute(room, GateName(MiddensCanopyGate), 40, 67, 54);
         return room;
     }
 

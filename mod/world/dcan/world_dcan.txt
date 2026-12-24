@@ -1,0 +1,84 @@
+CONDITIONAL LINKS
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_C01 : DCAN_C01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_D01 : DCAN_D01DOWN
+END CONDITIONAL LINKS
+
+ROOMS
+GATE_DGUT_DCAN : DISCONNECTED, DCAN_A01 : GATE
+DCAN_A01 : DCAN_A02, GATE_DGUT_DCAN, DCAN_A05
+DCAN_A02 : DCAN_B04, DCAN_A03, DCAN_A01
+DCAN_A03 : DCAN_B03, DCAN_A02, DCAN_A04
+DCAN_A04 : DCAN_B01, DCAN_S01, DCAN_A03, GATE_DMID_DCAN
+GATE_DMID_DCAN : DISCONNECTED, DCAN_A04 : GATE
+DCAN_A05 : DCAN_B02, DCAN_A01
+DCAN_S01 : DCAN_A04 : SHELTER
+DCAN_B01 : DCAN_C02, DCAN_B03, DCAN_A04
+DCAN_B03 : DCAN_B01, DCAN_X01, DCAN_A03
+DCAN_B04 : DCAN_X01, DCAN_B06, DCAN_A02
+DCAN_B06 : DCAN_S02, DCAN_B02, DCAN_B04
+DCAN_S02 : DCAN_B06 : SHELTER
+DCAN_B02 : DCAN_D03, DCAN_B06, DCAN_A05
+DCAN_X01 : DCAN_B05, DCAN_C01, DCAN_D01, DCAN_B03, DCAN_B04
+DCAN_C01 : DCAN_C02, DCAN_X01
+DCAN_C02 : DCAN_C01, DCAN_C03, DCAN_B01
+DCAN_C03 : DCAN_C04, DCAN_C02
+DCAN_C04 : GATE_DWWL_DCAN, DCAN_C03
+GATE_DWWL_DCAN : DISCONNECTED, DCAN_C04 : GATE
+DCAN_D01 : DCAN_X01, DCAN_D02
+DCAN_D02 : DCAN_E02, DCAN_D01, DCAN_D04
+DCAN_D03 : DCAN_D04, DCAN_B02
+DCAN_D04 : DCAN_S03, DCAN_D02, GATE_DCAN_DEWL, DCAN_D03
+GATE_DCAN_DEWL : DCAN_D04, DISCONNECTED : GATE
+DCAN_S03 : DCAN_D04 : SHELTER
+DCAN_B05 : DCAN_E01, DCAN_X01
+DCAN_E01 : DCAN_E02, DCAN_B05
+DCAN_E02 : DCAN_E01, DCAN_D02
+END ROOMS
+
+CREATURES
+(DownstreamForebear)DCAN_A02 : 3-Blue
+(DownstreamForebear)DCAN_A03 : 3-Yellow-3
+(DownstreamForebear)DCAN_A04 : 4-Blue
+(DownstreamForebear)DCAN_A05 : 2-Centipede-2
+(DownstreamForebear)DCAN_B01 : 3-Blue-2
+(DownstreamForebear)DCAN_B02 : 3-Yellow-4
+(DownstreamForebear)DCAN_B03 : 3-Centipede-2
+(DownstreamForebear)DCAN_B04 : 3-Blue
+(DownstreamForebear)DCAN_C02 : 3-Yellow-3
+(DownstreamForebear)DCAN_C04 : 2-White
+(DownstreamForebear)DCAN_D02 : 3-Centiwing
+(DownstreamForebear)DCAN_D03 : 2-Yellow-3
+(DownstreamForebear)DCAN_D04 : 4-Blue
+(DownstreamForebear)DCAN_E02 : 2-Centiwing-2
+(DownstreamForebear)OFFSCREEN : 0-Vulture-4, 0-KingVulture-1
+(DownstreamHeirWest)DCAN_A02 : 3-Blue
+(DownstreamHeirWest)DCAN_A03 : 3-Blue-2
+(DownstreamHeirWest)DCAN_A04 : 4-White
+(DownstreamHeirWest)DCAN_A05 : 2-DropBug-2
+(DownstreamHeirWest)DCAN_B01 : 3-White
+(DownstreamHeirWest)DCAN_B02 : 3-Blue-3
+(DownstreamHeirWest)DCAN_B03 : 3-Small Centipede-3
+(DownstreamHeirWest)DCAN_B04 : 3-Blue
+(DownstreamHeirWest)DCAN_C02 : 3-White
+(DownstreamHeirWest)DCAN_C04 : 2-White-2
+(DownstreamHeirWest)DCAN_D03 : 2-Blue-2
+(DownstreamHeirWest)DCAN_D04 : 4-Blue
+(DownstreamHeirWest)OFFSCREEN : 0-Vulture-2
+(DownstreamHeirEast)DCAN_A02 : 3-Blue-2
+(DownstreamHeirEast)DCAN_A03 : 3-Blue-2
+(DownstreamHeirEast)DCAN_A04 : 4-White
+(DownstreamHeirEast)DCAN_A05 : 2-DropBug-3
+(DownstreamHeirEast)DCAN_B01 : 3-White-2
+(DownstreamHeirEast)DCAN_B02 : 3-Blue-3
+(DownstreamHeirEast)DCAN_B03 : 3-Centipede-2
+(DownstreamHeirEast)DCAN_B04 : 3-Cyan
+(DownstreamHeirEast)DCAN_C02 : 3-White-2
+(DownstreamHeirEast)DCAN_C04 : 2-White-2
+(DownstreamHeirEast)DCAN_D02 : 3-Centiwing
+(DownstreamHeirEast)DCAN_D03 : 2-Cyan-2
+(DownstreamHeirEast)DCAN_D04 : 4-Blue-2
+(DownstreamHeirEast)OFFSCREEN : 0-Vulture-2
+END CREATURES
+
+BAT MIGRATION BLOCKAGES
+END BAT MIGRATION BLOCKAGES

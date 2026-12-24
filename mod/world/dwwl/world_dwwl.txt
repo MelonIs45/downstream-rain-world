@@ -12,7 +12,7 @@ DWWL_C03 : DWWL_C04, DWWL_C01
 DWWL_C04 : DWWL_C05, DWWL_C02, DWWL_C03
 DWWL_S02 : DWWL_C02 : SHELTER
 DWWL_C05 : DWWL_D01, DWWL_C06, DWWL_C04, DWWL_C02
-DWWL_C06 : DWWL_D05, DWWL_C05
+DWWL_C06 : DWWL_D05, GATE_DWWL_DCAN, DWWL_C05
 DWWL_D05 : DWWL_D01, DWWL_C06
 DWWL_D01 : DWWL_D02, DWWL_D03, DWWL_D05, DWWL_C05
 DWWL_D02 : DWWL_D04, DWWL_D01
@@ -20,9 +20,10 @@ DWWL_D03 : DWWL_D04, DWWL_D01
 DWWL_D04 : DWWL_E01, DWWL_D03, DWWL_D02
 DWWL_E01 : DWWL_E02, DWWL_E03, DWWL_D04
 DWWL_E03 : DWWL_E02, DWWL_E01
-DWWL_E02 : DWWL_T01, DWWL_S03, DWWL_E03, DWWL_E01
+DWWL_E02 : GATE_DSPR_DWWL, DWWL_S03, DWWL_E03, DWWL_E01
 DWWL_S03 : DWWL_E02 : SHELTER
-DWWL_T01 : DWWL_E02
+GATE_DSPR_DWWL : DISCONNECTED, DWWL_E02 : GATE
+GATE_DWWL_DCAN : DWWL_C06, DISCONNECTED : GATE
 END ROOMS
 
 CREATURES
@@ -36,7 +37,7 @@ CREATURES
 (DownstreamForebear)DWWL_C03 : 2-BigSpider-3
 (DownstreamForebear)DWWL_C04 : 3-Centipede-2
 (DownstreamForebear)DWWL_C05 : 4-White
-(DownstreamForebear)DWWL_C06 : 2-Yellow-4
+(DownstreamForebear)DWWL_C06 : 3-Yellow-4
 (DownstreamForebear)DWWL_D01 : 4-Blue
 (DownstreamForebear)DWWL_D02 : 2-White
 (DownstreamForebear)DWWL_D03 : 2-SpitterSpider-2
@@ -51,7 +52,7 @@ CREATURES
 (DownstreamHeirWest)DWWL_C03 : 2-BigSpider-2
 (DownstreamHeirWest)DWWL_C04 : 3-White-3
 (DownstreamHeirWest)DWWL_C05 : 4-White
-(DownstreamHeirWest)DWWL_C06 : 2-Yellow-2
+(DownstreamHeirWest)DWWL_C06 : 3-Yellow-2
 (DownstreamHeirWest)DWWL_D02 : 2-White
 (DownstreamHeirWest)DWWL_D03 : 2-DropBug-2
 (DownstreamHeirWest)DWWL_D04 : 3-White-2
@@ -66,7 +67,7 @@ CREATURES
 (DownstreamHeirEast)DWWL_C03 : 2-BigSpider-3
 (DownstreamHeirEast)DWWL_C04 : 3-Centipede-2
 (DownstreamHeirEast)DWWL_C05 : 4-White-2
-(DownstreamHeirEast)DWWL_C06 : 2-Yellow-3
+(DownstreamHeirEast)DWWL_C06 : 3-Yellow-3
 (DownstreamHeirEast)DWWL_D01 : 4-White
 (DownstreamHeirEast)DWWL_D02 : 2-White
 (DownstreamHeirEast)DWWL_D03 : 2-SpitterSpider-2

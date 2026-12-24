@@ -1,0 +1,14 @@
+Template: NONE
+DangerType: FloodAndRain
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 74101
+FadePalette: 29, 0.535, 0.552
+EffectColorA: 5
+EffectColorB: 8
+Effects: Fog-0.15-20-20, Flies-0.1-20-20, 
+PlacedObjects: DownstreamUpdraft><841><1><98~698, DownstreamSailSeed><1250><90><, DownstreamClingResin><1490><90><, DownstreamSailSeed><1310><530><, DangleFruit><1170><570><0~0~2~3, DangleFruit><1590><570><0~0~2~3, DangleFruit><130><330><0~0~2~3, 
+AmbientSounds: OMNI><AM_ENV-WinterTrees.ogg><830><650><0.42><1, OMNI><AM_WIN-NiceWnd.ogg><830><590><0.36><1, 

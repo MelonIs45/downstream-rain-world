@@ -14,6 +14,8 @@ internal static class FailedGates
         public string Gate = "";
         /// <summary>Whether it was water that broke it.</summary>
         public bool Burst;
+        /// <summary>If it wasn't water: the tower that was climbed, because the other iterator's side of the world is what gave way.</summary>
+        public Tower Climbed = Tower.East;
         /// <summary>The room on each side, and what now hunts there.</summary>
         public (string Room, CreatureTemplate.Type Creature)[] Prowlers = { };
     }
@@ -22,6 +24,8 @@ internal static class FailedGates
     {
         // Still Water's upper wall came down on it.
         new() { Gate = "GATE_DMID_DWWL", Prowlers = new[] { ("DMID_A06", CreatureTemplate.Type.WhiteLizard), ("DWWL_A01", CreatureTemplate.Type.PinkLizard) } },
+        // Still Water stands dead and leaning, and the cable pulled it open.
+        new() { Gate = "GATE_DWWL_DCAN", Climbed = Tower.West, Prowlers = new[] { ("DWWL_C06", CreatureTemplate.Type.BlueLizard), ("DCAN_C04", CreatureTemplate.Type.YellowLizard) } },
         // The Gutterlands flooded, and the water had to go somewhere.
         new() { Gate = "GATE_DGUT_DSLU", Burst = true, Prowlers = new[] { ("DGUT_A09", CreatureTemplate.Type.Salamander), ("DSLU_A01", CreatureTemplate.Type.PinkLizard) } },
     };
@@ -37,7 +41,7 @@ internal static class FailedGates
     {
         var failed = new List<Failure>();
         foreach (Failure failure in All)
-            if (failure.Burst ? sluiceOpen : tower == Tower.East) failed.Add(failure);
+            if (failure.Burst ? sluiceOpen : tower == failure.Climbed) failed.Add(failure);
         return failed;
     }
 

@@ -13,6 +13,14 @@ internal static class HeirGates
         ["GATE_DMID_DWWL"] = ("3", "1", "DWWL"),
         ["GATE_DGUT_DSLU"] = ("1", "2", "DGUT"),
         ["GATE_DSLU_DEWL"] = ("1", "3", "DSLU"),
+        // His first gate, whichever tower he starts in. He starts hungry at karma 1, so it must never cost more.
+        ["GATE_DSPR_DWWL"] = ("1", "1", "DSPR"),
+        ["GATE_DEWL_DSPR"] = ("1", "1", "DEWL"),
+        // The short way to the walls, and dear for him to come back down by.
+        ["GATE_DGUT_DCAN"] = ("1", "4", "DGUT"),
+        ["GATE_DMID_DCAN"] = ("1", "4", "DMID"),
+        ["GATE_DWWL_DCAN"] = ("2", "2", "DWWL"),
+        ["GATE_DCAN_DEWL"] = ("2", "2", "DCAN"),
         // The same for both of them, and listed so it stays that way if the file changes.
         ["GATE_DMID_DROT"] = ("1", "1", "DMID"),
     };
