@@ -32,6 +32,8 @@ internal sealed class Layout
     public readonly bool[,] Slope;
     /// <summary>A back wall behind open tiles, which slugcats can't use but which shows in the art.</summary>
     public readonly bool[,] Backing;
+    /// <summary>Where running water starts. It falls from there to whatever is below.</summary>
+    public readonly HashSet<(int X, int Y)> Falls = new();
     public readonly List<Pipe> Pipes = new();
     public readonly List<(int X, int Y)> Cameras = new();
     /// <summary>How far each screen is from the start of the journey (0) to the foot of the wall (1). Journey works these out.</summary>
@@ -51,6 +53,8 @@ internal sealed class Layout
     public bool Gate;
     /// <summary>Out of reach of the rain.</summary>
     public bool Dry;
+    /// <summary>Over the clouds, where the Forebear is safe from the rain. The Heir's cold reaches it all the same.</summary>
+    public bool AboveRain;
     /// <summary>Deep enough that it never freezes.</summary>
     public bool Underground;
     /// <summary>What scavengers use the room for: SCAVOUTPOST for a toll, SCAVTRADER for a merchant, or nothing.</summary>

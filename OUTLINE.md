@@ -107,7 +107,7 @@ These codes don't clash with the game or your installed mods.
 | `DROT` | The Rootdeep | Milestone 7 (the first part is built) |
 | `DMID` | The Middens | Milestone 6 |
 | `DCAN` | Cable Canopy | Milestone 9 |
-| `DEWL` | East Wall | Milestone 9 (the first part is built) |
+| `DEWL` | East Wall | Milestone 9 |
 | `DSPR` | Twin Spires | Milestone 6 (west), 9 (east) |
 | `DSLU` | Sluiceworks | Milestone 8 (the first part is built) |
 | `DSTW` | Still Water, inside | After the first full version |
@@ -127,11 +127,11 @@ Each new region is sized against one from the base game. A screen is one camera 
 | Sluiceworks | Same as Drainage System | 42 rooms, 67 screens | 40 rooms, 65 screens | 4 |
 | The Middens | Same as Garbage Wastes | 49 rooms, 95 screens | 50 rooms, 95 screens | 6 |
 | Cable Canopy | About ¾ of Chimney Canopy | 34 rooms, 76 screens | 25 rooms, 55 screens | 3 |
-| West Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 25 rooms, 80 screens | 5 |
-| East Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 25 rooms, 80 screens | 5 |
+| West Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 23 rooms, about 72 screens | 3 |
+| East Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 22 rooms, 62 screens | 3 |
 | Twin Spires, both together | About half of Sky Islands | 36 rooms, 78 screens | 20 rooms, 40 screens | 2 |
 | The Rootdeep | About a third of Subterranean | 56 rooms, 209 screens | 20 rooms, 70 screens | 2 |
-| **First full version** | **About 40% of the base game** | **596 rooms, 1,418 screens** | **255 rooms, 555 screens** | **30** |
+| **First full version** | **About 40% of the base game** | **596 rooms, 1,418 screens** | **250 rooms, 529 screens** | **26** |
 | Still Water, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
 | Lantern, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
 
@@ -186,7 +186,7 @@ The plan says to count the original's screens and double them. The rooms in its 
 | Tiles | About 920 | About 1,840 | About 460 |
 | Screens tall | About 25 | About 50 | 12–13 |
 
-These figures are height only. Some rooms are wider than one screen, which is why the region table counts 32 for the original. They leave out The Leg, the separate stretch below. Each wall also needs five shelters: one per band, and two in the Face.
+These figures are height only. Some rooms are wider than one screen, which is why the region table counts 32 for the original. They leave out The Leg, the separate stretch below. The original has only two shelters, `UW_S03` and `UW_S04`, so the West Wall has three: in the Skirt, halfway up in the Face, and in the Crown. The East Wall has three as well: off the downpipes, off the gutters, and at the top.
 
 ## Build order
 
@@ -244,7 +244,7 @@ An Heir keeps the first history he gets. To see a newer one, restart his game fr
 To test:
 
 - [x] A spear the Forebear sticks in a wall is a rusted pole for the Heir, in the same place, and he can climb it
-- [ ] `SU_C04` looks colder after `finished west`, and greener and wetter after `finished east`
+- [x] `SU_C04` looks colder after `finished west`, and greener and wetter after `finished east`
 - [x] Die after placing a spear: it is not recorded
 - [x] Quit mid-cycle after placing a spear: it is not recorded
 - [x] Starve after placing a spear, then die: it is not recorded. Starve, then survive the next cycle: it is
@@ -270,11 +270,11 @@ How the gear works:
 
 To test:
 
-- [ ] Both ways up work: ropes through the gaps, and sails in the updrafts
-- [ ] Gliding down, diving and landing feel right
+- [x] Both ways up work: ropes through the gaps, and sails in the updrafts
+- [x] Gliding down, diving and landing feel right
 - [x] A rope is still there after hibernating, and gone after dying
 - [x] The Forebear's rope is a leafy vine for the Heir, in the same place
-- [ ] The wall's pipe leads back to `SU_C04`
+- [x] The wall's pipe leads back to `SU_C04`
 
 **Pass:** climbing up and gliding down are both fun with no goal.
 
@@ -286,7 +286,7 @@ Built in 0.5.0. In the game on Dec 23, 2026, the Forebear reached the tower and 
 - [x] Five recorded changes: spears, ropes, a stash, a lizard den, scavenger reputation
 - [x] A stand-in tower at the top that locks history and unlocks the Heir
 
-The way up at first was one straight path of ten rooms. Milestone 5b replaces its Gutterlands half. On the wall: `GATE_DMID_DWWL` → foot `DWWL_A01` → the climb `B01` (shelter `S01`) → tower `T01`.
+The way up at first was one straight path of ten rooms. Milestone 5b replaces its Gutterlands half. On the wall it was `GATE_DMID_DWWL` → foot `DWWL_A01` → the climb `B01` (shelter `S01`) → tower `T01`, until milestone 6 built the rest.
 
 - **Stand-ins:** the Heir starts in the stand-in tower, so the way down can be tested early.
 - **Learning the gear:** ropes first turn up in the drain. The first sail seed lies by the door at the foot of the wall, beside a small updraft where falling costs nothing.
@@ -303,7 +303,7 @@ To test (start both campaigns again, because old saves stay in Outskirts):
 - [x] The lamp unlocks the Heir, and the Heir starts in the tower
 - [x] The Heir finds the stash once, and not again after hibernating
 - [x] An emptied den holds egg bugs and a centipede
-- [ ] Killing scavengers as the Forebear makes them hostile to the Heir
+- [x] Killing scavengers as the Forebear makes them hostile to the Heir
 
 **Pass:** testers finish the climb and want to come back down. This is a checkpoint for private testing, not a public release.
 
@@ -342,8 +342,9 @@ About 175 new screens, in rough rooms.
 - [x] The first 13 rooms of the Middens, with 2 shelters, a toll and a merchant. Built in 0.6.0, not played yet
 - [x] Karma gates on both sides of the Middens, in place of the one that joined the Gutterlands straight to the wall. Built in 0.6.0
 - [ ] The rest of the Middens: about 35 rooms and 4 shelters, with the ways to the Cable Canopy and the Rootdeep
-- [ ] The rest of the West Wall, and the west half of the Twin Spires
-- [ ] The gate from the West Wall to the spires
+- [x] The rest of the West Wall: 23 rooms and 72 screens in all, with 3 shelters. Built on December 24, 2026, not played yet
+- [ ] The west half of the Twin Spires
+- [ ] The gates from the West Wall to the spires, at `DWWL_E02`, and to the Cable Canopy, at `DWWL_C06`
 - [ ] The real tower replaces the stand-in, locks history and shows the key
 
 Three ways lead through the Middens, and they cross at the camp, `DMID_A04`, and the press, `DMID_A05`:
@@ -354,6 +355,24 @@ Three ways lead through the Middens, and they cross at the camp, `DMID_A04`, and
 
 `D01`, off the press, is the merchant. A crawlway under `A06` gets past the toll.
 
+The West Wall has two ways up in each band, and they meet at the top of each. **Outside is the main way,** because the view is what the wall is for. It needs ropes or sails, and has most of the food and gear and two of the shelters. **Inside is the harder way.** It needs no gear and is out of the cold, but it is long and dark, with little to eat, and dropwigs, spiders and centipedes wait along it.
+
+| Band | Outside | Inside |
+| --- | --- | --- |
+| Skirt | `A01` foot → `B01` climb (shelter `S01`) | `A01` → `A02` boilers → `A03` flue → `A04` grilles |
+| Face | `C01` lip → `C02` sheer, six screens tall (shelter `S02`) | `C01` → `C03` ribs → `C04` fan hall |
+| Between them | `C05` overhang → `C06` the orb → `D05` weathervane | `C05` → `D01`, on foot |
+| Cloudline | `D01` cloud step → `D02` blind climb, five screens tall | `D01` → `D03` ducts |
+| Crown | `D04` missing section → `E01` → `E02` colonnade (shelter `S03`) → tower `T01` | `E01` → `E03` relay → `E02` |
+
+- **From `C02` up, the open rooms have no floor,** only ledges under the doors and what has to be walked across. Falling past them kills, as on the game's own Wall. `C01` still has a floor, and so has the walkway of `E02`.
+- **`E01` can't be avoided.** It is above the clouds, and nobody gets up it on foot. Going down it needs no gear.
+- **It never rains in the Crown,** but the Heir still freezes there. There is hardly any food.
+- **The wall is about 30 screens tall,** not the 50 in the plan. Some rooms are wide instead.
+- **Each of the three climbs is made of different things:** `C02` of machinery bolted to the wall, `D02` of rails and gangways, and `E01` of a few huge pieces. All three used the same slab at first, and it was noticed at once.
+- **The orb, `C06`,** is this wall's answer to the one in the game's `UW_J01`, with four floors and a pack of yellow lizards. It hangs over open sky with no floor under it, so a fall kills. The way in is up through the wall and out along its arm, or down the mast from `D05`. The broken ledge at the bottom door is too far down to reach it, even by rope.
+- **Vultures** hunt the Forebear outside. A red lizard lives in `D04`.
+
 To test:
 
 - [x] Both gates open, and ask for the right karma on each side: 2 and 1, then 3 and 2. The way on is to the left
@@ -361,6 +380,12 @@ To test:
 - [x] The toll stops the Forebear and lets him by once he pays, and the merchant trades
 - [x] Scavengers get about on the scaffolding without getting stuck
 - [x] The colours change gradually from the start to the wall
+- [ ] Every new pipe on the West Wall leads where it should
+- [ ] The inside way can be done with no gear, from `A01` to `D04`, and is harder than the outside
+- [ ] `C02`, `D02` and `E01` can be climbed with a rope, and with a sail, using what lies about in them
+- [ ] The clouds in the Cloudline and the Crown look right, and no rain falls in the Crown
+- [ ] The Heir gets from `T01` to the Middens gate on foot, and can sleep often enough to open it
+- [ ] Three shelters feel hard but fair
 
 Miros birds are planned for the tunnels under here. They need rooms with open sides, so they come with the rest of the region.
 
@@ -442,12 +467,12 @@ Routes from the gate, `GATE_DGUT_DSLU`, to the dam:
 
 To test. `downstream_sluice open` or `shut` in Dev Console sets it for either campaign:
 
-- [ ] The wheel turns, the gate rises, and the dam's water goes down
-- [ ] A few rooms away, the Gutterlands' low road is flooded and can still be crossed
-- [ ] Shutting it again brings the usual water back
-- [ ] Dying after turning it undoes it
-- [ ] The Heir finds the lowlands flooded if it was left open, and dry if not
-- [ ] The gate asks the Forebear for 3 going in and 1 coming back, and the Heir for 1 going in and 2 coming back
+- [x] The wheel turns, the gate rises, and the dam's water goes down
+- [x] A few rooms away, the Gutterlands' low road is flooded and can still be crossed
+- [x] Shutting it again brings the usual water back
+- [x] Dying after turning it undoes it
+- [x] The Heir finds the lowlands flooded if it was left open, and dry if not
+- [x] The gate asks the Forebear for 3 going in and 1 coming back, and the Heir for 1 going in and 2 coming back
 
 **Pass:** the Heir can get through the lowlands with the sluice open or shut.
 
@@ -459,7 +484,8 @@ Started in 0.9.0, before the rest of milestones 6, 7 and 8. Not tried in the gam
 - [x] The Forebear can choose either tower. The east one is a stand-in for now, like the west one
 - [x] The Heir starts in the tower the Forebear climbed
 - [x] The first 6 rooms and 2 shelters of the East Wall, with a gate from the Sluiceworks
-- [ ] The rest of the East Wall: about 17 rooms, 3 of them shelters
+- [x] The rest of the East Wall: 22 rooms and 62 screens in all, with 3 shelters. Built on December 24, 2026, not played yet
+- [ ] The gates from the East Wall to the Cable Canopy, at `DEWL_C06`, and to the spires, at `DEWL_E02`
 - [ ] The east half of the Twin Spires, with the real tower and its gate
 - [ ] The Cable Canopy, linking the two walls
 
@@ -469,21 +495,31 @@ How the choice works:
 - After a west ending the Heir starts in `DWWL_T01`, and after an east one in `DEWL_T01`, with the painted key on the wall of either. Once he has slept in a shelter, he wakes there as usual.
 - He can cross to the other side at the bottom. All three worn copies of the key are on the west side or in the Rootdeep, so the east will need its own.
 
-Two ways lead up from the gate, `GATE_DSLU_DEWL`, and meet halfway:
+This is the side of the iterator that still works, where the West Wall is the dead one. Like the West Wall it has two ways up in each band, which meet at the top of each, and no floors in the open rooms from `C01` up:
 
-- **Outside:** `A01` runoff → `A02` downpipes (shelter `S01`) → `B01` gutters (shelter `S02`) → tower `T01`. Ropes, or a sail in the updrafts.
-- **Inside:** `A01` → `A03` lamp gallery → `A04` lift shaft → `B01`. Longer, but all on foot.
+- **Outside is the main way,** for the view. Water runs off everything, and warm air rises up the whole wall, so it is climbed by flying from one updraft to the next. Ropes are for when that goes wrong.
+- **Inside is the harder way.** It needs no gear, and it is lit and level, but it is still switched on. Coils kill at a touch, and in `C04`, `D03` and `E03` there is hardly any weight, so jumps go further than they should.
+
+| Band | Outside | Inside |
+| --- | --- | --- |
+| Foot | `A01` runoff → `A02` downpipes, three screens tall (shelter `S01`) | `A01` → `A03` lamp gallery → `A04` lift shaft |
+| Shed | `B01` gutters (shelter `S02`) → `C01` weir → `C02` the long glide, five screens tall | `C01` → `C03` switch room → `C04` coil shaft |
+| Between them | `C05` aqueduct → `C06` the ring | `C05` → `D01`, through the halls behind it |
+| Cloudline | `D01` rain steps → `D02` spouts, five screens tall | `D01` → `D03` pumps |
+| Crown | `D04` reservoir → `E01` vent stack → `E02` signal deck (shelter `S03`) → tower `T01` | `E01` → `E03` conduit → `E02` |
+
+The ring is this wall's landmark, as the orb is the west's: a huge broken wheel standing out over the drop. One of its missing pieces has fallen as far as the wall and stuck. Warm air goes straight up through the gaps. `E01` is the only way past the reservoir, and has to be climbed with gear.
 
 The iterators are on the outer sides of the map, so this wall is on the right with the sky on the left. The West Wall is the other way round, since 0.10.1.
 
 To test. `downstream_forebear finished east` in Dev Console is the quick way to an east Heir:
 
-- [ ] The gate asks the Forebear for 3 going in and 2 coming back
-- [ ] Both ways up work, and it is clear which rooms need gear
-- [ ] In `A02`, a sail can change from the first updraft to the second
-- [ ] In `B01`, a sail from the top of the mast reaches the second or third step
-- [ ] The east lamp flashes the key, and saves an east ending
-- [ ] The Heir then starts in the east tower, in the wetter, greener world, with the same key on the wall
+- [x] The gate asks the Forebear for 3 going in and 2 coming back
+- [x] Both ways up work, and it is clear which rooms need gear
+- [x] In `A02`, a sail can change from the first updraft to the second
+- [x] In `B01`, a sail from the top of the mast reaches the second or third step
+- [x] The east lamp flashes the key, and saves an east ending
+- [x] The Heir then starts in the east tower, in the wetter, greener world, with the same key on the wall
 - [x] A west ending still starts him in the west tower
 
 **Pass:** both towers can be climbed and descended, and testers see that they had a choice.
@@ -522,13 +558,13 @@ If the sluice was left open, `GATE_DGUT_DSLU` has burst as well, whichever tower
 To test. `downstream_future` in Dev Console shows the weather, the failed gates and how cold the Heir is:
 
 - [x] Rain kills at the end of a cycle, for both slugcats
-- [ ] Snow lies in the Middens and on the West Wall for the Heir, thicker after an east ending, and looks right
-- [ ] The cold is a worry but not a wall: he can cross the Middens in one day, and lanterns help
-- [ ] After an east ending, the wall gate opens for anyone, with sparks, and leads to the right place
-- [ ] The rooms under the fallen wall can be crossed both ways
-- [ ] With the sluice left open, the Sluiceworks gate has burst
-- [ ] `downstream_middens town`, `camp` and `ruin` each look different in `DMID_A04`
-- [ ] With Downpour and The Watcher both off, nothing breaks and it rains
+- [x] Snow lies in the Middens and on the West Wall for the Heir, thicker after an east ending, and looks right
+- [x] The cold is a worry but not a wall: he can cross the Middens in one day, and lanterns help
+- [x] After an east ending, the wall gate opens for anyone, with sparks, and leads to the right place
+- [x] The rooms under the fallen wall can be crossed both ways
+- [x] With the sluice left open, the Sluiceworks gate has burst
+- [x] `downstream_middens town`, `camp` and `ruin` each look different in `DMID_A04`
+- [x] With Downpour and The Watcher both off, nothing breaks and it rains
 
 **Pass:** the Heir can reach the Rootdeep with every mix of tower and sluice, and both futures feel about as hard as Survivor.
 
@@ -568,8 +604,8 @@ Each kind of place has a voice that stays the same for the Heir, and a second so
 
 To test:
 
-- [ ] Each region's danger music suits it
-- [ ] The Heir can still hear each place's own voice under the wind and thunder
+- [x] Each region's danger music suits it
+- [x] The Heir can still hear each place's own voice under the wind and thunder
 
 **Pass:** testers recognise a place from the first era when they reach it in the second.
 
@@ -640,40 +676,70 @@ Same slot, with Downpour or The Watcher on. Write down the lamp's five symbols a
 ### Session 4: East Forebear
 Same slot. Restart the Forebear and head east through the Sluiceworks.
 
-- [ ] **43.** The Sluiceworks gate asks the Forebear for 3 going in and 1 coming back *(M8)*
-- [ ] **44.** Turn the wheel on the dam, `DSLU_B01`. The gate rises and the dam's water goes down *(M8)*
-- [ ] **45.** Turn it back. The usual water returns *(M8)*
-- [ ] **46.** Turn it, then die before sleeping. The sluice is back as it was *(M8)*
-- [ ] **47.** Open it again and sleep. The Gutterlands' low road is flooded and can still be crossed *(M8)*
-- [ ] **48.** Leave the sluice open, and kill several scavengers in one region. Note which *(setup)*
-- [ ] **49.** The East Wall gate asks for 3 going in and 2 coming back *(M9)*
-- [ ] **50.** In `DEWL_A02`, a sail can change from the first updraft to the second *(M9)*
-- [ ] **51.** In `DEWL_B01`, a sail from the top of the mast reaches the second or third step *(M9)*
-- [ ] **52.** The outside and inside routes both work, and it is clear which rooms need gear *(M9)*
-- [ ] **53.** The east lamp flashes the key, and `downstream_history` shows an east ending *(M9)*
+- [x] **43.** The Sluiceworks gate asks the Forebear for 3 going in and 1 coming back *(M8)*
+- [x] **44.** Turn the wheel on the dam, `DSLU_B01`. The gate rises and the dam's water goes down *(M8)*
+- [x] **45.** Turn it back. The usual water returns *(M8)*
+- [x] **46.** Turn it, then die before sleeping. The sluice is back as it was *(M8)*
+- [x] **47.** Open it again and sleep. The Gutterlands' low road is flooded and can still be crossed *(M8)*
+- [x] **48.** Leave the sluice open, and kill several scavengers in one region. Note which *(setup)*
+- [x] **49.** The East Wall gate asks for 3 going in and 2 coming back *(M9)*
+- [x] **50.** In `DEWL_A02`, a sail can change from the first updraft to the second *(M9)*
+- [x] **51.** In `DEWL_B01`, a sail from the top of the mast reaches the second or third step *(M9)*
+- [x] **52.** The outside and inside routes both work, and it is clear which rooms need gear *(M9)*
+- [x] **53.** The east lamp flashes the key, and `downstream_history` shows an east ending *(M9)*
 
 ### Session 5: East Heir
 Same slot, with Downpour or The Watcher on. **Restart the Heir from the campaign menu first,** or he keeps the west history.
 
-- [ ] **54.** He starts in the east tower, in a wetter, greener world, with the same key on the wall *(M9)*
-- [ ] **55.** Each place's own sound can still be heard under the wind and thunder *(M12)*
-- [ ] **56.** The gate from the Sluiceworks to the Gutterlands has burst *(M10)*
-- [ ] **57.** The low road, `DGUT_A05` and `A09`, is flooded *(M8)*
-- [ ] **58.** Scavengers are hostile in the region where the Forebear killed them *(M5)*
-- [ ] **59.** `DMID_B01` and `DMID_A06`, under the fallen wall, can be crossed both ways *(M10)*
-- [ ] **60.** The gate between the Middens and the West Wall opens for anyone, with sparks, and leads to the right place *(M10)*
-- [ ] **61.** Snow in the Middens and on the West Wall looks right, and is thicker than in session 3. Take screenshots in both *(M10)*
-- [ ] **62.** Go on to the deep gate and finish again. No flood, fallen wall or burst gate blocks the way *(extra)*
+- [x] **54.** He starts in the east tower, in a wetter, greener world, with the same key on the wall *(M9)*
+- [x] **55.** Each place's own sound can still be heard under the wind and thunder *(M12)*
+- [x] **56.** The gate from the Sluiceworks to the Gutterlands has burst *(M10)*
+- [x] **57.** The low road, `DGUT_A05` and `A09`, is flooded *(M8)*
+- [x] **58.** Scavengers are hostile in the region where the Forebear killed them *(M5)*
+- [x] **59.** `DMID_B01` and `DMID_A06`, under the fallen wall, can be crossed both ways *(M10)*
+- [x] **60.** The gate between the Middens and the West Wall opens for anyone, with sparks, and leads to the right place *(M10)*
+- [x] **61.** Snow in the Middens and on the West Wall looks right, and is thicker than in session 3. Take screenshots in both *(M10)*
+- [x] **62.** Go on to the deep gate and finish again. No flood, fallen wall or burst gate blocks the way *(extra)*
 
 ### Session 6: Quick checks
 Use the spare slot from session 1. Commands are fine here. The last four are in Outskirts, where the campaigns no longer start, so they need another way in, such as a room warp.
 
-- [ ] **63.** `downstream_middens town`, `camp` and `ruin` each look different in `DMID_A04` *(M10)*
-- [ ] **64.** Turn off Downpour and The Watcher, and restart the game. Play the Heir in the Middens until the cycle ends. Nothing breaks, and it rains *(M10)*
-- [ ] **65.** `SU_C04` looks colder after `finished west`, and greener and wetter after `finished east` *(M3)*
-- [ ] **66.** In `SU_WALLTEST`, both ways up work: ropes through the gaps, and sails in the updrafts *(M4)*
-- [ ] **67.** Gliding down, diving and landing there feel right *(M4)*
-- [ ] **68.** Its pipe leads back to `SU_C04` *(M4)*
+- [x] **63.** `downstream_middens town`, `camp` and `ruin` each look different in `DMID_A04` *(M10)*
+- [x] **64.** Turn off Downpour and The Watcher, and restart the game. Play the Heir in the Middens until the cycle ends. Nothing breaks, and it rains *(M10)*
+- [x] **65.** `SU_C04` looks colder after `finished west`, and greener and wetter after `finished east` *(M3)*
+- [x] **66.** In `SU_WALLTEST`, both ways up work: ropes through the gaps, and sails in the updrafts *(M4)*
+- [x] **67.** Gliding down, diving and landing there feel right *(M4)*
+- [x] **68.** Its pipe leads back to `SU_C04` *(M4)*
+
+### Session 7: The new West Wall
+Added on December 24, 2026, for the 19 new rooms. Use a spare slot, and climb it as the Forebear, then go down as the west Heir. `downstream_forebear finished west` skips ahead to him.
+
+- [ ] **69.** From `DWWL_A01`, go inside by the door at the foot, and climb to `D04` without gear. Every pipe leads where it should, and it is harder than going outside *(M6)*
+- [ ] **70.** Climb `C02` with ropes, then with a sail in its two updrafts. What lies about there is enough *(M6)*
+- [ ] **71.** The same for `D02` and `E01`. `E01` is the only way up, so nobody should be stuck below it without gear for good *(M6)*
+- [ ] **72.** Vultures make the outside dangerous but not hopeless, and the red lizard in `D04` can be got past *(M6)*
+- [ ] **73.** The orb, `C06`, can be reached through the wall and left without gear, but not reached from the ledge at the bottom door even with it. Falling off kills, and its yellow lizards make it a risk worth thinking about *(M6)*
+- [ ] **74.** From `D05` upward there are clouds in the distance, and in the Crown they are below. They look right *(M6)*
+- [ ] **75.** Stay in the open in `E02` past the end of a cycle. No rain falls *(M6)*
+- [ ] **76.** West Heir: go from `DWWL_T01` to the Middens gate on foot. Every fall is one he can see or survive *(M6)*
+- [ ] **77.** He can reach 3 karma for that gate without starving *(M6)*
+- [ ] **78.** The three shelters are far enough apart to be hard, but fair *(M6)*
+- [ ] **79.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
+### Session 8: The new East Wall
+Added on December 24, 2026, for the 14 new rooms. Use a spare slot, and climb it as the Forebear, then go down as the east Heir. `downstream_forebear finished east` skips ahead to him.
+
+- [ ] **80.** From `DEWL_C01`, go inside and climb to `D04` without gear. Every pipe leads where it should, and it is harder than going outside *(M9)*
+- [ ] **81.** The coils kill at a touch, look live, and are easy to see before they matter *(M9)*
+- [ ] **82.** Jumps and falls in the weak gravity of `C04`, `D03` and `E03` feel right, and every fall is one that can be steered *(M9)*
+- [ ] **83.** Climb `C02` by its updrafts alone, then with ropes. What lies about there is enough *(M9)*
+- [ ] **84.** The same for `D02` and `E01`. `E01` is the only way up, so nobody should be stuck below it without gear for good *(M9)*
+- [ ] **85.** The ring, `C06`, can be flown up through and also crossed on foot from the walkway. The fallen piece can be climbed down to and back *(M9)*
+- [ ] **86.** Water falls off the weir, the gutters and the spouts, and looks right *(M9)*
+- [ ] **87.** From `D01` upward the clouds look right, and no rain falls in `E02` *(M9)*
+- [ ] **88.** East Heir: go from `DEWL_T01` to the Sluiceworks gate on foot. Every fall is one he can see or survive *(M9)*
+- [ ] **89.** The three shelters are far enough apart to be hard, but fair *(M9)*
+- [ ] **90.** `exceptionLog.txt` has no errors from Downstream *(extra)*
 
 ## Project layout
 

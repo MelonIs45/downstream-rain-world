@@ -58,7 +58,7 @@ internal static class WorldFiles
             "playerGuideOverseerSpawnChance: 0.0",
             $"Subregion: {region.Title}",
             $"proceduralMusicBank: {Sounds.DangerMusic[region.Code]}",
-        });
+        }.Concat(region.CloudsFrom is { } from && region.CloudsTo is { } to ? new[] { $"cloudsStart: {from}", $"cloudsEnd: {to}" } : new string[0]));
         WriteMap(region, folder, code);
     }
 

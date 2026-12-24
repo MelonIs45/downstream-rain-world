@@ -1,0 +1,11 @@
+Template: NONE
+DangerType: None
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 29
+Effects: Fog-0.2-20-20, 
+PlacedObjects: 
+AmbientSounds: OMNI><AM_IND-Utility02.ogg><830><650><0.18><1, 

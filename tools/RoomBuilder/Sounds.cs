@@ -28,7 +28,10 @@ internal static class Sounds
         [Scenery.Temple] = (("AM_SUB-MysticCave1", 0.32f), ("AM_SUB-BlankState", 0.3f)),
         [Scenery.Beyond] = (("AM_SUB-MysticCave1", 0.32f), ("AM_ENV-LightWind", 0.3f)),
         [Scenery.WestWall] = (("AM_ENV-NatWind", 0.45f), ("AM_ENV-LightWind", 0.4f)),
+        [Scenery.WestHeights] = (("AM_ENV-NatWind", 0.5f), ("AM_WIN-NiceWnd", 0.36f)),
+        [Scenery.WestHalls] = (("AM_IND-Utility02", 0.3f), ("AM_ENV-WallHum", 0.3f)),
         [Scenery.EastWall] = (("AM_WIN-NiceWnd", 0.42f), ("AM_ENV-LightWind", 0.36f)),
+        [Scenery.EastHeights] = (("AM_WIN-NiceWnd", 0.48f), ("AM_ENV-NatWind", 0.3f)),
         [Scenery.EastHalls] = (("AM_ENV-WallHum", 0.4f), ("AM_ENV-LightWind", 0.24f)),
     };
 

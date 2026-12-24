@@ -22,6 +22,8 @@ internal sealed class RegionPlan
     public List<(Layout Room, int X, int Y)> Rooms = new();
     /// <summary>Rooms that are a different shape in one timeline. The game keeps the old name for them, so anything it remembers about the room still counts.</summary>
     public List<(string Timeline, string Room, Layout Instead)> Changed = new();
+    /// <summary>For a region that reaches the clouds: how high they start, and where they are left behind. In pixels up the in-game map.</summary>
+    public int? CloudsFrom, CloudsTo;
     /// <summary>Lines for the CREATURES section. {0} stands for the number of the room's first den.</summary>
     public List<(string Timelines, string Room, string Spawns)> Creatures = new();
 
@@ -34,7 +36,7 @@ internal sealed class RegionPlan
 }
 
 /// <summary>
-/// Everything playable so far: the Gutterlands, the Middens, the first of the Sluiceworks and the Rootdeep, and the start of both walls, each with a stand-in tower on top.
+/// Everything playable so far: the Gutterlands, the Middens, the first of the Sluiceworks and the Rootdeep, the West Wall and the start of the East Wall. Both walls have a stand-in tower on top.
 /// </summary>
 internal static class Slice
 {
@@ -58,28 +60,7 @@ internal static class Slice
             EastWall.Region(eastGate),
             Middens.Region(middensGate, wallGate, deepwayGate),
             Rootdeep.Region(deepwayGate),
-            new()
-            {
-                Code = "DWWL",
-                Title = "West Wall",
-                TurnedRound = true,
-                Looks = new Look[]
-                {
-                    new("", 29, "Fog-0.3-20-20, Flies-0.1-20-20, "),
-                    new("-downstreamheirwest", 13, "Fog-0.4-20-20, Desaturation-0.2-20-20, ", Rain: Parts.LightRain, Cold: Parts.Creeping),
-                    new("-downstreamheireast", 14, "Fog-0.35-20-20, ", Cold: Parts.Deep),
-                },
-                Rooms = { (wallGate, 0, 0), (Foot(), 72, 0), (Climb(), 152, 40), (Shelter("dwwl_s01", "DWWL_B01"), 222, 40), (Tower(), 232, 92) },
-                Creatures =
-                {
-                    (Forebear, "DWWL_A01", "{0}-Blue"),
-                    (Forebear, "DWWL_B01", "{0}-Blue"),
-                    (HeirWest, "DWWL_A01", "{0}-White"),
-                    (HeirWest, "DWWL_B01", "{0}-White"),
-                    (HeirEast, "DWWL_A01", "{0}-Blue"),
-                    (HeirEast, "DWWL_B01", "{0}-Blue"),
-                },
-            },
+            WestWall.Region(wallGate),
         };
         foreach (RegionPlan region in regions.Where(r => r.TurnedRound)) TurnRound(region);
         foreach (RegionPlan region in regions) FaceShelters(region);
@@ -124,12 +105,6 @@ internal static class Slice
     internal static void Pole(Layout room, int x, int bottom, int top) => room.Fill(room.VerticalPole, x, bottom, x, top);
     internal static void Rail(Layout room, int left, int right, int y) => room.Fill(room.HorizontalPole, left, y, right, y);
 
-    /// <summary>Fruit hangs from whatever is overhead.</summary>
-    private static void Fruit(Layout room, params (int X, int Y)[] spots)
-    {
-        foreach ((int x, int y) in spots) room.Place("DangleFruit", x, y, "0~0~2~3");
-    }
-
     /// <summary>
     /// The door machinery needs this exact shape: a chamber, a short corridor, then the pipe. FaceShelters picks the side.
     /// The chamber stays put either way, so anything stored in it is still inside.
@@ -156,62 +131,6 @@ internal static class Slice
         room.AddPipe(PipeKind.Exit, rightRoom, 44, 8, 1, 0, 4);
         room.Cameras.Add((-220, -1));
         room.Soften(1);
-        return room;
-    }
-
-    /// <summary>The foot of the West Wall, open to the sky.</summary>
-    private static Layout Foot()
-    {
-        Layout room = Screens("dwwl_a01", 1, 1);
-        room.OpenBorder = true;
-        room.Fill(room.Solid, 4, 6, 45, 37, false);
-        room.Fill(room.Backing, 38, 6, 45, 37);
-        room.Ledge(18, 14, 30, 15).Block(38, 13, 45, 14).Block(38, 21, 45, 22).Block(0, 22, 9, 37);
-        Pole(room, 34, 6, 17);
-        Pole(room, 36, 13, 24);
-        room.Place("DownstreamTetherSpool", 24, 16);
-        // Practice before the wall: a seed by the door, and a gentle ride up to the first ledge. Falling only costs a few steps.
-        room.Place("DownstreamSailSeed", 9, 6);
-        room.PlaceUpdraft(12, 6, 17, 21);
-        room.Place("DownstreamSailSeed", 42, 23);
-        room.Hearth(20, 6, 0);
-        Fruit(room, (24, 11), (41, 18), (42, 10));
-        room.PlaceSpear(27, 16);
-        room.AddPipe(PipeKind.Exit, WallGate.ToUpperInvariant(), 3, 6, -1, 0, 4);
-        room.AddPipe(PipeKind.Exit, "DWWL_B01", 46, 23, 1, 0, 6);
-        room.AddPipe(PipeKind.Den, "", 46, 15, 1, 0, 5);
-        room.Soften(5);
-        return room;
-    }
-
-    /// <summary>Milestone 4's test wall, with a shelter in the nook and the tower above.</summary>
-    private static Layout Climb()
-    {
-        Layout room = WestWallTest.Build("dwwl_b01");
-        room.Pipes.Clear();
-        room.AddPipe(PipeKind.Exit, "DWWL_A01", 46, 6, 1, 0, 7);
-        room.AddPipe(PipeKind.Exit, "DWWL_S01", 57, 63, 1, 0, 6);
-        room.AddPipe(PipeKind.Exit, "DWWL_T01", 46, 103, 1, 0, 7);
-        room.AddPipe(PipeKind.Den, "", 46, 27, 1, 0, 6);
-        Fruit(room, (30, 57), (42, 21), (24, 97), (35, 37));
-        room.Hearth(52, 63, 0);
-        return room;
-    }
-
-    /// <summary>The stand-in for the west tower.</summary>
-    private static Layout Tower()
-    {
-        Layout room = Screens("dwwl_t01", 1, 1);
-        // The Heir starts here, and the game drops new players in at (15, 25). That is (52, 25) before the region is turned round.
-        room.Keep(52, 25);
-        room.Carve(8, 6, 53, 31).Block(29, 6, 38, 8).Block(8, 27, 20, 31).Block(47, 26, 53, 31).Block(44, 14, 53, 15);
-        Pole(room, 42, 6, 17);
-        room.Place("DownstreamBeacon", 33, 9);
-        room.Place("DownstreamKeyPainting", 33, 16);
-        room.Place("DownstreamSailSeed", 49, 16);
-        Fruit(room, (22, 28), (45, 28));
-        room.AddPipe(PipeKind.Exit, "DWWL_B01", 7, 6, -1, 0, 6);
-        room.Soften(5);
         return room;
     }
 }

@@ -10,8 +10,8 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ## Where things stand
 
-- **Version 0.12.0 is built, installed and pushed, but nothing since 0.6.0 has been tested properly.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the room changes below. Session 1 of the playtest checklist, on history, passed on December 24. Sessions 2 and 3, the west Forebear and west Heir (checks 9 to 42), passed the same day on another PC, except that check 23, the error log, was skipped for session 2. That PC had the latest version of the repository. On GitHub that was `a6a1ab7`. It doesn't include the audit fixes, the real creature routes or the new room shapes. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
-- **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 4 West Wall rooms and 8 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
+- **Version 0.12.0 is built, installed and pushed, and the whole playtest checklist passed on December 24, 2026, apart from the error log.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the room changes below. Session 1, on history, was played on this PC. Sessions 2 to 6 were played on another one. Sessions 2 and 3, the west Forebear and west Heir, were most likely on `a6a1ab7`, which was GitHub's latest then and has none of the audit fixes, creature routes or new room shapes. Sessions 4 to 6 came after `ea148c7` was pushed, which has them all, but nobody confirmed that PC was updated. Check 23, the error log, was skipped for session 2 and has no result for the others. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 23 West Wall rooms and 22 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
 - **0.6.0 added** the first part of the Middens, with a gate on each side, a toll and a merchant. Colours now change bit by bit, from the brown of Garbage Wastes at the start to the dusty colours of the wall.
@@ -23,21 +23,38 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 - **0.11.0 added** the start of milestone 11: cling resin for bare walls, which leaves handholds for the Heir, and the rimecoat, a lizard that hides under the snow. A script has tried both in the real game.
 - **0.12.0 added** the start of milestone 12: background sounds for each kind of place and future, and danger music, which was silent before.
 
-- **Since 0.12.0, with the version number unchanged:** creatures have real routes through every room, at every water level. Before this they had none, so nothing travelled between rooms out of sight, and flooding a dry room could stop it from ever loading. **Expect more creatures on the move, and judge the difficulty again.** This was findings 1 and 2 of `AUDIT.md`. Findings 3 to 7 are fixed and installed as well, but **never seen in the game**: the ending without Downpour, a key and history that stay put, newcomers in emptied dens, gate costs on the Heir's map, and the rimecoat's voice.
+- **Since 0.12.0, with the version number unchanged:** creatures have real routes through every room, at every water level. Before this they had none, so nothing travelled between rooms out of sight, and flooding a dry room could stop it from ever loading. **Expect more creatures on the move, and judge the difficulty again.** This was findings 1 and 2 of `AUDIT.md`. Findings 3 to 7 are fixed and installed as well, but **nobody has checked them by name in the game**: the ending without Downpour, a key and history that stay put, newcomers in emptied dens, gate costs on the Heir's map, and the rimecoat's voice.
 
 ### What was being worked on
 
-The first piece of milestone 12, sound, is finished as 0.12.0. A muted script saw two rooms' sounds and danger music play in the real game, but nobody has judged how it sounds. No code is half-written. The rest of milestone 12 is art, songs, scenes, menu art and the balance pass, and most of it needs the 193 missing rooms.
+**The rest of the West Wall, on December 24.** All 23 rooms are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the way through them under milestone 6, and session 7 of the checklist is for them.
+
+- **The scripts are done with it.** Creatures have routes through every room, all 12 tests pass, and every room loads in the real game for both slugcats in both futures.
+- **The clouds work.** `view@` pictures show thick cloud from `D05` and `D01`, and clear sky above it from `E01` up. If they need changing, use `CloudsFrom` and `CloudsTo` in `WestWall.cs`.
+- **The open rooms from `C02` up have no floor on purpose,** the orb room `C06` included. Only ledges at the doors are left, and what has to be walked across. Falling past them kills. It was asked for, and the game's own Wall is the same.
+- **The outside is meant to be the main way up, for the view, and the inside the harder one.** So the inside is dark, holds dropwigs, spiders and centipedes, and has little food and no ropes or sails. The middle shelter, `S02`, is on the outside climb `C02`. Whether it really plays harder is for session 7 to say.
+- **`check_rooms.py` was too generous, then too strict.** It counted sloped ceilings as footing. It now doesn't, and knows wall jumps instead. That found three corners in the new rooms that were too far to jump, now fixed with poles. It still complains about one step in `DEWL_A01`, 4 tiles up from a pole, which has been climbed in the game.
+
+**The rest of the East Wall, later the same day.** All 22 rooms are written, drawn, installed and pushed as well, and not played either. The way through them is under milestone 9, and session 8 is for them.
+
+- **It follows the West Wall's rules:** three shelters, no floors in the open rooms from `C01` up, outside for the view and inside for the challenge. Nobody asked for that on this side by name, so check it is wanted.
+- **What makes it different** is that this side still works. Outside it is climbed by updraft more than by rope, with water running off everything. Inside it is lit, with live coils and weak gravity.
+- **Coils are the game's own `ZapCoil`.** Only the top and bottom of a wide one kill, or the sides of a tall one, so build them longer than they are thick. `check_rooms.py` knows this and won't count one as footing. Anything alive dies on them, lizards included, so some may be found dead in `C03`.
+- **Running water is tile code 8,** from `Falls` in a layout. The game draws it down to whatever is below.
+- **The thin wall along the sky** in `DEWL_A02` and `DEWL_B01` is gone.
+- **The scripts are done with it as well.** Every room has routes and loads in the real game in every era, and all 12 tests pass. `view@` pictures show the coils, falling water, reservoir and clouds working.
 
 ### Next, in this order
 
-1. **Look again at what changed after sessions 2 and 3 were played.** That is the fixes for findings 3 to 7 (`AUDIT.md` says what each one changed), and checks 16, 27, 30 to 32, 34 and 40 to 42, because of the creature routes, the deep gate's loading and the new shapes of `DMID_B02`, `DMID_C02` and `DROT_E01`. The smaller mistakes in `AUDIT.md`'s tables are still open.
-2. **Carry on with the playtest checklist in `OUTLINE.md`, from session 4.** Don't play it on `a6a1ab7`: opening the sluice there can leave the player stuck in a pipe (finding 1). Restart both campaigns first, because rooms have changed shape since older saves.
-3. **No new rooms until that checklist is done.** After that, 193 of 255 are left. The West Wall (4 of 25) and the East Wall (8 of 25) were suggested first. The Cable Canopy and the Twin Spires haven't been started.
+1. **Play session 7, the West Wall.** On another PC, pull and install first.
+2. **Play session 8, the East Wall.**
+3. **Build the missing rooms.** 155 of 250 are left. The Cable Canopy and the Twin Spires haven't been started, and are what the two walls lead to.
+4. **When someone is next in the game, look at what the checklist didn't cover.** That is the ending with Downpour off, the key staying the same after a death before the first sleep, rimecoats in dens the Forebear emptied, gate costs on the Heir's map, the rimecoat's voice, and the new shapes of `DMID_B02` and `DMID_C02`.
+5. **Fix the smaller mistakes in `AUDIT.md`'s tables.** They are still open.
 
 ### Room changes made on December 24
 
-None of these has been seen in the game by a person yet, so look at them during the playtest.
+Sessions 4 to 6 of the playtest pass through most of these, and nothing was reported wrong. Nobody has commented on the shapes themselves.
 
 - **No more plank floors across the join between two screens.** `DROT_E01`, `DROT_A01`, `DMID_B02`, `DMID_C02`, `DSLU_B01`, `DSLU_C02` and `DGUT_A09` were reshaped instead. The passage narrows where the screens meet, there is rock a few tiles under the gap, and the way on is off its end or down a pole. `check_rooms.py` now also checks the longest fall at the lowest water the sluice can leave.
 - **No more holes just past the side of a screen.** The one in `DMID_A06` is at x=61 in both versions, well inside the first screen. The same fault was in `DGUT_A06`, `DGUT_B02` and `DGUT_A09`, and is fixed there too. `check_rooms.py` now looks for it within 5 tiles of a join.
@@ -48,10 +65,9 @@ None of these has been seen in the game by a person yet, so look at them during 
 - **From the stand-in towers, the Heir's first gate costs 3 karma. Check he can't get stuck there.** The plan was a first gate that costs 1, at the Twin Spires, but those aren't built. It applies on both sides: `GATE_DMID_DWWL` in the west and `GATE_DSLU_DEWL` in the east.
   - He starts at karma 1, so he needs two good sleeps in a row, at 3 food each.
   - The West Wall is the tight one: 9 fruit, one shelter and two white lizard dens. A fruit takes 2 to 3 cycles to grow back. On paper that is enough, and on December 24 the west Heir got through without commands. The East Wall has 29 fruit and two shelters.
-  - It is number 27 on the checklist, which passed in the west before creatures had real routes. The east side hasn't been tried. If he can get stuck, that is a bug, but ask before making the gate cheaper.
+  - It is number 27 on the checklist, which passed in the west, most likely before creatures had real routes. The east Heir also finished his campaign, in session 5, but nobody noted how hard his first gate was. If he can get stuck, that is a bug, but ask before making the gate cheaper.
 - **Rain couldn't kill in the open from 0.4.0 until 0.10.0, so earlier difficulty testing doesn't count.** Every one of the mod's rooms asked for a strength of exactly 0.5, and it has to be above that. That includes the playthrough of 0.5.1.
 - **Resin lying in grass in a dark room is only partly visible.** Not fixed.
-- **Never seen in the game:** how readable the painted symbols are, whether there is time to swim out of the deep gate's flood, and the credits and statistics screens after the ending.
 - **The map in `map/` is from 0.9.0,** so it still shows the Middens and the West Wall the wrong way round. Remake it only when asked.
 
 ## Audit
@@ -146,6 +162,7 @@ Run these from the project folder.
 | Check every room | `python tools/check_rooms.py <work folder>`, then a region such as `dmid` to check only that |
 | Work out creatures' routes, with the game closed | `python tools/bake_rooms.py <steamapps folder> <work folder>`. It does the rooms that need it, or name some, or say `all`. The top of that file says what to build first |
 | Check in the real game that every room's routes fit, at every water level | `python tools/playtest/run.py <steamapps folder> <output folder> paths heirpaths` |
+| Take a picture of every screen of a room in the real game | `python tools/playtest/run.py <steamapps folder> <output folder> view@DWWL_E02`, or `heirview@` or `heireastview@` for the Heir |
 | Redraw the region map | `python tools/region_map.py` |
 | Make the zoomable map of every room, with the game closed (about 2 minutes) | `python tools/map/build_map.py <steamapps folder>`, then open `map/index.html`. The result is in the repository, so commit it only now and then: each new version can add up to 250 MB |
 
@@ -168,7 +185,7 @@ In the game, Dev Console has:
 
 - `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
 - `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, by RoomBuilder or `tools/bake_rooms.py`, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
-- `tools/RoomBuilder/`: `Gutterlands.cs`, `Middens.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
+- `tools/RoomBuilder/`: `Gutterlands.cs`, `Middens.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs`, `WestWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
 
 A Forebear's history goes through three stages: **recording** in his own save, so dying undoes it, **locked** in the save slot when he lights the lamp, and **inherited** when an Heir's campaign starts. An Heir never sees a newer history until his campaign is restarted.
 
@@ -196,6 +213,7 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 
 ## Things that didn't work
 
+- **The same floating slab for every step of a climb.** The West Wall's three tall climbs were drawn that way first, and it was noticed at once. Give each climb its own kind of footing.
 - **Copying Garbage Wastes closely, and big caves with ledges floating in them.** Both were played in 0.5.1 and rejected. Compare new rooms with the game's own first.
 - **A palette for each part of a region.** Replaced by one long blend.
 - **Plank floors to stop blind falls.** They looked unnatural and blocked a drop people wanted to take. Reshape the room instead.
@@ -208,6 +226,8 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 
 ## Things that cost time to find out
 
+- **After an install, the game stops at a box asking to reapply the mods** the next time it starts, and waits for a click. In-game tests hung there until the script learned to skip it. If you see it yourself, press OK.
+- **Draw rooms in one Rained run at a time.** Each takes about 10 GB of memory, and two at once nearly used up 32 GB.
 - **PowerShell ignores case in variable names,** so `$K` and `$k` are the same. This broke several tests.
 - **`check_rooms.py` should only complain about `su_walltest: not rendered`.** That room was never redrawn.
 - **Have Steam running for in-game tests and the map.** Without it the game can't see Workshop mods, and rebuilds its `mergedmods` folder without them or our regions. `run.py` puts that folder back, but `build_map.py` doesn't. Starting the game through Steam and reapplying mods also mends it.

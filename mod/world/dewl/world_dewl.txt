@@ -4,8 +4,22 @@ DEWL_A01 : DEWL_A02, DEWL_A03, GATE_DSLU_DEWL
 DEWL_A03 : DEWL_A04, DEWL_A01
 DEWL_A02 : DEWL_B01, DEWL_A04, DEWL_S01, DEWL_A01
 DEWL_A04 : DEWL_B01, DEWL_A02, DEWL_A03
-DEWL_B01 : DEWL_T01, DEWL_S02, DEWL_A02, DEWL_A04
-DEWL_T01 : DEWL_B01
+DEWL_B01 : DEWL_C01, DEWL_S02, DEWL_A02, DEWL_A04
+DEWL_C01 : DEWL_C02, DEWL_C03, DEWL_B01
+DEWL_C02 : DEWL_C05, DEWL_C04, DEWL_C01
+DEWL_C03 : DEWL_C04, DEWL_C01
+DEWL_C04 : DEWL_C05, DEWL_C02, DEWL_C03
+DEWL_C05 : DEWL_D01, DEWL_C06, DEWL_C02, DEWL_C04
+DEWL_C06 : DEWL_D01, DEWL_C05
+DEWL_D01 : DEWL_D02, DEWL_D03, DEWL_C06, DEWL_C05
+DEWL_D02 : DEWL_D04, DEWL_D01
+DEWL_D03 : DEWL_D04, DEWL_D01
+DEWL_D04 : DEWL_E01, DEWL_D02, DEWL_D03
+DEWL_E01 : DEWL_E02, DEWL_E03, DEWL_D04
+DEWL_E03 : DEWL_E02, DEWL_E01
+DEWL_E02 : DEWL_T01, DEWL_S03, DEWL_E01, DEWL_E03
+DEWL_T01 : DEWL_E02
+DEWL_S03 : DEWL_E02 : SHELTER
 DEWL_S01 : DEWL_A02 : SHELTER
 DEWL_S02 : DEWL_B01 : SHELTER
 END ROOMS
@@ -16,15 +30,40 @@ CREATURES
 (DownstreamForebear)DEWL_A03 : 2-Mouse-3
 (DownstreamForebear)DEWL_A04 : 3-Blue
 (DownstreamForebear)DEWL_B01 : 4-Cyan
+(DownstreamForebear)DEWL_C01 : 3-Blue-2
+(DownstreamForebear)DEWL_C02 : 3-CicadaA-2
+(DownstreamForebear)DEWL_C05 : 4-Cyan
+(DownstreamForebear)DEWL_C06 : 2-CicadaB-3
+(DownstreamForebear)DEWL_D01 : 4-White
+(DownstreamForebear)DEWL_D02 : 2-CicadaB-2
+(DownstreamForebear)DEWL_D03 : 2-Bro
+(DownstreamForebear)DEWL_D04 : 3-Salamander-2
+(DownstreamForebear)OFFSCREEN : 0-Vulture-2
 (DownstreamHeirWest)DEWL_A01 : 3-Blue
 (DownstreamHeirWest)DEWL_A03 : 2-White
 (DownstreamHeirWest)DEWL_A04 : 3-Mouse
 (DownstreamHeirWest)DEWL_B01 : 4-Blue
+(DownstreamHeirWest)DEWL_C01 : 3-White
+(DownstreamHeirWest)DEWL_C05 : 4-White-2
+(DownstreamHeirWest)DEWL_C06 : 2-CicadaB
+(DownstreamHeirWest)DEWL_D01 : 4-White
+(DownstreamHeirWest)DEWL_D03 : 2-Bro
+(DownstreamHeirWest)DEWL_D04 : 3-Salamander
+(DownstreamHeirWest)OFFSCREEN : 0-Vulture-1
 (DownstreamHeirEast)DEWL_A01 : 3-Blue-2
 (DownstreamHeirEast)DEWL_A02 : 4-CicadaA
 (DownstreamHeirEast)DEWL_A03 : 2-Mouse-2
 (DownstreamHeirEast)DEWL_A04 : 3-Blue
 (DownstreamHeirEast)DEWL_B01 : 4-Cyan
+(DownstreamHeirEast)DEWL_C01 : 3-Blue-2
+(DownstreamHeirEast)DEWL_C02 : 3-CicadaA-2
+(DownstreamHeirEast)DEWL_C05 : 4-Cyan-2
+(DownstreamHeirEast)DEWL_C06 : 2-CicadaB-3
+(DownstreamHeirEast)DEWL_D01 : 4-White-2
+(DownstreamHeirEast)DEWL_D02 : 2-CicadaB
+(DownstreamHeirEast)DEWL_D03 : 2-Bro-2
+(DownstreamHeirEast)DEWL_D04 : 3-Salamander-3
+(DownstreamHeirEast)OFFSCREEN : 0-Vulture-2
 END CREATURES
 
 BAT MIGRATION BLOCKAGES

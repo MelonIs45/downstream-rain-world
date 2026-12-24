@@ -21,6 +21,8 @@ internal sealed record Style
     public bool Signs = true;
     /// <summary>For places far under the ground: the back wall has no holes in it, because there is no sky to see.</summary>
     public bool Sealed;
+    /// <summary>For places over the clouds: no towers in the distance, so that the game's own view shows.</summary>
+    public bool ClearSky;
     /// <summary>Whether any sunlight falls in.</summary>
     public bool Sunlit = true;
     /// <summary>Effect, strength from 0 to 100, layers, colour if it has one, and where it grows.</summary>
@@ -281,6 +283,29 @@ internal static class Scenery
         },
     };
 
+    /// <summary>The same, up in the clouds and over them.</summary>
+    public static readonly Style WestHeights = WestWall with { ClearSky = true };
+
+    /// <summary>Behind it: pipes, frames and dead machines in the dark, a little warmer than outside.</summary>
+    public static readonly Style WestHalls = WestWall with
+    {
+        Walls = new[] { "BigMetal", "SuperStructure", "Random Machines", "Dense Pipes", "Standard" },
+        Back = new[] { "Dense Pipes", "Random Machines", "BigMetal", "Standard" },
+        Sealed = true,
+        Sunlit = false,
+        Landmarks = new[] { ("Big Fan", 3, 3, 1, 1), ("Giant Screw", 4, 4, 1, 1), ("Piston Head", 4, 5, 1, 2), ("machine box B", 3, 3, 1, 1), ("Crossbox B", 4, 4, 1, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 85, "All", null, Where.Everywhere),
+            ("Erode", 25, "All", null, Where.Everywhere),
+            ("Rubble", 35, "1+2", null, Where.Floors),
+            ("Wires", 45, "2+3", null, Where.Ceilings),
+            ("Chains", 25, "2+3", null, Where.Ceilings),
+            ("Melt", 20, "All", null, Where.Everywhere),
+        },
+    };
+
     /// <summary>The side that still works: clean panels and tiles, streaked where the water runs, with moss along the gutters.</summary>
     public static readonly Style EastWall = new()
     {
@@ -300,6 +325,8 @@ internal static class Scenery
     };
 
     /// <summary>Behind it: halls that somebody still sweeps, with no holes in the walls.</summary>
+    public static readonly Style EastHeights = EastWall with { ClearSky = true };
+
     public static readonly Style EastHalls = EastWall with
     {
         Walls = new[] { "Tiled Stone", "Standard", "SuperStructure" },
@@ -332,7 +359,7 @@ internal static class Scenery
                 {
                     // The room itself counts up from the bottom left.
                     int x = column - Left, y = room.Height - 1 - (row - Top);
-                    char shape = layer == 0 ? Front(room, x, y) : (style.Sealed && layer == 2) || (style.Heaped ? HeapedBehind(room, x, y, layer) : Behind(room, x, y, layer)) ? '1' : '0';
+                    char shape = layer == 0 ? Front(room, x, y) : (style.Sealed && layer == 2) || (style.Heaped ? HeapedBehind(room, x, y, layer) : Behind(room, x, y, layer, style.ClearSky)) ? '1' : '0';
                     geometry[layer].Append(shape);
                     materials[layer].Append(shape == '0' ? '.' : (char)('a' + Array.IndexOf(names, layer == 0 && style.Skin.Length > 0 && DepthInside(room, x, y) <= 3 ? Pick(style.Skin, x, y, 7) : Pick(choices, x, y, layer))));
                 }
@@ -461,7 +488,7 @@ internal static class Scenery
     }
 
     /// <summary>The two layers behind: pillars and beams with panels missing, so the sky shows through in places.</summary>
-    private static bool Behind(Layout room, int x, int y, int layer)
+    private static bool Behind(Layout room, int x, int y, int layer, bool clear)
     {
         if (Layout.At(room.Solid, x, y))
         {
@@ -472,7 +499,7 @@ internal static class Scenery
         if (!backed)
         {
             // Open sky: only distant towers, and only in the farthest layer.
-            if (layer == 1) return false;
+            if (layer == 1 || clear) return false;
             int tower = Floor(x, 9), height = 14 + Hash(tower, room.Name.Length, 2) % 22, width = 3 + Hash(tower, 3, 3) % 3;
             // Each one narrows towards the top, and about one in three is missing.
             if (y > height * 2 / 3) width -= 1 + Hash(tower, 9, 4) % 2;

@@ -5,3 +5,5 @@ overseersMax: 0
 playerGuideOverseerSpawnChance: 0.0
 Subregion: East Wall
 proceduralMusicBank: cc
+cloudsStart: 10500
+cloudsEnd: 22500

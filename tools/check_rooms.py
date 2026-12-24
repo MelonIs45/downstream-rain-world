@@ -8,6 +8,11 @@ root = os.path.join(os.path.dirname(__file__), "..", "mod", "world")
 work, problems, rooms = sys.argv[1], [], {}
 regions = [r.lower() for r in sys.argv[2:]] or ["dewl", "dgut", "dmid", "drot", "dslu", "dwwl", "walltest"]
 
+# On the open wall: rooms with a long way to fall, rooms that can only be climbed with gear, and the first ones built, which are checked by playing them.
+OPEN_WALLS = {"dewl_b01", "dewl_c01", "dewl_c05", "dewl_c06", "dewl_d01", "dewl_e02", "dwwl_c01", "dwwl_c05", "dwwl_c06", "dwwl_d01", "dwwl_d04"}
+GEAR = {"dewl_c02", "dewl_d02", "dewl_e01", "dwwl_c02", "dwwl_d02", "dwwl_e01"}
+OLD_WALLS = {"dewl_a02", "dwwl_a01", "dwwl_b01", "dwwl_t01"}
+
 def load(path):
     lines = open(path, encoding="utf-8").read().replace("\r\n", "\n").replace("\r", "\n").split("\n")
     size = next(l for l in lines if re.match(r"^\d+\*\d+", l))
@@ -15,7 +20,7 @@ def load(path):
     tiles = [t.split(",") for t in max(lines, key=lambda l: l.count("|")).strip().rstrip("|").split("|")]
     return width, height, tiles
 
-def simple(tile): return tile[0], frozenset(a for a in tile[1:] if a != "6")
+def simple(tile): return tile[0], frozenset(a for a in tile[1:] if a not in ("6", "8"))
 
 files = [f for f in glob.glob(root + "/*/*.txt") if re.search("|".join(regions), os.path.basename(f)) and re.search(r"rooms|gates", os.path.dirname(f)) and "_settings" not in f]
 def check(path):
@@ -68,30 +73,71 @@ def check(path):
     for m in mouths:
         if m not in seen: problems.append(f"{name}: pipe at {m} can't be reached")
     # Could a slugcat get from every pipe to every other with no gear? Deliberately a poor jumper: 3 tiles up and 6 across.
-    # The wall rooms are left out, because they are meant to need ropes or sails.
-    if name.startswith(("dewl", "dgut", "dmid", "drot", "dslu")) and name != "dewl_a02":
+    # The climbs are meant to need ropes or sails, so there he has as many of both as he likes. The oldest wall rooms are left out.
+    climb_room = name in GEAR
+    if name.startswith(("dewl", "dgut", "dmid", "drot", "dslu", "dwwl")) and name not in OLD_WALLS:
         water = int(open(path).read().split("\n")[1].split("|")[1])
         free = lambda x, y: at(x, y)[0] not in "1"
+        # Touching a live coil kills: the top and bottom of a wide one, or the sides of a tall one.
+        flat, upright = set(), set()
+        for l, b, w, h in re.findall(r"ZapCoil><([\d.]+)><([\d.]+)><(\d+)~(\d+)", open(path[:-4] + "_settings.txt").read()):
+            xs, ys = range(int(float(l)) // 20, (int(float(l)) + int(w)) // 20 + 1), range(int(float(b)) // 20, (int(float(b)) + int(h)) // 20 + 1)
+            (flat if len(xs) > len(ys) else upright).update((x, y) for x in xs for y in ys)
         def holds(x, y):
+            if (x, y-1) in flat or (x-1, y) in upright or (x+1, y) in upright: return False
             tile = at(x, y)
             if not free(x, y): return False
             tight = (not free(x-1, y) and not free(x+1, y)) or (not free(x, y-1) and not free(x, y+1))
-            return tile[0] in "24" or "1" in tile[1:] or "2" in tile[1:] or not free(x, y-1) or at(x, y-1)[0] == "3" or y <= water or tight
+            # Below the bottom of the room there is nothing to stand on.
+            return tile[0] == "4" or "1" in tile[1:] or "2" in tile[1:] or (y > 0 and not free(x, y-1)) or at(x, y-1)[0] == "3" or y <= water or tight
         def moves(start):
-            x0, y0 = start
+            """Where he can get to in one go. A spot with a third number is a wall he has jumped at, on his left (-1) or his right (1)."""
+            x0, y0 = start[:2]
+            wall = start[2] if len(start) == 3 else 0
             if y0 + 3 <= water:
                 # Everything within reach is under water too, so swimming one tile at a time gets to all of it, and much sooner.
                 for s in ((x0+1,y0),(x0-1,y0),(x0,y0+1),(x0,y0-1)):
                     if free(*s): yield s
                 return
-            seen_air, air = {start}, deque([start])
+            seen_air, air = {(x0, y0)}, deque([(x0, y0)])
             while air:
                 x, y = air.popleft()
-                if (x, y) != start and holds(x, y): yield (x, y)
+                if (x, y) != (x0, y0) and holds(x, y): yield (x, y)
+                # A wall jump only goes away from the wall, and gains less. So he can go up between two walls, but not up one.
+                for side in (1, -1):
+                    if side != wall and not free(x + side, y) and (x + side, y) not in upright: yield (x, y, side)
                 for nx, ny in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
                     if (nx, ny) in seen_air or not free(nx, ny): continue
-                    if ny > y0 + 3 or abs(nx - x0) > 6 + max(0, y0 - ny) // 2: continue
+                    if ny > y0 + (2 if wall else 3) or abs(nx - x0) > 6 + max(0, y0 - ny) // 2 or (nx - x0) * wall > 0: continue
                     seen_air.add((nx, ny)); air.append((nx, ny))
+            if climb_room and not wall: yield from climbs(x0, y0)
+        drafts = [(int(float(l)) // 20, int(float(b)) // 20, (int(float(l)) + int(w)) // 20, (int(float(b)) + int(h)) // 20)
+                  for l, b, w, h in re.findall(r"DownstreamUpdraft><([\d.]+)><([\d.]+)><(\d+)~(\d+)", open(path[:-4] + "_settings.txt").read())] if climb_room else []
+        def climbs(x0, y0):
+            """Where a rope or a sail could take him from here."""
+            if free(x0, y0-1): return
+            # A rope thrown straight up has to bite something within 38 tiles. He can step off it 3 tiles to either side.
+            top = y0
+            while top < height and free(x0, top): top += 1
+            if top < height and top - y0 <= 38:
+                for y in range(y0, top):
+                    for side in (1, -1):
+                        for i in range(1, 4):
+                            if not free(x0 + side * i, y): break
+                            if holds(x0 + side * i, y): yield (x0 + side * i, y)
+            # A sail falls 1 tile for every 2 across, and an updraft it passes through carries it to the top of that one.
+            starts, used = [(x0, y0 + 2)], set()
+            while starts:
+                sx, sy = starts.pop()
+                air, seen_glide = deque([(sx, sy)]), {(sx, sy)}
+                while air:
+                    x, y = air.popleft()
+                    if holds(x, y): yield (x, y)
+                    for i, (l, b, r, t) in enumerate(drafts):
+                        if i not in used and l <= x <= r and b <= y <= t: used.add(i); starts.append(((l + r) // 2, t))
+                    for nx, ny in ((x+1,y),(x-1,y),(x,y-1)):
+                        if (nx, ny) in seen_glide or not free(nx, ny) or abs(nx - sx) > 2 * (sy - ny) + 3: continue
+                        seen_glide.add((nx, ny)); air.append((nx, ny))
         if not re.search(r"_s\d", name):
             # Pipes to other rooms open near the edge of the screen, so it is clear they lead off it.
             for m in mouths:
@@ -126,8 +172,9 @@ def check(path):
                 for x in range(edge - 5, edge + 5):
                     for y in range(2, height - 1):
                         if free(x, y) and free(x, y-1) and all(free(x+i, y+1) and not free(x+i, y) and not free(x+i, y-1) for i in (-1, 1)): problems.append(f"{name}: the hole at {x},{y} is just out of sight of the screen beside it")
-            # Out on the open wall there is always a long way to fall.
-            if hidden and name != "dewl_b01": problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
+            # Out on the open wall there is always a long way to fall. In weak gravity falls are slow enough to see where they end and steer.
+            floaty = "ZeroG-" in open(path[:-4] + "_settings.txt").read()
+            if hidden and name not in OPEN_WALLS and not climb_room and not floaty: problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
         cache = {}
         def reach(m):
             done, queue = {m}, deque([m])
@@ -137,9 +184,9 @@ def check(path):
                 for s in cache[spot]:
                     if s not in done: done.add(s); queue.append(s)
             return done
-        # Creatures mostly don't jump, so what they stand on or climb has to touch all the way from their hole to a pipe.
+        # Creatures mostly don't jump, so what they stand on or climb has to touch all the way from their hole to a pipe. What lives on the climbs can walk up walls.
         for m in mouths:
-            if "4" in at(*ends[m])[1:] or m[1] <= water or at(m[0], m[1]-1)[0] != "1": continue
+            if climb_room or "4" in at(*ends[m])[1:] or m[1] <= water or at(m[0], m[1]-1)[0] != "1": continue
             joined, queue = {m}, deque([m])
             while queue:
                 x, y = queue.popleft()
@@ -157,7 +204,7 @@ def check(path):
             for m in ways:
                 got = reach(m)
                 for other in ways:
-                    if other not in got: problems.append(f"{name}: no way on foot from pipe {m} to pipe {other}{depth}")
+                    if other not in got: problems.append(f"{name}: no way {"even with gear" if climb_room else "on foot"} from pipe {m} to pipe {other}{depth}")
             # Anywhere he can fall into, he should be able to climb out of. Follow the moves backwards from one pipe.
             everywhere, back = reach(ways[0]), {}
             for spot in everywhere:
@@ -166,7 +213,7 @@ def check(path):
             while queue:
                 for s in back.get(queue.popleft(), []):
                     if s not in out: out.add(s); queue.append(s)
-            trapped = sorted(everywhere - out)
+            trapped = sorted(s for s in everywhere - out if len(s) == 2)
             if trapped: problems.append(f"{name}: {len(trapped)} spots with no way out{depth}, such as {trapped[:4]}")
     # Every era has settings of its own, and the Heir's can hold more.
     placed, weak = set(), []
@@ -182,7 +229,7 @@ def check(path):
         if kind == "DownstreamScavengerPainting":
             if at(x, y)[0] != "1": problems.append(f"{name}: a painting at {x},{y} hangs in the air")
             continue
-        if kind not in ("DownstreamUpdraft", "DownstreamSluiceWater", "DownstreamCold") and (at(x, y)[0] == "1" or (x, y) not in seen): problems.append(f"{name}: {kind} at {x},{y} is stuck")
+        if kind not in ("ZapCoil", "DownstreamUpdraft", "DownstreamSluiceWater", "DownstreamCold") and (at(x, y)[0] == "1" or (x, y) not in seen): problems.append(f"{name}: {kind} at {x},{y} is stuck")
         if kind.startswith("DownstreamS") or kind.startswith("DownstreamT") or kind in ("DownstreamBeacon", "DownstreamClingResin"):
             if at(x, y-1)[0] not in "12": problems.append(f"{name}: {kind} at {x},{y} is floating")
         if kind == "DownstreamHearth" and at(x, y-3)[0] not in "12": problems.append(f"{name}: the lantern at {x},{y} has nothing to stand on")

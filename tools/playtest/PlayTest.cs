@@ -46,6 +46,8 @@ sealed class PlayTest : BaseUnityPlugin
         On.PlayerProgression.DeleteSaveFile += (_, _) => { };
         On.PlayerProgression.RecreateSaveFile += (_, _) => { };
         On.Options.Save += (_, _) => { };
+        // After an install the game stops at a box that asks to reapply the mods, and nobody is here to press it.
+        On.Menu.InitializationScreen.Update += (o, s) => { foreach (ModManager.Mod m in ModManager.InstalledMods) m.checksumChanged = false; o(s); };
         On.RainWorld.LoadSetupValues += (o, d) =>
         {
             var setup = o(false);
@@ -88,7 +90,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 
     Type T(string name) => mod.GetType("Downstream." + name, true);
@@ -323,7 +325,13 @@ sealed class PlayTest : BaseUnityPlugin
     {
         keys = Keys();
         while (game.Players.Count == 0 || !(game.Players[0].realizedCreature is Player p && p.room != null && p.room.ReadyForPlayer) || game.cameras[0].room != game.Players[0].realizedCreature.room) yield return 0;
-        for (int i = 0; i < 60; i++) yield return 0;
+        // Players start at 15, 25, which is open sky in some rooms. Pictures don't need them to land.
+        var first = (Player)game.Players[0].realizedCreature; Vector2 start = first.mainBodyChunk.pos;
+        for (int i = 0; i < 60; i++)
+        {
+            if (scene.EndsWith("view")) foreach (BodyChunk chunk in first.bodyChunks) { chunk.pos = chunk.lastPos = start; chunk.vel = default; }
+            yield return 0;
+        }
     }
 
     IEnumerator Forebear(RainWorldGame game)
@@ -425,6 +433,26 @@ sealed class PlayTest : BaseUnityPlugin
     }
 
     // Where the room's own resin ends up, and what it looks like there.
+    // Takes a picture of every screen of a room, holding the player in the middle of each.
+    IEnumerator View(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room;
+        Say($"{room.abstractRoom.name}: danger {room.roomSettings.DangerType}, background {room.updateList.OfType<BackgroundScene>().FirstOrDefault()?.GetType().Name ?? "none"}, {room.cameraPositions.Length} screens");
+        for (int screen = 0; screen < room.cameraPositions.Length; screen++)
+        {
+            Vector2 middle = room.cameraPositions[screen] + new Vector2(700f, 400f), best = middle; float nearest = float.MaxValue;
+            for (int x = 1; x < room.TileWidth - 1; x++) for (int y = 1; y < room.TileHeight - 1; y++)
+                if (!room.GetTile(x, y).Solid && Vector2.Distance(room.MiddleOfTile(x, y), middle) is var far && far < nearest) { nearest = far; best = room.MiddleOfTile(x, y); }
+            for (int i = 0; i < 80; i++)
+            {
+                foreach (BodyChunk chunk in p.bodyChunks) { chunk.pos = chunk.lastPos = best; chunk.vel = default; }
+                yield return null;
+            }
+            Say($"screen {screen + 1}: showing {game.cameras[0].currentCameraPosition + 1}, scene height {room.updateList.OfType<BackgroundScene>().FirstOrDefault()?.RoomToWorldPos(room.cameraPositions[screen]).y ?? 0f:0}"); Shot("screen" + (screen + 1));
+        }
+    }
+
     IEnumerator Look(RainWorldGame game)
     {
         foreach (int _ in Ready(game)) yield return null;

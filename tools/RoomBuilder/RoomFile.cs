@@ -47,7 +47,7 @@ internal static class RoomFile
         File.WriteAllText(path, string.Join("\r\n", new[]
         {
             "Template: NONE",
-            room.Shelter || room.Gate || room.Dry ? "DangerType: None" : look.Floods ? "DangerType: FloodAndRain" : "DangerType: Rain",
+            room.Shelter || room.Gate || room.Dry || (room.AboveRain && look.Suffix == "") ? "DangerType: None" : look.Floods ? "DangerType: FloodAndRain" : "DangerType: Rain",
             $"RainIntensity: {look.Rain.ToString(CultureInfo.InvariantCulture)}",
             "CeilingDrips: 0",
             "Clouds: 0.2",
@@ -93,6 +93,6 @@ internal static class RoomFile
         if (room.Solid[x, y]) return "1";
         // Rained keeps a pole that crosses a slope, so the walls have to as well.
         if (room.Slope[x, y] && !room.VerticalPole[x, y] && !room.HorizontalPole[x, y]) return "2";
-        return (room.Slope[x, y] ? "2" : room.Thin[x, y] ? "3" : "0") + (room.VerticalPole[x, y] ? ",1" : "") + (room.HorizontalPole[x, y] ? ",2" : "") + (room.Backing[x, y] ? ",6" : "");
+        return (room.Slope[x, y] ? "2" : room.Thin[x, y] ? "3" : "0") + (room.VerticalPole[x, y] ? ",1" : "") + (room.HorizontalPole[x, y] ? ",2" : "") + (room.Backing[x, y] ? ",6" : "") + (room.Falls.Contains((x, y)) ? ",8" : "");
     }
 }

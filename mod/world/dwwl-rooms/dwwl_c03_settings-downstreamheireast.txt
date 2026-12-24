@@ -1,0 +1,12 @@
+Template: NONE
+DangerType: Rain
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 14
+FadePalette: 10, 0.5, 0.5, 0.5, 0.5
+Effects: Fog-0.25-20-20, 
+PlacedObjects: DownstreamClingResin><2350><1010><, DangleFruit><1510><930><0~0~2~3, 
+AmbientSounds: OMNI><AM_IND-Utility02.ogg><830><650><0.3><1, OMNI><AM_RAIN-QuietThunder.ogg><830><590><0.26><1, 

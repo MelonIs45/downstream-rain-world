@@ -1,0 +1,11 @@
+Template: NONE
+DangerType: None
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 29
+Effects: Fog-0.2-20-20, 
+PlacedObjects: DownstreamClingResin><990><670><, DownstreamTetherSpool><190><290><, DangleFruit><630><230><0~0~2~3, DangleFruit><670><950><0~0~2~3, 
+AmbientSounds: OMNI><AM_IND-Utility02.ogg><830><650><0.3><1, OMNI><AM_ENV-WallHum.ogg><830><590><0.3><1, 

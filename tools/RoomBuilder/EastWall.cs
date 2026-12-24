@@ -1,18 +1,26 @@
 using System.Linq;
 using static Downstream.RoomBuilder.Parts;
 using static Downstream.RoomBuilder.Slice;
+using static Downstream.RoomBuilder.WestWall;
 
 namespace Downstream.RoomBuilder;
 
 /// <summary>
-/// The East Wall: the side of the iterator that still works. 6 rooms and 2 shelters so far, out of about 25, with a stand-in tower on top.
-///   Outside: A01 runoff, A02 downpipes, B01 gutters. Ropes, or a sail in the updrafts.
-///   Inside: A01, A03 lamp gallery, A04 lift shaft, B01. Longer, but all of it on foot.
-/// The two meet halfway up (A02 and A04), so either can be left for the other.
+/// The East Wall: the side of the iterator that still works. 22 rooms in four bands, with a stand-in tower on top.
+///   Foot: A01 runoff, then A02 downpipes outside, or A03 lamp gallery and A04 lift shaft inside. B01 gutters is where they meet.
+///   Shed: C01 weir, then C02 the long glide outside, or C03 switch room and C04 coil shaft inside. C05 aqueduct, and C06 the ring out over the drop.
+///   Cloudline: D01 rain steps, then D02 spouts outside, or D03 pumps inside. They come into D04 reservoir from opposite ends.
+///   Crown: E01 vent stack, which has to be climbed with gear, E03 conduit, E02 signal deck, T01 tower. No rain gets this high.
+/// The outside is the way most people should go. It is a wall for flying up: warm air comes off it all the way, and ropes are for when that goes wrong.
+/// The inside needs no gear but is the harder way. It is lit and level, and still switched on: coils that kill at a touch, and weak gravity.
+/// From C01 up the open rooms have no floor. Shelters: S01 off the downpipes, S02 off the gutters and S03 at the top.
+/// Later gates: the Cable Canopy's belongs at C06, and the Twin Spires' at E02.
 /// The iterator is further east, so the wall is on the right and the sky on the left.
 /// </summary>
 internal static class EastWall
 {
+    private const string Clouds = "AboveCloudsView-1-20-20, ", WeakGravity = "ZeroG-0.6-20-20, ZeroGSpecks-0.15-20-20, ";
+
     public static RegionPlan Region(Layout sluiceworksGate)
     {
         var region = new RegionPlan
@@ -20,6 +28,8 @@ internal static class EastWall
             Code = "DEWL",
             Title = "East Wall",
             Style = Scenery.EastWall,
+            CloudsFrom = 10500,
+            CloudsTo = 22500,
             Looks = new Look[]
             {
                 new("", 29, "Fog-0.2-20-20, ", null, (5, 3)),
@@ -28,14 +38,21 @@ internal static class EastWall
             },
             Rooms =
             {
-                (sluiceworksGate, 0, 0), (A01(), 106, 2), (A03(), 252, -8), (A02(), 212, 78), (A04(), 360, 58), (B01(), 290, 184), (T01(), 312, 252),
+                (sluiceworksGate, 0, 0), (A01(), 106, 2), (A03(), 252, -8), (A02(), 212, 78), (A04(), 360, 58), (B01(), 290, 184),
+                (C01(), 300, 246), (C02(), 250, 364), (C03(), 442, 250), (C04(), 420, 330), (C05(), 340, 502), (C06(), 196, 520),
+                (D01(), 330, 600), (D02(), 290, 718), (D03(), 420, 670), (D04(), 350, 856),
+                (E01(), 310, 974), (E03(), 400, 970), (E02(), 330, 1074), (T01(), 300, 1120), (Shelter("dewl_s03", "DEWL_E02"), 430, 1074),
                 (Shelter("dewl_s01", "DEWL_A02"), 286, 78), (Shelter("dewl_s02", "DEWL_B01"), 396, 190),
             },
         };
         // Dark enough for the lantern mice to light it, wherever there are any. Their glow, and how dark the game thinks a room is, both come
         // from the palette, and the game's own mouse rooms use 10, which is as dark as it gets.
         region.Districts.Add((Scenery.EastHalls, region.Looks.Select(look => look.Suffix == "-downstreamheirwest" ? look : look with { Along = 10, Blend = 0.5f }).ToArray(), new[] { "dewl_a03" }));
-        region.Districts.Add((Scenery.EastHalls, region.Looks, new[] { "dewl_a04", "dewl_t01", "dewl_s01", "dewl_s02" }));
+        region.Districts.Add((Scenery.EastHalls, region.Looks, new[] { "dewl_a04", "dewl_c03", "dewl_d04", "dewl_t01", "dewl_s01", "dewl_s02", "dewl_s03" }));
+        Look[] With(string more) => region.Looks.Select(look => look with { Effects = look.Effects + more }).ToArray();
+        region.Districts.Add((Scenery.EastHalls, With(WeakGravity), new[] { "dewl_c04", "dewl_d03", "dewl_e03" }));
+        region.Districts.Add((Scenery.EastHeights, With(Clouds), new[] { "dewl_d01", "dewl_d02", "dewl_e01", "dewl_e02" }));
+        region.Districts.Add((Scenery.EastHeights, region.Looks, new[] { "dewl_c01", "dewl_c02", "dewl_c05", "dewl_c06" }));
 
         foreach ((Layout room, _, _) in region.Rooms)
             if (!room.Gate && !room.Shelter) room.Tidy();
@@ -44,9 +61,15 @@ internal static class EastWall
         {
             foreach ((string room, string spawns) in creatures) region.Creatures.Add((timelines, room, spawns));
         }
-        Live(Forebear, ("DEWL_A01", "{0}-Blue"), ("DEWL_A02", "{0}-CicadaA-2"), ("DEWL_A03", "{0}-Mouse-3"), ("DEWL_A04", "{0}-Blue"), ("DEWL_B01", "{0}-Cyan"));
-        Live(HeirWest, ("DEWL_A01", "{0}-Blue"), ("DEWL_A03", "{0}-White"), ("DEWL_A04", "{0}-Mouse"), ("DEWL_B01", "{0}-Blue"));
-        Live(HeirEast, ("DEWL_A01", "{0}-Blue-2"), ("DEWL_A02", "{0}-CicadaA"), ("DEWL_A03", "{0}-Mouse-2"), ("DEWL_A04", "{0}-Blue"), ("DEWL_B01", "{0}-Cyan"));
+        Live(Forebear, ("DEWL_A01", "{0}-Blue"), ("DEWL_A02", "{0}-CicadaA-2"), ("DEWL_A03", "{0}-Mouse-3"), ("DEWL_A04", "{0}-Blue"), ("DEWL_B01", "{0}-Cyan"),
+            ("DEWL_C01", "{0}-Blue-2"), ("DEWL_C02", "{0}-CicadaA-2"), ("DEWL_C05", "{0}-Cyan"), ("DEWL_C06", "{0}-CicadaB-3"), ("DEWL_D01", "{0}-White"),
+            ("DEWL_D02", "{0}-CicadaB-2"), ("DEWL_D03", "{0}-Bro"), ("DEWL_D04", "{0}-Salamander-2"), ("OFFSCREEN", "0-Vulture-2"));
+        Live(HeirWest, ("DEWL_A01", "{0}-Blue"), ("DEWL_A03", "{0}-White"), ("DEWL_A04", "{0}-Mouse"), ("DEWL_B01", "{0}-Blue"),
+            ("DEWL_C01", "{0}-White"), ("DEWL_C05", "{0}-White-2"), ("DEWL_C06", "{0}-CicadaB"), ("DEWL_D01", "{0}-White"), ("DEWL_D03", "{0}-Bro"),
+            ("DEWL_D04", "{0}-Salamander"), ("OFFSCREEN", "0-Vulture-1"));
+        Live(HeirEast, ("DEWL_A01", "{0}-Blue-2"), ("DEWL_A02", "{0}-CicadaA"), ("DEWL_A03", "{0}-Mouse-2"), ("DEWL_A04", "{0}-Blue"), ("DEWL_B01", "{0}-Cyan"),
+            ("DEWL_C01", "{0}-Blue-2"), ("DEWL_C02", "{0}-CicadaA-2"), ("DEWL_C05", "{0}-Cyan-2"), ("DEWL_C06", "{0}-CicadaB-3"), ("DEWL_D01", "{0}-White-2"),
+            ("DEWL_D02", "{0}-CicadaB"), ("DEWL_D03", "{0}-Bro-2"), ("DEWL_D04", "{0}-Salamander-3"), ("OFFSCREEN", "0-Vulture-2"));
         return region;
     }
 
@@ -89,7 +112,7 @@ internal static class EastWall
         var room = new Layout("dewl_a02", 68, 114) { OpenBorder = true };
         room.Block(0, 0, 67, 113);
         room.Cameras.AddRange(new[] { (-20, -20), (-20, 740), (-20, 1500) });
-        room.Fill(room.Solid, 2, 6, 47, 113, false);
+        room.Fill(room.Solid, 0, 6, 47, 113, false);
         // A buttress at the foot, which is where the pipe from below comes out.
         room.Block(0, 6, 3, 30).Block(4, 13, 11, 26).Block(12, 13, 13, 20);
         room.Fill(room.Backing, 4, 6, 11, 12);
@@ -202,7 +225,7 @@ internal static class EastWall
     {
         Layout room = Screens("dewl_b01", 2, 2);
         room.OpenBorder = true;
-        room.Fill(room.Solid, 2, 8, 127, 75, false);
+        room.Fill(room.Solid, 0, 8, 127, 75, false);
         room.Block(0, 8, 3, 34).Block(4, 14, 14, 28).Block(15, 14, 17, 21);
         room.Fill(room.Backing, 4, 8, 14, 13);
         // The steps.
@@ -226,7 +249,7 @@ internal static class EastWall
         Exit(room, "DEWL_S02", 131, 38, 1, 0);
         room.Carve(115, 63, 117, 71);
         Pole(room, 116, 57, 71);
-        Exit(room, "DEWL_T01", 116, 71, 0, 1);
+        Exit(room, "DEWL_C01", 116, 71, 0, 1);
         Den(room, 122, 57, 1, 0);
         Gear(room, "SailSeed", 24, 8);
         Gear(room, "TetherSpool", 66, 20);
@@ -247,6 +270,470 @@ internal static class EastWall
         return room;
     }
 
+    // --- Shed: where the water goes over the edge, and there stops being a floor ---
+
+    /// <summary>A coil, still live. Its top and bottom kill if it is wide, and its sides if it is tall. In full gravity it cuts out for a moment now and then.</summary>
+    private static void Coil(Layout room, int left, int bottom, int right, int top)
+    {
+        room.Block(left, bottom, right, top);
+        room.PlaceArea("ZapCoil", left, bottom, right, top);
+    }
+
+    private static void Falls(Layout room, int left, int right, int y)
+    {
+        for (int x = left; x <= right; x++) room.Falls.Add((x, y));
+    }
+
+    /// <summary>Something to hook a rope on, just above a step and in the gap between it and the wall, so it can be climbed past.</summary>
+    private static void Bracket(Layout room, int wall, int step) => room.Block(wall - 1, step + 5, wall, step + 6);
+
+    /// <summary>Weir: one long channel out from the wall, spilling off the end.</summary>
+    private static Layout C01()
+    {
+        Layout room = Screens("dewl_c01", 2, 1);
+        room.OpenBorder = true;
+        Open(room, 0, 0, 88, 37);
+        room.Block(30, 9, 88, 10).Block(30, 11, 31, 12).Block(74, 5, 88, 8).Block(80, 0, 88, 4);
+        Falls(room, 27, 29, 10);
+        // A roof over part of it, on posts.
+        room.Ledge(44, 23, 62, 24);
+        Pole(room, 47, 11, 22);
+        Pole(room, 59, 11, 22);
+        room.Block(68, 28, 88, 37);
+        Panel(room, 80, 11, 88, 27);
+        room.Carve(89, 11, 131, 17).Block(106, 17, 113, 17);
+        Chute(room, "DEWL_C02", 76, 28, 11);
+        Drop(room, "DEWL_B01", 98, 11);
+        Exit(room, "DEWL_C03", 131, 11, 1, 0);
+        Den(room, 118, 11, 0, -1);
+        Gear(room, "SailSeed", 36, 11);
+        Gear(room, "TetherSpool", 84, 11);
+        Gear(room, "TetherSpool", 85, 11);
+        Spear(room, 66, 11);
+        room.Fruit((52, 18), (84, 20), (104, 14));
+        room.Soften(3);
+        return room;
+    }
+
+    /// <summary>The long glide: five screens of warm air. Each updraft stops short of the next, so every step has to be flown to.</summary>
+    private static Layout C02()
+    {
+        Layout room = Tall("dewl_c02", 5);
+        Sheer(room, 34, 47, 189);
+        foreach ((int bottom, int top) in new[] { (8, 36), (42, 58), (66, 80), (94, 112), (118, 142), (148, 167) }) Panel(room, 42, bottom, 47, top);
+        // A gutter, a vent hood, a spout, another hood, a cistern hung clear of the wall, and a deck.
+        room.Block(30, 38, 44, 39).Block(30, 40, 31, 40);
+        Falls(room, 28, 29, 39);
+        Slab(room, 34, 59, 44, 63, 3);
+        room.Block(22, 82, 44, 84).Block(20, 81, 21, 86);
+        Falls(room, 17, 19, 83);
+        Slab(room, 36, 113, 44, 116, 3);
+        room.Block(12, 124, 24, 126).Block(13, 118, 23, 123).Block(16, 116, 20, 117);
+        Rail(room, 25, 47, 125);
+        room.Block(24, 145, 44, 146).Block(30, 142, 40, 144);
+        foreach (int step in new[] { 39, 63, 84, 116, 146 }) Bracket(room, 47, step);
+        room.Carve(48, 85, 63, 90);
+        room.Block(28, 168, 47, 189);
+        Chute(room, "DEWL_C05", 42, 168, 147);
+        Drop(room, "DEWL_C01", 40, 8);
+        Exit(room, "DEWL_C04", 63, 85, 1, 0);
+        Den(room, 47, 30, 1, 0);
+        room.PlaceUpdraft(20, 0, 26, 50);
+        room.PlaceUpdraft(8, 20, 14, 92);
+        room.PlaceUpdraft(28, 85, 34, 134);
+        room.PlaceUpdraft(4, 110, 9, 160);
+        Gear(room, "SailSeed", 37, 8);
+        Gear(room, "SailSeed", 38, 8);
+        Gear(room, "TetherSpool", 44, 8);
+        Gear(room, "TetherSpool", 45, 8);
+        Gear(room, "SailSeed", 35, 40);
+        Gear(room, "TetherSpool", 42, 40);
+        Gear(room, "SailSeed", 58, 85);
+        Gear(room, "SailSeed", 59, 85);
+        Gear(room, "TetherSpool", 54, 85);
+        Gear(room, "TetherSpool", 55, 85);
+        Gear(room, "SailSeed", 18, 127);
+        Gear(room, "TetherSpool", 34, 147);
+        Spear(room, 42, 8);
+        Spear(room, 61, 85);
+        room.Fruit((38, 30), (54, 88), (30, 76), (18, 110), (35, 138));
+        room.Soften(3);
+        return room;
+    }
+
+    /// <summary>Switch room: one straight hall with live strips across the floor, and a gallery over the middle of it.</summary>
+    private static Layout C03()
+    {
+        Layout room = Screens("dewl_c03", 2, 1);
+        room.Carve(4, 8, 131, 14).Carve(44, 21, 100, 27);
+        foreach (int x in new[] { 34, 58, 84, 106 }) room.Block(x, 13, x + 3, 14);
+        room.Carve(50, 15, 54, 20).Carve(90, 15, 94, 20);
+        Pole(room, 52, 8, 24);
+        Pole(room, 92, 8, 24);
+        foreach (int x in new[] { 22, 66, 77, 112 }) Coil(room, x, 6, x + 3, 7);
+        Coil(room, 70, 15, 76, 16);
+        Coil(room, 48, 15, 49, 20);
+        Coil(room, 95, 15, 96, 20);
+        Coil(room, 70, 19, 73, 20);
+        Exit(room, "DEWL_C01", 4, 8, -1, 0);
+        Chute(room, "DEWL_C04", 124, 15, 8);
+        Spear(room, 86, 21);
+        Gear(room, "ClingResin", 60, 21);
+        room.Fruit((82, 24), (30, 12));
+        room.Soften(2);
+        return room;
+    }
+
+    /// <summary>Coil shaft: hardly any weight in here, so every jump goes further than it should, and half of every landing is live.</summary>
+    private static Layout C04()
+    {
+        Layout room = Screens("dewl_c04", 1, 3);
+        room.Carve(22, 8, 45, 104);
+        foreach (int y in new[] { 19, 47, 76 })
+        {
+            room.Block(36, y, 45, y + 1);
+            Coil(room, 41, y, 44, y + 1);
+            Pole(room, 37, y + 2, y + 17);
+        }
+        foreach (int y in new[] { 33, 62, 90 })
+        {
+            room.Block(22, y, 31, y + 1);
+            Coil(room, 24, y, 27, y + 1);
+            Pole(room, 30, y + 2, y == 90 ? 100 : y + 16);
+        }
+        Pole(room, 35, 8, 22);
+        Coil(room, 46, 53, 47, 71);
+        Coil(room, 20, 39, 21, 56);
+        Coil(room, 20, 73, 21, 86);
+        room.Carve(4, 64, 21, 69);
+        Exit(room, "DEWL_C02", 4, 64, -1, 0);
+        Drop(room, "DEWL_C03", 32, 8);
+        Chute(room, "DEWL_C05", 30, 105, 92);
+        room.Fruit((10, 67));
+        room.Soften(1);
+        return room;
+    }
+
+    /// <summary>Aqueduct: two channels, one over the other. The lower one runs right across the open to the ring, or it did.</summary>
+    private static Layout C05()
+    {
+        Layout room = Screens("dewl_c05", 2, 2);
+        room.OpenBorder = true;
+        Sheer(room, 62, 84, 75);
+        foreach ((int bottom, int top) in new[] { (8, 24), (30, 47), (52, 66) }) Panel(room, 76, bottom, 84, top);
+        room.Block(13, 27, 84, 29);
+        // Arches under it, with nothing left for them to stand on.
+        foreach (int x in new[] { 18, 40, 56 }) for (int i = 0; i < 4; i++) room.Block(x - 3 + i, 26 - i, x + 5 - i, 26 - i);
+        Open(room, 29, 23, 33, 29);
+        Falls(room, 30, 32, 28);
+        room.Carve(67, 27, 69, 29);
+        Pole(room, 68, 8, 33);
+        room.Block(58, 49, 84, 51).Block(58, 52, 59, 52);
+        Falls(room, 55, 57, 50);
+        Pole(room, 54, 30, 55);
+        // The far end, where the ring's own walkway starts.
+        room.Block(0, 18, 12, 50).Block(0, 14, 7, 17).Carve(4, 30, 12, 36);
+        // Three halls behind the wall, straight over one another.
+        room.Carve(85, 8, 126, 13).Carve(85, 30, 126, 35).Carve(85, 52, 126, 57).Carve(116, 14, 117, 29).Carve(93, 36, 94, 51);
+        Pole(room, 117, 8, 32);
+        Pole(room, 93, 30, 54);
+        Coil(room, 94, 6, 97, 7);
+        Coil(room, 107, 6, 110, 7);
+        Coil(room, 103, 28, 106, 29);
+        Drop(room, "DEWL_C02", 74, 8);
+        Drop(room, "DEWL_C04", 122, 8);
+        Exit(room, "DEWL_C06", 4, 30, -1, 0);
+        Chute(room, "DEWL_D01", 106, 58, 52);
+        Den(room, 126, 30, 1, 0);
+        room.PlaceUpdraft(42, 30, 49, 66);
+        Gear(room, "SailSeed", 46, 30);
+        Gear(room, "SailSeed", 70, 8);
+        Gear(room, "TetherSpool", 64, 52);
+        Spear(room, 80, 30);
+        room.Fruit((62, 40), (74, 20), (9, 33), (80, 44));
+        room.Soften(3);
+        return room;
+    }
+
+    /// <summary>
+    /// The ring: part of something that turned, once, and the one thing on this side that has come down. Two pieces are gone from it and warm air goes
+    /// straight up through the gaps, so it can be flown through. One of them fell as far as the wall and stuck there, under the walkway.
+    /// Rails run in from the rim to a hub, and squidcadas have it.
+    /// </summary>
+    private static Layout C06()
+    {
+        Layout room = Screens("dewl_c06", 2, 3);
+        room.OpenBorder = true;
+        Open(room, 0, 0, 107, 113);
+        const int X = 58, Y = 58;
+        Disc(room, room.Solid, X, Y, 31);
+        Disc(room, room.Solid, X, Y, 27, false);
+        // The breaks are ragged: each row stops somewhere a little different.
+        for (int y = 24; y <= 44; y++) Open(room, 67 + y * 5 % 4, y, 80 - y * 3 % 5 / 2, y);
+        for (int y = 74; y <= 92; y++) Open(room, 68 + y * 3 % 5, y, 80 - y * 7 % 4, y);
+        // The piece that stuck.
+        for (int x = 86; x <= 107; x++)
+            for (int y = 28; y <= 43; y++)
+                if ((x - 84) * (x - 84) + (y - 62) * (y - 62) is <= 31 * 31 and > 27 * 27) room.Block(x, y, x, y);
+        room.Block(105, 36, 107, 42).Block(100, 34, 107, 40);
+        Disc(room, room.Solid, X, Y, 6);
+        Disc(room, room.Backing, X, Y, 2);
+        // The walkway in from the wall, through the rim.
+        room.Block(84, 54, 107, 56).Block(96, 50, 107, 53).Block(102, 44, 107, 49);
+        Open(room, 84, 57, 91, 62);
+        Rail(room, 65, 83, 57);
+        Rail(room, 30, 51, 58);
+        Pole(room, 66, 44, 66);
+        Pole(room, 50, 44, 66);
+        // A hatch down to it.
+        Open(room, 90, 54, 91, 56);
+        Pole(room, 91, 36, 59);
+        Pole(room, X, 30, 51);
+        Open(room, X - 1, 84, X + 1, 90);
+        // What it hangs from.
+        room.Block(38, 102, 68, 113).Block(44, 99, 50, 101);
+        Pole(room, 47, 88, 98);
+        Chute(room, "DEWL_D01", X, 102, 65);
+        room.Carve(108, 57, 131, 63);
+        Exit(room, "DEWL_C05", 131, 57, 1, 0);
+        Den(room, 120, 57, 0, -1);
+        room.PlaceUpdraft(71, 0, 78, 100);
+        Gear(room, "SailSeed", 88, 57);
+        Gear(room, "SailSeed", 56, 32);
+        Gear(room, "TetherSpool", 60, 66);
+        Gear(room, "ClingResin", 95, 40);
+        Spear(room, 62, 32);
+        Spear(room, 97, 42);
+        room.Fruit((57, 50), (50, 82), (42, 78), (112, 60), (64, 98));
+        room.Soften(2);
+        return room;
+    }
+
+    // --- Cloudline: the thick of the rain ---
+
+    /// <summary>Rain steps: three basins, each one filling the next.</summary>
+    private static Layout D01()
+    {
+        Layout room = Screens("dewl_d01", 2, 1);
+        room.OpenBorder = true;
+        Open(room, 0, 0, 84, 37);
+        room.Block(60, 10, 84, 11).Block(62, 12, 63, 12).Block(66, 8, 84, 9).Block(74, 0, 84, 7);
+        room.Block(38, 7, 56, 8).Block(38, 9, 39, 9).Block(43, 5, 51, 6);
+        room.Block(12, 5, 34, 6).Block(12, 7, 13, 7).Block(17, 0, 25, 4);
+        Falls(room, 57, 59, 10);
+        Falls(room, 35, 37, 7);
+        Falls(room, 9, 11, 5);
+        // A long hood keeps the worst of it off the last one.
+        Slab(room, 10, 19, 34, 25, 2);
+        Pole(room, 16, 7, 18);
+        Pole(room, 30, 7, 22);
+        room.Block(64, 29, 84, 37);
+        Panel(room, 78, 12, 84, 28);
+        room.Carve(85, 13, 131, 19).Block(104, 19, 112, 19);
+        Drop(room, "DEWL_C06", 21, 7);
+        Drop(room, "DEWL_C05", 96, 13);
+        Exit(room, "DEWL_D03", 131, 13, 1, 0);
+        Chute(room, "DEWL_D02", 72, 29, 12);
+        Den(room, 118, 13, 0, -1);
+        Gear(room, "TetherSpool", 80, 13);
+        Gear(room, "TetherSpool", 81, 13);
+        Gear(room, "SailSeed", 48, 10);
+        Spear(room, 28, 7);
+        room.Fruit((24, 12), (80, 22), (100, 16));
+        room.Soften(3);
+        return room;
+    }
+
+    /// <summary>Spouts: everything the cloud leaves on the wall comes out here. The warm air is further out than below, and the water falls between.</summary>
+    private static Layout D02()
+    {
+        Layout room = Tall("dewl_d02", 5);
+        Sheer(room, 36, 47, 189);
+        foreach ((int bottom, int top) in new[] { (8, 30), (38, 56), (66, 84), (95, 110), (120, 138), (148, 167) }) Panel(room, 41, bottom, 47, top);
+        room.Block(26, 33, 44, 34).Block(24, 31, 25, 36);
+        Falls(room, 21, 23, 33);
+        // A bowl, a long beam with a tank slung under it, a hood and a deck.
+        for (int x = 32; x <= 44; x++) room.Block(x, 57 + (x - 38) * (x - 38) / 12, x, 61);
+        room.Block(32, 62, 33, 62);
+        room.Block(18, 87, 44, 88).Block(20, 77, 27, 84).Block(22, 85, 22, 86).Block(25, 85, 25, 86);
+        Falls(room, 15, 17, 87);
+        Slab(room, 36, 112, 44, 115, 3);
+        room.Block(26, 144, 44, 145).Block(26, 146, 27, 146).Block(32, 140, 42, 143);
+        Falls(room, 23, 25, 145);
+        foreach (int step in new[] { 34, 61, 88, 115, 145 }) Bracket(room, 47, step);
+        room.Carve(48, 89, 60, 94);
+        room.Block(24, 168, 47, 189);
+        Chute(room, "DEWL_D04", 42, 168, 146);
+        Drop(room, "DEWL_D01", 42, 8);
+        Den(room, 60, 89, 1, 0);
+        room.PlaceUpdraft(12, 0, 18, 46);
+        room.PlaceUpdraft(26, 35, 31, 72);
+        room.PlaceUpdraft(6, 40, 11, 98);
+        room.PlaceUpdraft(26, 89, 32, 126);
+        room.PlaceUpdraft(14, 96, 20, 156);
+        Gear(room, "SailSeed", 39, 8);
+        Gear(room, "SailSeed", 40, 8);
+        Gear(room, "TetherSpool", 44, 8);
+        Gear(room, "TetherSpool", 45, 8);
+        Gear(room, "SailSeed", 38, 62);
+        Gear(room, "TetherSpool", 41, 62);
+        Gear(room, "SailSeed", 54, 89);
+        Gear(room, "SailSeed", 55, 89);
+        Gear(room, "TetherSpool", 52, 89);
+        Gear(room, "TetherSpool", 34, 146);
+        Spear(room, 57, 89);
+        room.Fruit((34, 26), (38, 50), (52, 92), (24, 72), (30, 138));
+        room.Soften(3);
+        return room;
+    }
+
+    /// <summary>Pumps: four cylinders the size of rooms, stopped at different heights. Whatever has got in from the iterator has room to spread out here.</summary>
+    private static Layout D03()
+    {
+        Layout room = Screens("dewl_d03", 2, 2);
+        room.Carve(6, 8, 129, 66).Carve(4, 8, 5, 13);
+        room.Block(20, 8, 34, 30).Block(46, 8, 60, 44).Block(76, 24, 90, 66).Block(100, 8, 114, 36);
+        // The rods they ran on.
+        room.Block(24, 50, 30, 66).Block(50, 60, 56, 66).Block(80, 18, 86, 23).Block(118, 44, 124, 66);
+        Pole(room, 19, 8, 33);
+        Pole(room, 35, 8, 33);
+        Pole(room, 45, 8, 47);
+        Pole(room, 61, 8, 47);
+        Pole(room, 99, 8, 39);
+        Pole(room, 115, 8, 39);
+        Rail(room, 57, 75, 50);
+        Exit(room, "DEWL_D01", 4, 8, -1, 0);
+        Chute(room, "DEWL_D04", 107, 67, 37);
+        Den(room, 129, 8, 1, 0);
+        Gear(room, "ClingResin", 122, 8);
+        Spear(room, 68, 8);
+        room.Fruit((27, 46), (70, 60), (121, 40));
+        room.Soften(3);
+        return room;
+    }
+
+    /// <summary>Reservoir: all the water that hasn't gone over the side yet. The ways in are at opposite ends, and the way on is over the middle.</summary>
+    private static Layout D04()
+    {
+        Layout room = Screens("dewl_d04", 2, 2);
+        room.Carve(35, 8, 103, 60).Carve(4, 40, 34, 46).Carve(104, 40, 131, 46);
+        room.WaterLevel = 36;
+        room.Block(66, 8, 72, 30).Block(62, 31, 76, 38);
+        for (int i = 0; i < 5; i++) room.Block(35, 56 + i, 39 - i, 56 + i).Block(99 + i, 56 + i, 103, 56 + i).Block(35, 8, 43 - i * 2, 8 + i).Block(95 + i * 2, 8, 103, 8 + i);
+        // Baffles, half under water.
+        room.Block(49, 20, 51, 34).Block(87, 20, 89, 34);
+        Pole(room, 36, 30, 44);
+        Pole(room, 102, 30, 44);
+        Falls(room, 54, 56, 60);
+        Falls(room, 82, 84, 60);
+        Exit(room, "DEWL_D02", 4, 40, -1, 0);
+        Exit(room, "DEWL_D03", 131, 40, 1, 0);
+        Chute(room, "DEWL_E01", 69, 61, 39);
+        Den(room, 103, 16, 1, 0);
+        Gear(room, "TetherSpool", 64, 39);
+        Gear(room, "TetherSpool", 65, 39);
+        Gear(room, "SailSeed", 74, 39);
+        Spear(room, 16, 40);
+        room.Fruit((12, 44), (28, 44), (112, 44), (46, 54));
+        room.Soften(3);
+        return room;
+    }
+
+    // --- Crown: over the clouds, where the warm air comes out ---
+
+    /// <summary>Vent stack: chimneys, one over the other. Nobody gets up here on foot.</summary>
+    private static Layout E01()
+    {
+        Layout room = Tall("dewl_e01", 4);
+        room.AboveRain = true;
+        Sheer(room, 26, 41, 151);
+        foreach ((int bottom, int top) in new[] { (8, 32), (40, 62), (74, 94), (102, 131) }) Panel(room, 35, bottom, 41, top);
+        // Each vent flares at the mouth. They get narrower on the way up.
+        room.Block(16, 34, 38, 35).Block(19, 30, 34, 33).Block(22, 22, 31, 29);
+        room.Block(26, 65, 38, 66).Block(29, 58, 37, 64);
+        room.Block(18, 97, 38, 98).Block(21, 94, 33, 96).Block(24, 86, 30, 93);
+        room.Block(25, 115, 38, 116).Block(29, 111, 36, 114);
+        foreach (int step in new[] { 35, 66, 98, 116 }) Bracket(room, 41, step);
+        room.Block(22, 132, 41, 151);
+        room.Carve(42, 67, 63, 72);
+        Chute(room, "DEWL_E02", 34, 132, 117);
+        Drop(room, "DEWL_D04", 32, 8);
+        Exit(room, "DEWL_E03", 63, 67, 1, 0);
+        room.PlaceUpdraft(8, 0, 14, 48);
+        room.PlaceUpdraft(18, 36, 24, 78);
+        room.PlaceUpdraft(8, 50, 13, 110);
+        room.PlaceUpdraft(19, 99, 23, 128);
+        Gear(room, "SailSeed", 29, 8);
+        Gear(room, "SailSeed", 30, 8);
+        Gear(room, "TetherSpool", 38, 8);
+        Gear(room, "TetherSpool", 39, 8);
+        Gear(room, "SailSeed", 30, 67);
+        Gear(room, "TetherSpool", 48, 67);
+        Gear(room, "SailSeed", 54, 67);
+        Gear(room, "TetherSpool", 30, 99);
+        Spear(room, 35, 8);
+        room.Fruit((27, 16), (56, 70), (27, 80));
+        room.Soften(3);
+        return room;
+    }
+
+    /// <summary>Conduit: up one side of a live core, through the gap in it, and up the other.</summary>
+    private static Layout E03()
+    {
+        Layout room = Screens("dewl_e03", 1, 2);
+        room.AboveRain = true;
+        room.Carve(24, 8, 43, 64).Carve(4, 8, 23, 13);
+        Coil(room, 32, 18, 35, 32);
+        Coil(room, 32, 41, 35, 55);
+        room.Block(24, 26, 31, 27).Block(36, 47, 43, 48);
+        Pole(room, 40, 8, 40);
+        Pole(room, 27, 28, 60);
+        Exit(room, "DEWL_E01", 4, 8, -1, 0);
+        Chute(room, "DEWL_E02", 34, 65, 56);
+        Pole(room, 42, 49, 62);
+        Gear(room, "TetherSpool", 39, 49);
+        room.Fruit((12, 11), (26, 22));
+        room.Soften(1);
+        return room;
+    }
+
+    /// <summary>A dish on a mast, facing up.</summary>
+    private static void Dish(Layout room, int x, int y, int half, int foot)
+    {
+        for (int dx = -half; dx <= half; dx++)
+        {
+            int up = (int)System.Math.Round(dx * dx / (half * 1.6));
+            room.Block(x + dx, y + up - 1, x + dx, y + up);
+        }
+        Pole(room, x, foot, y - 2);
+    }
+
+    /// <summary>Signal deck: three dishes, all still pointed the same way, and the walk past them to the tower.</summary>
+    private static Layout E02()
+    {
+        Layout room = Screens("dewl_e02", 2, 1);
+        room.OpenBorder = true;
+        room.AboveRain = true;
+        Open(room, 0, 0, 84, 37);
+        room.Block(8, 7, 84, 8).Block(12, 5, 30, 6).Block(46, 5, 84, 6).Block(70, 0, 84, 4);
+        Open(room, 36, 0, 40, 8);
+        Dish(room, 39 + 8, 17, 5, 9);
+        Dish(room, 60, 19, 6, 9);
+        Dish(room, 76, 21, 7, 9);
+        room.Block(8, 27, 28, 37).Block(8, 23, 11, 26);
+        room.Carve(85, 9, 131, 15);
+        foreach (int x in new[] { 90, 104, 118 }) room.Block(x, 14, x + 3, 15);
+        Chute(room, "DEWL_T01", 18, 27, 9);
+        Drop(room, "DEWL_E01", 97, 9);
+        Drop(room, "DEWL_E03", 112, 9);
+        Exit(room, "DEWL_S03", 131, 9, 1, 0);
+        Gear(room, "SailSeed", 32, 9);
+        Spear(room, 66, 9);
+        room.Fruit((24, 14), (100, 12), (126, 12), (60, 12));
+        room.Soften(2);
+        return room;
+    }
+
     /// <summary>The stand-in for the east tower. Everything in it is even, clean and in its place, unlike the other one.</summary>
     private static Layout T01()
     {
@@ -261,7 +748,7 @@ internal static class EastWall
         room.Place("DownstreamKeyPainting", 34, 19);
         room.Place("DownstreamSailSeed", 56, 19);
         room.Fruit((24, 30), (43, 30));
-        Drop(room, "DEWL_B01", 52, 8);
+        Drop(room, "DEWL_E02", 52, 8);
         room.Soften(3);
         return room;
     }
