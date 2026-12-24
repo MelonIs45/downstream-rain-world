@@ -33,6 +33,7 @@ internal sealed class DeepGate : UpdatableAndDeletable, IDrawable
     private float opened;
     private float lastOpened;
     private float refusal;
+    private bool clear;
 
     public DeepGate(Room room, IntRect door)
     {
@@ -47,7 +48,8 @@ internal sealed class DeepGate : UpdatableAndDeletable, IDrawable
         lights = new LightSource?[spots.Length];
 
         opened = lastOpened = attempts.Open ? 1f : 0f;
-        Fill(!attempts.Open);
+        // Shut while the room loads, even if it has been opened, because the creatures' routes were worked out with it shut.
+        Fill(true);
     }
 
     private Vector2 DoorBottom => new((door.left + door.right + 1) * 10f, door.bottom * 20f);
@@ -132,11 +134,21 @@ internal sealed class DeepGate : UpdatableAndDeletable, IDrawable
     private void Open()
     {
         lastOpened = opened;
-        if (!attempts.Open || opened >= 1f) return;
+        if (!attempts.Open || opened >= 1f)
+        {
+            if (attempts.Open && !clear && room.readyForAI) Clear();
+            return;
+        }
         opened = Mathf.Min(1f, opened + 1f / 200f);
         room.ScreenMovement(null, new Vector2(0f, 0f), 0.25f);
         // Only let him through once it is all the way up.
-        if (opened >= 1f) Fill(false);
+        if (opened >= 1f) Clear();
+    }
+
+    private void Clear()
+    {
+        clear = true;
+        Fill(false);
     }
 
     private void Flood()

@@ -21,19 +21,23 @@ internal static class RoomFile
         // Items count from 1, down from the top left. Type 1 is a spear.
         string items = string.Concat(room.Spears.Select(s => $"1,{s.X + 1},{room.Height - s.Y}|"));
 
+        string size = $"{room.Width}*{room.Height}|{room.WaterLevel}|0", tiles = Tiles(room);
+        // The routes creatures take, which tools/bake_rooms.py works out. They stay right for as long as the walls and the water do.
+        string[] old = File.Exists(path) ? File.ReadAllLines(path) : new string[0];
+        bool same = old.Length > 11 && old[1] == size && old[11] == tiles;
+
         File.WriteAllText(path, string.Join("\r\n", new[]
         {
             room.Name.ToUpperInvariant(),
-            $"{room.Width}*{room.Height}|{room.WaterLevel}|0",
+            size,
             "-4.0000*8.0000|0|0",
             string.Join("|", room.Cameras.Select(c => $"{c.X},{c.Y}")),
             room.OpenBorder ? "Border: Passable" : "Border: Solid",
             items,
             "", "", "",
-            // The game fills in the next two the first time it loads the room.
-            "0|",
-            "",
-            Tiles(room),
+            same ? old[9] : "0|",
+            same ? old[10] : "",
+            tiles,
         }) + "\r\n");
     }
 

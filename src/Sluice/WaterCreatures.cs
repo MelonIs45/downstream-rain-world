@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 
 namespace Downstream.Sluice;
 
@@ -36,10 +35,5 @@ internal static class WaterCreatures
         type == CreatureTemplate.Type.Leech || type == CreatureTemplate.Type.JetFish || type == CreatureTemplate.Type.Salamander;
 
     // Rooms are not loaded yet at this point, so this reads the settings file itself.
-    private static bool DriesOut(string room)
-    {
-        string region = room.Split('_')[0].ToLowerInvariant();
-        string path = AssetManager.ResolveFilePath(Path.Combine("world", region + "-rooms", room.ToLowerInvariant() + "_settings.txt"));
-        return File.Exists(path) && WaterLevels.TryFind(File.ReadAllText(path), out int drained, out _) && drained < 0;
-    }
+    private static bool DriesOut(string room) => SluiceWater.Of(room) is { Drained: < 0 };
 }

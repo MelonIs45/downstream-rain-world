@@ -59,6 +59,7 @@ sealed class PlayTest : BaseUnityPlugin
             if (p.currentSaveState != null && p.currentSaveState.saveStateNumber == who) return p.currentSaveState;
             p.currentSaveState = new SaveState(who, p);
             p.currentSaveState.LoadGame("", game);
+            if (scene == "swim") { object h = T("History.HistoryStore").GetMethod("Recording", All).Invoke(null, new object[] { p.currentSaveState }); h.GetType().GetField("SluiceOpen", All).SetValue(h, true); }
             return p.currentSaveState;
         };
         // Rooms and their settings come from the project, not from the installed copy.
@@ -69,6 +70,8 @@ sealed class PlayTest : BaseUnityPlugin
             return path.StartsWith("world", StringComparison.OrdinalIgnoreCase) && File.Exists(mine) ? mine : o(path, merged, console);
         };
         On.SaveState.GetSaveStateDenToUse += (o, s) => startRoom;
+        if (scene == "bake") On.Room.LoadFromDataString += Bake_LoadFromDataString;
+        if (scene.EndsWith("paths") || scene.EndsWith("swim")) WatchRoutes();
         On.RainWorldGame.ctor += Game_ctor;
         On.RainWorldGame.Update += Game_Update;
         On.RainWorldGame.RawUpdate += (o, s, dt) => { s.myTimeStacker += 2f; o(s, dt); };
@@ -85,7 +88,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 
     Type T(string name) => mod.GetType("Downstream." + name, true);
@@ -94,10 +97,183 @@ sealed class PlayTest : BaseUnityPlugin
     void Plant(RainWorld rainWorld)
     {
         object history = Activator.CreateInstance(T("History.ForebearHistory"), true);
-        T("History.ForebearHistory").GetField("Tower", All).SetValue(history, Enum.ToObject(T("History.Tower"), scene == "heireast" ? 1 : 0));
+        T("History.ForebearHistory").GetField("Tower", All).SetValue(history, Enum.ToObject(T("History.Tower"), scene.StartsWith("heireast") ? 1 : 0));
+        T("History.ForebearHistory").GetField("SluiceOpen", All).SetValue(history, scene.EndsWith("swim"));
         T("History.ForebearHistory").GetMethod("AddResin", All).Invoke(history, new object[] { "DMID_B01", 4, 19, -1 });
         var data = SlugBase.SaveData.SaveDataExtension.GetSlugBaseData(rainWorld.progression.miscProgressionData);
         typeof(SlugBase.SaveData.SlugBaseSaveData).GetMethod("Set").MakeGenericMethod(history.GetType()).Invoke(data, new[] { (string)T("History.HistoryStore").GetField("LockedKey", All).GetRawConstantValue(), history });
+    }
+
+    // One room at one water level. tools/bake_rooms.py lists them.
+    sealed class Job { public string Room, Out; public int Level; public bool Shelter, Gate, Open; public RoomPreparer Preparer; }
+    static Job baking;
+
+    // Works out the routes through each room the way the game does, but all the way: without its "bake" setting it only does the ends of the pipes.
+    IEnumerator Bake(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        World world = game.world;
+        var waiting = new Queue<Job>(File.ReadAllLines(Path.Combine(output, "jobs.txt")).Select(l => l.Split('|')).Select(p => new Job { Room = p[0], Level = int.Parse(p[1]), Shelter = p[2] == "1", Gate = p[3] == "1", Open = p[4] == "1", Out = p[5] }));
+        var running = new List<Job>();
+        Say($"{waiting.Count} to do, {StaticWorld.preBakedPathingCreatures.Length} kinds of creature: {string.Join(", ", StaticWorld.preBakedPathingCreatures.Select(c => c.type.value).ToArray())}");
+        while (waiting.Count + running.Count > 0)
+        {
+            while (running.Count < 8 && waiting.Count > 0)
+            {
+                Job job = baking = waiting.Dequeue();
+                var room = new Room(null, world, new AbstractRoom(job.Room.ToUpperInvariant(), new int[0], 0, -1, job.Shelter ? 0 : -1, job.Gate ? 0 : -1));
+                job.Preparer = new RoomPreparer(room, false, false, false);
+                if (job.Preparer.failed) throw new Exception("can't find " + job.Room);
+                running.Add(job);
+            }
+            foreach (Job job in running.ToArray())
+            {
+                job.Preparer.Update();
+                if (!job.Preparer.done) continue;
+                string[] lines = File.ReadAllLines(WorldLoader.FindRoomFile(job.Room, false, ".txt"));
+                lines[1] = AtLevel(lines[1], job.Level);
+                lines[9] = RoomPreprocessor.ConnMapToString(world.preProcessingGeneration, job.Preparer.ReturnRoomConnectivity());
+                lines[10] = RoomPreprocessor.CompressAIMapsToString(job.Preparer.room.aimap);
+                Directory.CreateDirectory(Path.GetDirectoryName(job.Out));
+                File.WriteAllText(job.Out, string.Join("\r\n", lines) + "\r\n");
+                running.Remove(job);
+                Say($"baked {job.Room} at {job.Level}");
+            }
+            yield return null;
+        }
+    }
+
+    string AtLevel(string line, int level) => (string)T("Sluice.WaterLevels").GetMethod("Rewrite", All).Invoke(null, new object[] { line, level });
+
+    void Bake_LoadFromDataString(On.Room.orig_LoadFromDataString orig, Room self, string[] lines)
+    {
+        if (self.game == null && baking != null) lines[1] = AtLevel(lines[1], baking.Level);
+        orig(self, lines);
+        if (self.game != null || baking == null) return;
+        // The mod shuts these two gates while a room loads, so their tiles have to be shut here too.
+        foreach (PlacedObject placed in self.roomSettings.placedObjects)
+        {
+            if (placed.type.value != "DownstreamDeepGate" && (placed.type.value != "DownstreamSluiceGate" || baking.Open)) continue;
+            IntRect gate = ((PlacedObject.GridRectObjectData)placed.data).Rect;
+            for (int x = gate.left; x <= gate.right; x++) for (int y = gate.bottom; y <= gate.top; y++) self.GetTile(x, y).Terrain = Room.Tile.TerrainType.Solid;
+        }
+    }
+
+    static readonly Dictionary<Room, string[]> loadedLines = new();
+    static readonly Dictionary<Room, string> misfits = new();
+
+    // Compares what each room's file holds with what the loaded room has space for. The game doesn't notice when they differ, unless it runs out of numbers.
+    void WatchRoutes()
+    {
+        On.Room.LoadFromDataString += (o, room, lines) => { o(room, lines); lock (loadedLines) loadedLines[room] = lines; };
+        On.RoomPreprocessor.DecompressStringToAImaps += (o, text, map) =>
+        {
+            string wrong = "";
+            CreatureSpecificAImap[] made;
+            try { made = o(text, map); }
+            catch (Exception e) { made = o(null, map); wrong = "FAILED " + e.GetType().Name; }
+            if (text == null) wrong = "NO ROUTES";
+            else if (wrong == "")
+            {
+                string[] parts = System.Text.RegularExpressions.Regex.Split(text, "<<DIV - A>>");
+                int open = 0;
+                for (int x = 0; x < map.width; x++) for (int y = 0; y < map.height; y++) if (!map.room.GetTile(x, y).Solid) open++;
+                if (RoomPreprocessor.StringToIntArray(parts[0]).Length != open) wrong += $" sight {RoomPreprocessor.StringToIntArray(parts[0]).Length}/{open}";
+                for (int i = 0; i < made.Length; i++)
+                {
+                    string[] pair = System.Text.RegularExpressions.Regex.Split(parts[i + 1], "<<DIV - B>>");
+                    int steps = RoomPreprocessor.StringToIntArray(pair[0]).Length, tiles = RoomPreprocessor.StringToFloatArray(pair[1]).Length;
+                    if (steps != made[i].ReturnCompressedIntGrid().Length || tiles != made[i].ReturnCompressedFloatGrid().Length) wrong += $" {StaticWorld.preBakedPathingCreatures[i].type.value} {steps}/{made[i].ReturnCompressedIntGrid().Length}";
+                }
+            }
+            lock (misfits) misfits[map.room] = wrong;
+            return made;
+        };
+    }
+
+    object History(RainWorldGame game) => T("History.HistoryStore").GetMethod(scene.StartsWith("heir") ? "Inherited" : "Recording", All).Invoke(null, new object[] { game.GetStorySession.saveState });
+    void SetSluice(RainWorldGame game, bool open) { object h = History(game); h.GetType().GetField("SluiceOpen", All).SetValue(h, open); if ((bool)T("Sluice.SluiceWater").GetMethod("IsOpen", All).Invoke(null, new object[] { game }) != open) throw new Exception("the sluice didn't change"); }
+
+    static int Links(AbstractRoomNode[] nodes)
+    {
+        int n = 0;
+        for (int i = 0; i < nodes.Length; i++) for (int c = 0; c < nodes[i].connectivity.GetLength(0); c++) for (int k = 0; k < nodes.Length; k++) if (k != i && nodes[i].connectivity[c, k, 1] > 0) n++;
+        return n;
+    }
+
+    // Loads every room in every region, in each era this slugcat can see, with the sluice shut and then open.
+    IEnumerator Paths(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        int loaded = 0, bad = 0; long links = 0;
+        foreach (string timeline in scene.StartsWith("heir") ? new[] { "DownstreamHeirWest", "DownstreamHeirEast" } : new[] { "DownstreamForebear" })
+            foreach (bool open in new[] { false, true })
+                foreach (string name in new[] { "DGUT", "DMID", "DROT", "DSLU", "DWWL", "DEWL" })
+                {
+                    SetSluice(game, open);
+                    Region region = game.overWorld.regions.FirstOrDefault(r => r.name == name) ?? throw new Exception($"no {name}, only {string.Join(" ", game.overWorld.regions.Select(r => r.name).ToArray())}");
+                    var loader = new WorldLoader(game, game.StoryCharacter, new SlugcatStats.Timeline(timeline), false, name, region, game.setupValues);
+                    loader.NextActivity();
+                    while (!loader.Finished) { loader.Update(); yield return null; }
+                    World world = loader.ReturnWorld();
+                    foreach (AbstractRoom room in world.abstractRooms.Where(r => !r.offScreenDen).ToArray())
+                    {
+                        // Only the rooms are being tested here.
+                        room.creatures.Clear(); room.entitiesInDens.Clear();
+                        string wrong = "", level = "";
+                        RoomPreparer preparer = null;
+                        try { room.RealizeRoom(world, game); preparer = world.loadingRooms.Last(); } catch (Exception e) { wrong = "ERROR " + e; }
+                        for (float end = Time.realtimeSinceStartup + 20f; preparer != null && !preparer.done;)
+                        {
+                            try { preparer.Update(); } catch (Exception e) { wrong = "ERROR " + e; break; }
+                            if (Time.realtimeSinceStartup > end) { wrong = "NEVER FINISHED LOADING"; break; }
+                            yield return null;
+                        }
+                        if (preparer != null)
+                        {
+                            world.loadingRooms.Clear();
+                            string misfit; lock (misfits) misfits.TryGetValue(preparer.room, out misfit);
+                            wrong += misfit ?? " never read";
+                            string[] lines; lock (loadedLines) lines = loadedLines[preparer.room];
+                            level = lines[1].Split('|')[1];
+                            if (RoomPreprocessor.ConnMapToString(20, room.nodes) != lines[9]) wrong += " links between exits are for another level";
+                        }
+                        int usable = Links(room.nodes); loaded++; links += usable;
+                        if (usable == 0 && room.nodes.Length > 1) wrong += " NO LINKS";
+                        if (wrong != "") { bad++; Say($"{timeline} {(open ? "open" : "shut")} {room.name} at {level}: {wrong}"); }
+                        else if (preparer.room.roomSettings.placedObjects.Any(o => o.type.value == "DownstreamSluiceWater")) Say($"{timeline} {(open ? "open" : "shut")} {room.name} at {level}: fits, {usable} links");
+                        room.realizedRoom = null;
+                    }
+                    lock (misfits) { misfits.Clear(); loadedLines.Clear(); }
+                }
+        Say($"{loaded} rooms loaded, {bad} wrong, {links / Math.Max(1, loaded)} links each on average");
+    }
+
+    // Starts in a room with the sluice open and lets a leech and a lizard loose there.
+    IEnumerator Swim(RainWorldGame game)
+    {
+        for (int i = 0; i < 1200 && !(game.Players.Count > 0 && game.Players[0].realizedCreature is Player q && q.room != null && q.room.ReadyForPlayer); i++) yield return null;
+        if (!(game.Players[0].realizedCreature is Player { room: { } } p)) { Say($"{startRoom} NEVER LOADED"); yield break; }
+        Room room = p.room; string[] lines;
+        // The player can come in before the creatures' routes are read.
+        for (int i = 0; i < 1200 && !room.readyForAI; i++) yield return null;
+        if (!room.readyForAI) { Say($"{startRoom} was NEVER READY FOR CREATURES"); yield break; }
+        lock (loadedLines) lines = loadedLines[room];
+        Say($"{room.abstractRoom.name} at {lines[1]}, water {room.water}, misfit '{misfits[room]}', links {Links(room.abstractRoom.nodes)}");
+        foreach (string kind in new[] { "Leech", "GreenLizard" })
+        {
+            CreatureTemplate breed = StaticWorld.GetCreatureTemplate(new CreatureTemplate.Type(kind));
+            var tiles = new List<IntVector2>();
+            for (int x = 1; x < room.TileWidth - 1; x++) for (int y = 1; y < room.TileHeight - 1; y++)
+                if (room.aimap.TileAccessibleToCreature(x, y, breed) && room.aimap.AnyExitReachableFromTile(new IntVector2(x, y), breed)) tiles.Add(new IntVector2(x, y));
+            if (tiles.Count == 0) { Say($"{kind}: nowhere it can leave from"); continue; }
+            IntVector2 at = tiles[tiles.Count / 2];
+            var made = new AbstractCreature(room.world, breed, null, new WorldCoordinate(room.abstractRoom.index, at.x, at.y, -1), game.GetNewID());
+            room.abstractRoom.AddEntity(made); made.RealizeInRoom();
+            var seen = new HashSet<IntVector2>();
+            for (int i = 0; i < 800 && made.realizedCreature?.room == room; i++) { seen.Add(made.pos.Tile); if (i == 200) Shot(kind); yield return null; }
+            Say($"{kind}: {tiles.Count} tiles it can leave from, started at {at}, was in {seen.Count} tiles, now {made.pos}, in the room {made.realizedCreature?.room == room}");
+        }
     }
 
     void Game_Update(On.RainWorldGame.orig_Update orig, RainWorldGame self)

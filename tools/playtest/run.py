@@ -1,6 +1,7 @@
 """Plays short scripted scenes in the real game, with all saving blocked, and writes down what happens.
 Usage, from the project folder with the game closed: python tools/playtest/run.py <steamapps folder> <output folder> <scene> ...
-Scenes: forebear (cling resin), heir and heireast (rimecoat), look@ROOM (resin lying in that room), and hear@ROOM or heirhear@ROOM (background sounds and danger music, muted). Each takes about a minute.
+Scenes: forebear (cling resin), heir and heireast (rimecoat), look@ROOM (resin lying in that room), hear@ROOM or heirhear@ROOM (background sounds and danger music, muted), paths and heirpaths (loads every room at every water level and checks the creatures' routes fit), and swim@ROOM or heirswim@ROOM (a leech and a lizard in that room with the sluice open). Each takes about a minute.
+bake is for tools/bake_rooms.py.
 Build first: dotnet build tools/playtest -p:SteamApps=<steamapps folder>
 """
 import hashlib,os,re,shutil,subprocess,sys,tempfile,time
@@ -23,6 +24,12 @@ def play(scene,out,limit=150):
             os.makedirs(os.path.join(t,n,"plugins")); shutil.copy(dll,os.path.join(t,n,"plugins"))
         # The game writes what it works out about each room back into the room's file, so give it a copy.
         shutil.copytree(os.path.join(mod,"world"),os.path.join(t,"rooms","world"))
+        # Without Steam running, the game can't see Workshop mods. It then rebuilds its merged files without them, and without our regions. So those are put back afterwards, and the regions are listed here.
+        merged=os.path.join(game,r"RainWorld_Data\StreamingAssets\mergedmods"); kept=os.path.join(t,"merged")
+        if os.path.isdir(merged): shutil.copytree(merged,kept)
+        base=next(f for f in (os.path.join(merged,r"world\regions.txt"),os.path.join(game,r"RainWorld_Data\StreamingAssets\world\regions.txt")) if os.path.exists(f))
+        listing=open(base).read().split(); listing+=[l[5:] for l in open(os.path.join(mod,r"modify\world\regions.txt")).read().split() if l[5:] not in listing]
+        open(os.path.join(t,r"rooms\world\regions.txt"),"w").write("\n".join(listing))
         lines=before.decode().splitlines(); assert "downstream" in lines
         lines=[("[WORKSHOP]"+os.path.join(t,"dev")) if l=="downstream" else l for l in lines]+["[WORKSHOP]"+os.path.join(t,"test")]
         try:
@@ -34,6 +41,7 @@ def play(scene,out,limit=150):
         finally:
             if process and process.poll() is None: process.kill(); process.wait()
             open(listed,"wb").write(before)
+            if os.path.isdir(kept): shutil.rmtree(merged,ignore_errors=True); shutil.copytree(kept,merged,dirs_exist_ok=True)
     assert open(listed,"rb").read()==before
     scene=scene.split("@")[0]
     log=os.path.join(game,r"BepInEx\LogOutput.log"); shutil.copy(log,os.path.join(out,scene+".log"))
@@ -41,7 +49,7 @@ def play(scene,out,limit=150):
 if __name__=="__main__":
     out=os.path.abspath(sys.argv[2]); os.makedirs(out,exist_ok=True); a=prints()
     for scene in sys.argv[3:]:
-        for f in []:
-            if f.startswith(scene.split("@")[0]) : os.remove(os.path.join(out,f))
+        f=os.path.join(out,scene.split("@")[0]+".txt")
+        if os.path.exists(f): os.remove(f)
         t=time.time(); play(scene,out); print(f"-- {scene}: {time.time()-t:.0f} s")
     b=prints(); print("save files changed:",[os.path.relpath(p,saves) for p in set(a)|set(b) if a.get(p)!=b.get(p)] or "none")

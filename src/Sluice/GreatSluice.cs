@@ -119,6 +119,7 @@ internal sealed class GreatSluice : UpdatableAndDeletable, IDrawable
         open = !open;
         // Part of his recording, so dying before he next sleeps undoes it.
         HistoryStore.Recording(room.game.GetStorySession.saveState).SluiceOpen = open;
+        WaterPaths.Refresh(room.game, room.world.abstractRooms);
         Plugin.Log.LogInfo($"The great sluice is {(open ? "open" : "shut")}");
         room.PlaySound(SoundID.Gate_Clamp_Lock, Hub, 1f, 0.6f);
         // Nobody can be left inside it, because it only comes down on open water.

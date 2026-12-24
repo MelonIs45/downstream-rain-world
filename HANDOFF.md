@@ -23,13 +23,15 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 - **0.11.0 added** the start of milestone 11: cling resin for bare walls, which leaves handholds for the Heir, and the rimecoat, a lizard that hides under the snow. A script has tried both in the real game.
 - **0.12.0 added** the start of milestone 12: background sounds for each kind of place and future, and danger music, which was silent before.
 
+- **Since 0.12.0, with the version number unchanged:** creatures have real routes through every room, at every water level. Before this they had none, so nothing travelled between rooms out of sight, and flooding a dry room could stop it from ever loading. **Expect more creatures on the move, and judge the difficulty again.** This was findings 1 and 2 of `AUDIT.md`. Findings 3 to 7 are still open.
+
 ### What was being worked on
 
 The first piece of milestone 12, sound, is finished as 0.12.0. A muted script saw two rooms' sounds and danger music play in the real game, but nobody has judged how it sounds. No code is half-written. The rest of milestone 12 is art, songs, scenes, menu art and the balance pass, and most of it needs the 193 missing rooms.
 
 ### Next, in this order
 
-1. **Audit the early code before adding any features, starting with save data.** See "Audit" below.
+1. **Fix the rest of the audit.** It is done, in `AUDIT.md`. Findings 1 and 2 are fixed, and 3 to 7 are open. Do 4 and 5 before anyone starts a long campaign.
 2. **Make the three room changes below.** They change rooms that already exist, so the rule about new rooms doesn't stop them. Done before the playtest, they save testing those rooms twice.
 3. **Work through the playtest checklist in `OUTLINE.md`.** Restart both campaigns first, because rooms have changed shape since older saves.
 4. **No new rooms until that checklist is done.** After that, 193 of 255 are left. The West Wall (4 of 25) and the East Wall (8 of 25) were suggested first. The Cable Canopy and the Twin Spires haven't been started.
@@ -143,6 +145,8 @@ Run these from the project folder.
 | Redraw every room (about 5 minutes) | `bash tools/build_rooms.sh <Rained folder> <work folder>` |
 | Redraw some rooms | the same, followed by room names such as `dgut_a01 dgut_b02` |
 | Check every room | `python tools/check_rooms.py <work folder>`, then a region such as `dmid` to check only that |
+| Work out creatures' routes, with the game closed | `python tools/bake_rooms.py <steamapps folder> <work folder>`. It does the rooms that need it, or name some, or say `all`. The top of that file says what to build first |
+| Check in the real game that every room's routes fit, at every water level | `python tools/playtest/run.py <steamapps folder> <output folder> paths heirpaths` |
 | Redraw the region map | `python tools/region_map.py` |
 | Make the zoomable map of every room, with the game closed (about 2 minutes) | `python tools/map/build_map.py <steamapps folder>`, then open `map/index.html`. The result is in the repository, so commit it only now and then: each new version can add up to 250 MB |
 
@@ -163,8 +167,8 @@ In the game, Dev Console has:
 
 ## How it fits together
 
-- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice and the water it changes, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
-- `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
+- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
+- `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, by RoomBuilder or `tools/bake_rooms.py`, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
 - `tools/RoomBuilder/`: `Gutterlands.cs`, `Middens.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
 
 A Forebear's history goes through three stages: **recording** in his own save, so dying undoes it, **locked** in the save slot when he lights the lamp, and **inherited** when an Heir's campaign starts. An Heir never sees a newer history until his campaign is restarted.
@@ -207,7 +211,11 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 
 - **PowerShell ignores case in variable names,** so `$K` and `$k` are the same. This broke several tests.
 - **`check_rooms.py` should only complain about `su_walltest: not rendered`.** That room was never redrawn.
+- **Have Steam running for in-game tests and the map.** Without it the game can't see Workshop mods, and rebuilds its `mergedmods` folder without them or our regions. `run.py` puts that folder back, but `build_map.py` doesn't. Starting the game through Steam and reapplying mods also mends it.
 - **In-game tests go through `tools/playtest`.** It blocks saving, checks the save files afterwards, and gives the game a copy of the rooms, because the game writes into room files it loads.
+- **After changing a room's walls or water, run `tools/bake_rooms.py`.** The game only works out creatures' routes fully with a developer setting on, so rooms have to come with them. RoomBuilder keeps a room's routes if its walls and water are the same, and clears them if not. The `routes` test fails until they are redone.
+- **Routes only fit one water level.** Rooms the sluice changes have a copy for each other level in `mod/world/downstream-water`, and `WaterPaths.cs` picks the right one. The wrong one can stop a room from ever finishing loading.
+- **Anything that changes tiles while a room loads has to be in its routes too.** The great sluice's gate and the deep gate are, in `Bake_LoadFromDataString`. Everything else waits for `readyForAI`.
 - **Close the game before installing,** or it keeps the mod's file locked.
 - **Version numbers** are in both `src/Plugin.cs` and `mod/modinfo.json`. Change them together. A new version is also what makes the game merge the region files again.
 - **SlugBase matches save keys by how they start,** so no key may begin with another. A test checks this.

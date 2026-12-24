@@ -430,6 +430,7 @@ How the sluice works:
 - **Rooms it changes:** five in the Gutterlands (`A01`, `A02`, `A03`, `A05` and `A09`) and all of the Sluiceworks but `A03`, `D01` and the shelters. The dam works the other way round: opening it empties the dam's own room.
 - **Creatures:** leeches, jetfish and salamanders are gone from rooms that dried out.
 - The room check walks through every room at all three levels.
+- **Routes:** each room's file holds the ways creatures can take through it at its usual level. `mod/world/downstream-water` has the same for the other levels. `tools/bake_rooms.py` makes both, and has to be run again after a room's walls or water change.
 
 Routes from the gate, `GATE_DGUT_DSLU`, to the dam:
 
