@@ -65,4 +65,11 @@ $costs=$a.GetType('Downstream.Gate.HeirGates').GetField('Costs',$sf).GetValue($n
 foreach($line in Get-Content "$world/../modify/world/gates/locks.txt"){ $p=$line.Replace('[ADD]','') -split ' : '; if(-not $costs.ContainsKey($p[0])){ $odd+=$p[0]; continue }
     $his=$costs[$p[0]]; if([Math]::Sign([int]$p[1]-[int]$p[2]) -ne -[Math]::Sign([int]$his.Item1-[int]$his.Item2)){ $odd+=$p[0] } }
 ok "every gate is dear one way for the Forebear and the other way for the Heir$(if($odd){': not '+($odd -join ', ')})" (-not $odd)
+# The map has to know which side of each gate a region is on. The game's file says so with SWAPMAPSYMBOL.
+$from=$a.GetType('Downstream.Gate.HeirGates').GetMethod('From',$sf); $wrong=@()
+foreach($line in Get-Content "$world/../modify/world/gates/locks.txt"){ $p=$line.Replace('[ADD]','') -split ' : '; $n=$p[0].Split('_'); $his=$costs[$p[0]]
+    if($p.Count -gt 3){ $left=$n[2]; $right=$n[1] }else{ $left=$n[1]; $right=$n[2] }
+    if($from.Invoke($null,@([string]$left,[string]$p[0])) -ne $his.Item1 -or $from.Invoke($null,@([string]$right,[string]$p[0])) -ne $his.Item2){ $wrong+=$p[0] } }
+ok "the Heir's map shows what each gate asks from the side he is on$(if($wrong){': not '+($wrong -join ', ')})" (-not $wrong)
+ok "other regions' gates are left alone" ($null -eq $from.Invoke($null,@('SU','GATE_SU_HI')))
 "failures: $bad"

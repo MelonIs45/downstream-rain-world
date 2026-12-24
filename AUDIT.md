@@ -2,7 +2,7 @@
 
 Version 0.12.0 of Downstream, checked against Rain World 1.11.8, SlugBase 2.9.3 and the installed Dev Console. Written 24 December 2026.
 
-**How it was done:** by reading our code beside the decompiled source, and by decoding the room files installed on this PC. Nothing was run in the game, and no code was changed. **Findings 1 and 2 were fixed later the same day,** and say so. The line numbers for `src/Sluice/`, `src/Gate/DeepGate.cs` and `tools/playtest/` are from before that. "Correct" means the source agrees with us, not that it was seen working.
+**How it was done:** by reading our code beside the decompiled source, and by decoding the room files installed on this PC. Nothing was run in the game, and no code was changed. **All seven findings were fixed later the same day,** and say so. Findings 1 and 2 were checked in the real game, and 3 to 7 have only been built and checked against the source. The line numbers for the files they touched are from before that. "Correct" means the source agrees with us, not that it was seen working.
 
 **Verdicts**
 
@@ -47,7 +47,9 @@ This probably makes our regions feel emptier and easier than they were designed 
 
 ### 3. Without Downpour, the Heir's ending stops on an empty screen
 
-**Wrong, serious for those players.** `src/Gate/Ending.cs:55-58`
+**Fixed.** The ending asks for statistics only when Downpour is on, as the game's own endings do. Without it, the credits lead to the main menu. Built, but not yet seen in the game.
+
+**What was wrong, serious for those players.** `src/Gate/Ending.cs:55-58`
 
 - **We assume** that asking for statistics after the credits works for anyone.
 - **What the game does:** the game hands the campaign's data to the credits only when Downpour is on (`RainWorldGame.cs:2547`). Without it the credits have nothing to pass on (`EndCredits.cs:286`). The statistics screen builds its picture, numbers and buttons only when it receives that data (`KarmaLadderScreen.cs:323`), so it opens with no way out. The Watcher alone doesn't help.
@@ -57,14 +59,18 @@ This probably makes our regions feel emptier and easier than they were designed 
 
 ### 4. The Heir's history and key can change
 
-**Wrong.** `src/Eras/Era.cs:32`, `src/History/HistoryStore.cs:56-68`, `src/Gate/KeyPattern.cs:19`
+**Fixed.** `Era` keeps a new campaign's number through every death before the first sleep, so the key stays the same. Only a campaign that has never been saved can inherit. Quitting before the first sleep still starts over with a new key, because the campaign menu then offers only a new game. Built, but not yet seen in the game.
+
+**What was wrong.** `src/Eras/Era.cs:32`, `src/History/HistoryStore.cs:56-68`, `src/Gate/KeyPattern.cs:19`
 
 - **Before his first sleep:** we say the inherited copy is kept from the first cycle. The game writes that section only into a save that already exists (`PlayerProgression.cs:3011`), and a new campaign has none until its first sleep. Each death or quit before then starts a fresh save. He inherits again, and the number that makes a key for an Heir without a history is rolled again (`SaveState.cs:271`). The Forebear's own key changes the same way before his first sleep.
 - **Mid-campaign:** loading runs every cycle, so an Heir who began with no history takes on the next one locked, even far into his campaign. His world can switch from west to east. `HANDOFF.md` already lists this.
 
 ### 5. Emptied lizard dens overwrite the newcomers
 
-**Wrong.** `src/History/LizardDens.cs:81-104` with `src/Futures/Newcomers.cs:22-41`
+**Fixed.** `LizardDens` now runs before `Newcomers`, so rimecoats and prowlers are added after the swap. Strawberry lizards still don't move into a den the Forebear emptied, on purpose: no lizards return to those. Built, but not yet seen in the game.
+
+**What was wrong.** `src/History/LizardDens.cs:81-104` with `src/Futures/Newcomers.cs:22-41`
 
 - **We assume** that the three hooks on `WorldLoader.GeneratePopulation` work in any order.
 - **What happens:** `Newcomers` is added last, so it runs first. `LizardDens` then sees the lizards it just added and, in any room the Forebear wiped out, turns them into a centipede and egg bugs.
@@ -72,14 +78,18 @@ This probably makes our regions feel emptier and easier than they were designed 
 
 ### 6. The Heir's map shows the Forebear's gate costs
 
-**Wrong.** `src/Gate/HeirGates.cs:20-31`, `src/Futures/FailedGates.cs:44-56`
+**Fixed.** The map now asks `HeirGates` and `FailedGates` too, and marks a broken gate as open. The Heir's gates also follow Remix's option to switch off gate karma, which they used to undo. The fast travel map has no running game to ask, so it may still show a price on broken gates. Built, but not yet seen in the game.
+
+**What was wrong.** `src/Gate/HeirGates.cs:20-31`, `src/Futures/FailedGates.cs:44-56`
 
 - **We assume** that changing a gate's requirements in the gate room is enough.
 - **What the game does:** the map reads the numbers straight from the locks file (`HUD/Map.cs:1300-1328`). It shows the wrong price at four gates, and a price on broken gates that are free.
 
 ### 7. The rimecoat has no voice
 
-**Wrong.** `src/Creatures/Rimecoat.cs:49-80`
+**Fixed.** It is given a pink lizard's voice. It is still silent under the snow. Built, but not yet seen in the game.
+
+**What was wrong.** `src/Creatures/Rimecoat.cs:49-80`
 
 - **We assume** a pink lizard's build brings its voice. `src/Creatures/RimecoatAmbush.cs:331` goes on to silence it only while it is under the snow.
 - **What the game does:** it picks a lizard's voice by the breed's own type (`LizardVoice.cs:268`). A type it doesn't know gets no sound, so it never hisses, even in a chase. That makes it harder to notice than intended.
@@ -90,11 +100,11 @@ This probably makes our regions feel emptier and easier than they were designed 
 |---|---|---|---|
 | `src/Eras/Era.cs:18` `SaveState.LoadGame` | It runs for new and existing saves | It does, for both (`PlayerProgression.cs:2965`, `:2974`, `:3000`) | **Correct** |
 | `src/Eras/Era.cs:28`, `:34` timeline | Setting it here picks the version of the world | True in play (`RainWorldGame.cs:537`, `OverWorld.cs:65`). Menus and maps outside a save always treat the Heir as the west one (`HUD/Map.cs:2435`, `FastTravelScreen.cs:318`), but none of our files there differ | **Correct** in play. **Wrong** in menus, no effect today |
-| `src/Eras/Era.cs:32` | He takes his history once | Again on every load until he has one | **Wrong**, finding 4 |
+| `src/Eras/Era.cs:32` | He takes his history once | Again on every load until he has one | **Wrong**, finding 4, now fixed |
 | `src/Eras/Era.cs:35`, `src/Towers/TowerRooms.cs:17` | A new Heir starts in the west tower's room, so only that needs changing | Yes, from `heir.json`. Later shelters are left alone | **Correct** |
 | `src/History/HistoryStore.cs:19` recording | Kept with the world, so dying or quitting undoes it | Yes | **Correct** |
 | `src/History/HistoryStore.cs:29` locked | Shared by the slot, and kept when a campaign is deleted | Yes, and nothing leaks between slots | **Correct** |
-| `src/History/HistoryStore.cs:35`, `:60` inherited | Kept from his first cycle, because it goes with what survives death | Only after his first sleep | **Wrong**, finding 4 |
+| `src/History/HistoryStore.cs:35`, `:60` inherited | Kept from his first cycle, because it goes with what survives death | Only after his first sleep | **Wrong**, finding 4, now fixed |
 | `src/History/HistoryStore.cs:14` key names | SlugBase matches keys by how they start | It does, and none of ours starts with another | **Correct** |
 | `src/History/HistoryStore.cs:22`, `src/History/PlacedRopes.cs:50`, `src/History/Stashes.cs:29` | No data found means there was none | SlugBase also returns nothing if the text can't be read, and has already removed it. We then save an empty record over it | **Wrong**, rare |
 | `src/History/HistoryStore.cs:45` | Shelters need recording here, because otherwise that waits for sleep or a gate | Yes | **Correct** |
@@ -116,7 +126,7 @@ This probably makes our regions feel emptier and easier than they were designed 
 | `src/History/ScavengerStanding.cs:24`, `:46` `StoryGameSession.ctor` | Reputation is empty until he first sleeps | Yes (`StoryGameSession.cs:145`) | **Correct** |
 | `src/History/HeirUnlock.cs:12` `SlugcatUnlocked` | Every lock check comes through here | Yes. The menu's own check first lets in anyone who already has a save (`SlugcatSelectMenu.cs:1947`), so an Heir already begun stays playable | **Correct** |
 | `src/History/HeirUnlock.cs:13` menu | Pages exist once the menu is built | Yes | **Correct** |
-| `src/Gate/KeyPattern.cs:39-43` | The save's number never changes | It is saved with the first sleep, and rolled again before that | **Wrong**, finding 4 |
+| `src/Gate/KeyPattern.cs:39-43` | The save's number never changes | It is saved with the first sleep, and rolled again before that | **Wrong**, finding 4, now fixed |
 | `src/Slugcats.cs` names | They can be compared before SlugBase registers them | Yes, they compare by name | **Correct** |
 
 ## Creature spawns
@@ -125,7 +135,7 @@ This probably makes our regions feel emptier and easier than they were designed 
 |---|---|---|---|
 | `src/History/LizardDens.cs:31`, `src/Sluice/WaterCreatures.cs:9`, `src/Futures/Newcomers.cs:19` `GeneratePopulation` | The list can be edited before the game uses it | Yes | **Correct** |
 | All three, changing the same list each load | Counting of who respawns still works | Yes, as long as the history stays the same. New dens go at the end, and `world.spawners` has to be replaced, as we do (`WorldLoader.cs:1515`, `:1549`) | **Correct** |
-| `src/History/LizardDens.cs:81-104` | Only the original lizards are in the list | Newcomers are already there | **Wrong**, finding 5 |
+| `src/History/LizardDens.cs:81-104` | Only the original lizards are in the list | Newcomers are already there | **Wrong**, finding 5, now fixed |
 | `src/History/LizardDens.cs:57`, `:87` lineages | A lineage has a current type at this point | Not on the first load (`WorldLoader.cs:1569`), so it isn't replaced. Our regions have none, but the game's own do | **Wrong**, only outside our regions |
 | `src/History/LizardDens.cs:100` | The first single centipede in the room is ours | It could be one that already lived there, so the egg bugs may share its den | **Wrong**, harmless |
 | `src/Sluice/WaterCreatures.cs:28-32` | Setting a den to 0 empties it without moving others | Yes. In a wiped-out room `LizardDens` then fills an emptied salamander den | **Correct** |
@@ -139,8 +149,8 @@ This probably makes our regions feel emptier and easier than they were designed 
 | Where | What we assume | What the game does | Verdict |
 |---|---|---|---|
 | `src/Gate/HeirGates.cs:20` | Called after the file is read and before symbols are drawn | Yes (`RegionGate.cs:202`) | **Correct** |
-| `src/Gate/HeirGates.cs:29-30` | Nothing else has set these | Remix's option to switch off gate karma is set there (`RegionGate.cs:699`), and we undo it for the Heir | **Wrong**, only with that option |
-| The same gates on the map | The map follows the gate | It reads the file | **Wrong**, finding 6 |
+| `src/Gate/HeirGates.cs:29-30` | Nothing else has set these | Remix's option to switch off gate karma is set there (`RegionGate.cs:699`), and we undo it for the Heir | **Wrong**, only with that option, now fixed |
+| The same gates on the map | The map follows the gate | It reads the file | **Wrong**, finding 6, now fixed |
 | `src/Futures/FailedGates.cs:29`, `:51` `RegionGate.ctor` | An unlocked gate lets anyone through | Yes | **Correct** |
 | The same, symbol colour | Not considered | The symbol turns blue like any unlocked gate, because its colour is chosen later (`GateKarmaGlyph.cs:84`, `:391`) | **Correct** |
 | `src/Futures/FailedGates.cs:53-54` | Full water or battery keeps it working | Yes, both only need to be above half | **Correct** |
@@ -152,7 +162,7 @@ This probably makes our regions feel emptier and easier than they were designed 
 | `src/Gate/GateTypes.cs:32`, `:41-56` | Settings are ready when the room has loaded | Yes | **Correct** |
 | `src/Gate/KeyPattern.cs:17` | The symbols are `smallKarma0` to `4`, and `9-9` | Yes (`HUD/KarmaMeter.cs:151-153`) | **Correct** |
 | `src/Gate/Ending.cs:56` `BeatGameMode` | Marks him ascended and saves | Yes | **Correct** |
-| `src/Gate/Ending.cs:57-58` | Credits lead on to statistics | Only with Downpour | **Wrong**, finding 3 |
+| `src/Gate/Ending.cs:57-58` | Credits lead on to statistics | Only with Downpour | **Wrong**, finding 3, now fixed |
 
 ## Sluice
 
@@ -189,7 +199,7 @@ This probably makes our regions feel emptier and easier than they were designed 
 | `src/Creatures/Rimecoat.cs:55-56` | It can use the pink lizard's stored paths | Yes, some of the game's own breeds do this too. Today those paths are empty, as in finding 2 | **Correct** |
 | `src/Creatures/Rimecoat.cs:57` `BlizzardAdapted` | It doesn't mind the cold | It gives immunity only in Saint's world (`AbstractCreature.cs:1173`). `ColdWeather.cs:97` protects it instead | **Wrong**, no effect |
 | `src/Creatures/Rimecoat.cs:58` `BlizzardWanderer` | It stays out past the end of the cycle | Also only in Saint's world (`AbstractCreature.cs:1179`), so it goes home when rain is due | **Wrong**, small |
-| `src/Creatures/Rimecoat.cs:49-80` voice | It sounds like a pink lizard | It is silent | **Wrong**, finding 7 |
+| `src/Creatures/Rimecoat.cs:49-80` voice | It sounds like a pink lizard | It is silent | **Wrong**, finding 7, now fixed |
 | `src/Creatures/Rimecoat.cs:24`, `:83-92` `InitStaticWorld` | Relationships are finished by then, and can be copied from pink | Yes, including Downpour's and The Watcher's | **Correct** |
 | `src/Creatures/Rimecoat.cs:25` `ApplyPalette` | A lizard's body is drawn in the palette's black | Yes | **Correct** |
 | `src/Creatures/Rimecoat.cs:26-27` | The two icon lookups can be answered for a new type | Yes, and the icon exists | **Correct** |

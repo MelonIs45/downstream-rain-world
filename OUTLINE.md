@@ -224,7 +224,7 @@ To test, as the Heir. In Dev Console, `food 1` adds a pip, which saves hunting:
 - [x] Running, pole climbing and tunnel crawling all get faster with each pip
 - [x] Fur fades from rust to amber over about two seconds, and matches when leaving a pipe
 - [x] After hibernating he wakes slower and duller than he went to sleep
-- [ ] *(not confirmed yet)* Starving greys his fur and holds him to 1.27× until the meter is full, then he jumps to 1.75×
+- [x] Starving greys his fur and holds him to 1.27× until the meter is full, then he jumps to 1.75×
 - [x] The Forebear's speed and colour never change with food
 
 
@@ -245,12 +245,12 @@ To test:
 
 - [x] A spear the Forebear sticks in a wall is a rusted pole for the Heir, in the same place, and he can climb it
 - [ ] `SU_C04` looks colder after `finished west`, and greener and wetter after `finished east`
-- [ ] Die after placing a spear: it is not recorded
-- [ ] Quit mid-cycle after placing a spear: it is not recorded
-- [ ] Starve after placing a spear, then die: it is not recorded. Starve, then survive the next cycle: it is
-- [ ] Pull a spear out: it is forgotten
-- [ ] Reset the Forebear's save: the Heir keeps his poles
-- [ ] Finish a second Forebear run: an Heir already playing keeps his old poles, and a restarted Heir gets the new ones
+- [x] Die after placing a spear: it is not recorded
+- [x] Quit mid-cycle after placing a spear: it is not recorded
+- [x] Starve after placing a spear, then die: it is not recorded. Starve, then survive the next cycle: it is
+- [x] Pull a spear out: it is forgotten
+- [x] Reset the Forebear's save: the Heir keeps his poles
+- [x] Finish a second Forebear run: an Heir already playing keeps his old poles, and a restarted Heir gets the new ones
 
 **Pass:** all of these behave, and testers notice the pole without being told.
 
@@ -272,7 +272,7 @@ To test:
 
 - [ ] Both ways up work: ropes through the gaps, and sails in the updrafts
 - [ ] Gliding down, diving and landing feel right
-- [ ] A rope is still there after hibernating, and gone after dying
+- [x] A rope is still there after hibernating, and gone after dying
 - [ ] The Forebear's rope is a leafy vine for the Heir, in the same place
 - [ ] The wall's pipe leads back to `SU_C04`
 
@@ -586,14 +586,14 @@ Tick a test here once it has been seen working in the game, then tick the matchi
 ### Session 1: History
 Back up the save folder first. Use a spare save slot, with Dev Console on. `downstream_history` shows what is recorded, locked and inherited.
 
-- [ ] **1.** Forebear: stick a spear in a wall, then die. It is not recorded *(M3)*
-- [ ] **2.** Stick a spear in a wall, then quit mid-cycle and reload. It is not recorded *(M3)*
-- [ ] **3.** Stick a spear in a wall, sleep, then pull it out. It is forgotten *(M3)*
-- [ ] **4.** Place a spear and sleep starving, then die next cycle: it is not recorded. Do it again but survive the next cycle: it is *(M3)*
-- [ ] **5.** Hang a rope and sleep, then hang another and die. The first is still there and the second is gone *(M4)*
-- [ ] **6.** Record a spear, run `downstream_forebear finished west` and start the Heir. Then reset the Forebear's save. The Heir keeps his poles *(M3)*
-- [ ] **7.** Finish a second Forebear with a spear somewhere else. The same Heir keeps his old poles, and a restarted Heir gets the new ones *(M3)*
-- [ ] **8.** Heir: sleep starving, then fill the meter with `food 1`. Grey fur and 1.27× at most until it is full, then 1.75× *(M2)*
+- [x] **1.** Forebear: stick a spear in a wall, then die. It is not recorded *(M3)*
+- [x] **2.** Stick a spear in a wall, then quit mid-cycle and reload. It is not recorded *(M3)*
+- [x] **3.** Stick a spear in a wall, sleep, then pull it out. It is forgotten *(M3)*
+- [x] **4.** Place a spear and sleep starving, then die next cycle: it is not recorded. Do it again but survive the next cycle: it is *(M3)*
+- [x] **5.** Hang a rope and sleep, then hang another and die. The first is still there and the second is gone *(M4)*
+- [x] **6.** Record a spear, run `downstream_forebear finished west` and start the Heir. Then reset the Forebear's save. The Heir keeps his poles *(M3)*
+- [x] **7.** Finish a second Forebear with a spear somewhere else. The same Heir keeps his old poles, and a restarted Heir gets the new ones *(M3)*
+- [x] **8.** Heir: sleep starving, then fill the meter with `food 1`. Grey fur and 1.27× at most until it is full, then 1.75× *(M2)*
 
 ### Session 2: West Forebear
 Use a different, empty save slot. Start a new Forebear, avoid commands that change the game, and keep the scavengers friendly.

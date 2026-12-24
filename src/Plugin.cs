@@ -62,7 +62,6 @@ public sealed class Plugin : BaseUnityPlugin
             StandInArt.Apply();
             GearHooks.Apply();
             StashKeeper.Apply();
-            LizardDens.Apply();
             ScavengerStanding.Apply();
             Beacon.Apply();
             GateTypes.Apply();
@@ -75,6 +74,8 @@ public sealed class Plugin : BaseUnityPlugin
             Settlement.Apply();
             Rimecoat.Apply();
             Newcomers.Apply();
+            // After Newcomers, so that it runs before them and never mistakes one for a lizard the Forebear killed.
+            LizardDens.Apply();
             TestWall.Apply();
             if (Chainloader.PluginInfos.ContainsKey(DevConsoleId)) DebugCommands.Register();
             Log.LogInfo($"Downstream {Version} ready");

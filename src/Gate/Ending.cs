@@ -54,7 +54,8 @@ internal sealed class Ending : UpdatableAndDeletable
 
         // The same steps as the game's own ascension, without its slideshow of another slugcat.
         RainWorldGame.BeatGameMode(game, true);
-        game.manager.statsAfterCredits = true;
+        // Without Downpour the game passes no data on to the statistics, and they open as an empty screen with no way out.
+        game.manager.statsAfterCredits = ModManager.MSC;
         game.manager.RequestMainProcessSwitch(ProcessManager.ProcessID.Credits, FadeSeconds);
     }
 }

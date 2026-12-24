@@ -26,7 +26,11 @@ internal static class FailedGates
         new() { Gate = "GATE_DGUT_DSLU", Burst = true, Prowlers = new[] { ("DGUT_A09", CreatureTemplate.Type.Salamander), ("DSLU_A01", CreatureTemplate.Type.PinkLizard) } },
     };
 
-    public static void Apply() => On.RegionGate.ctor += RegionGate_ctor;
+    public static void Apply()
+    {
+        On.RegionGate.ctor += RegionGate_ctor;
+        On.HUD.Map.MapData.KarmaOfGate += MapData_KarmaOfGate;
+    }
 
     /// <summary>What broke, for one Forebear's choices.</summary>
     public static List<Failure> For(Tower tower, bool sluiceOpen)
@@ -41,10 +45,16 @@ internal static class FailedGates
     public static List<Failure> In(RainWorldGame? game) =>
         Future.Of(game) is Tower tower ? For(tower, SluiceWater.IsOpen(game!)) : new List<Failure>();
 
+    private static Failure? At(RainWorldGame? game, string gate) => In(game).Find(f => string.Equals(f.Gate, gate, StringComparison.OrdinalIgnoreCase));
+
+    // Nothing is how the map marks a gate that is open for good.
+    private static RegionGate.GateRequirement? MapData_KarmaOfGate(On.HUD.Map.MapData.orig_KarmaOfGate orig, HUD.Map.MapData self, PlayerProgression progression, World initWorld, string roomName) =>
+        At(initWorld.game, roomName) == null ? orig(self, progression, initWorld, roomName) : null;
+
     private static void RegionGate_ctor(On.RegionGate.orig_ctor orig, RegionGate self, Room room)
     {
         orig(self, room);
-        Failure? failure = In(room.game).Find(f => string.Equals(f.Gate, room.abstractRoom.name, StringComparison.OrdinalIgnoreCase));
+        Failure? failure = At(room.game, room.abstractRoom.name);
         if (failure == null) return;
 
         // The doors still have to close behind you, because that is when the game loads the next region.

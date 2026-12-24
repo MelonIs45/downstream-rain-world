@@ -10,7 +10,7 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ## Where things stand
 
-- **Version 0.12.0 is built, installed and pushed, but nothing since 0.6.0 has been tested properly.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the three room changes below. Nothing on the playtest checklist is ticked. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Version 0.12.0 is built, installed and pushed, but nothing since 0.6.0 has been tested properly.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the three room changes below. Session 1 of the playtest checklist, on history, passed on December 24. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
 - **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 4 West Wall rooms and 8 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
@@ -23,7 +23,7 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 - **0.11.0 added** the start of milestone 11: cling resin for bare walls, which leaves handholds for the Heir, and the rimecoat, a lizard that hides under the snow. A script has tried both in the real game.
 - **0.12.0 added** the start of milestone 12: background sounds for each kind of place and future, and danger music, which was silent before.
 
-- **Since 0.12.0, with the version number unchanged:** creatures have real routes through every room, at every water level. Before this they had none, so nothing travelled between rooms out of sight, and flooding a dry room could stop it from ever loading. **Expect more creatures on the move, and judge the difficulty again.** This was findings 1 and 2 of `AUDIT.md`. Findings 3 to 7 are still open.
+- **Since 0.12.0, with the version number unchanged:** creatures have real routes through every room, at every water level. Before this they had none, so nothing travelled between rooms out of sight, and flooding a dry room could stop it from ever loading. **Expect more creatures on the move, and judge the difficulty again.** This was findings 1 and 2 of `AUDIT.md`. Findings 3 to 7 are fixed and installed as well, but **never seen in the game**: the ending without Downpour, a key and history that stay put, newcomers in emptied dens, gate costs on the Heir's map, and the rimecoat's voice.
 
 ### What was being worked on
 
@@ -31,7 +31,7 @@ The first piece of milestone 12, sound, is finished as 0.12.0. A muted script sa
 
 ### Next, in this order
 
-1. **Fix the rest of the audit.** It is done, in `AUDIT.md`. Findings 1 and 2 are fixed, and 3 to 7 are open. Do 4 and 5 before anyone starts a long campaign.
+1. **See the fixes for findings 3 to 7 in the game.** `AUDIT.md` says what each one changed. The smaller mistakes in its tables are still open.
 2. **Make the three room changes below.** They change rooms that already exist, so the rule about new rooms doesn't stop them. Done before the playtest, they save testing those rooms twice.
 3. **Work through the playtest checklist in `OUTLINE.md`.** Restart both campaigns first, because rooms have changed shape since older saves.
 4. **No new rooms until that checklist is done.** After that, 193 of 255 are left. The West Wall (4 of 25) and the East Wall (8 of 25) were suggested first. The Cable Canopy and the Twin Spires haven't been started.
@@ -49,7 +49,6 @@ The first piece of milestone 12, sound, is finished as 0.12.0. A muted script sa
   - The West Wall is the tight one: 9 fruit, one shelter and two white lizard dens. A fruit takes 2 to 3 cycles to grow back. On paper that is enough, but nobody has tried it. The East Wall has 29 fruit and two shelters.
   - It is number 27 on the checklist. If he can get stuck, that is a bug, but ask before making the gate cheaper.
 - **Rain couldn't kill in the open from 0.4.0 until 0.10.0, so earlier difficulty testing doesn't count.** Every one of the mod's rooms asked for a strength of exactly 0.5, and it has to be above that. That includes the playthrough of 0.5.1.
-- **The in-game map shows the Forebear's karma numbers on gates in the Heir's campaign.** `HeirGates.cs` changes the gate itself, not the map. Not fixed.
 - **Resin lying in grass in a dark room is only partly visible.** Not fixed.
 - **Never seen in the game:** how readable the painted symbols are, whether there is time to swim out of the deep gate's flood, and the credits and statistics screens after the ending.
 - **The map in `map/` is from 0.9.0,** so it still shows the Middens and the West Wall the wrong way round. Remake it only when asked.
@@ -75,7 +74,6 @@ So the riskiest code is the middle row, but start with save data whichever row i
 
 Things noticed while reading, none of them tested:
 
-- An Heir who starts with no history, which only the console can cause, takes on the next one that gets locked, partway through his campaign. `Era` tries to inherit on every load, not only on the first.
 - Lighting the lamp locks in whatever was done that cycle, even though he hasn't slept. Decide whether that is wanted.
 - Cling resin isn't in the list of things that last in a stash (`Stashes.Lasts`), though ropes and sail seeds are. It may just have been missed in 0.11.0.
 

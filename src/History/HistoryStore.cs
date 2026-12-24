@@ -54,8 +54,8 @@ internal static class HistoryStore
     }
 
     /// <summary>
-    /// Gives the Heir his copy, once. It goes with the data that survives death,
-    /// so it is kept from his first cycle instead of his first hibernation.
+    /// Gives a new Heir his copy. Only for a campaign that has never been saved:
+    /// one that began without a history goes on without it, whatever is locked later.
     /// </summary>
     public static ForebearHistory? Inherit(RainWorld rainWorld, SaveState heir)
     {

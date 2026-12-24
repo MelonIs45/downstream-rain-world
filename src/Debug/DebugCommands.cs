@@ -83,7 +83,7 @@ internal static class DebugCommands
         {
             saved = HistoryStore.Lock((RainWorldGame)rainWorld.processManager.currentMainLoop, towerName == "east" ? Tower.East : Tower.West);
             Describe("Locked his history", HistoryStore.Locked(rainWorld));
-            GameConsole.WriteLine("An Heir who already has a history keeps his old one. Restart his game to use this one.");
+            GameConsole.WriteLine("An Heir who has already slept once keeps the world he has. Restart his game to use this one.");
         }
         else
         {

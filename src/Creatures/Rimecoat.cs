@@ -23,6 +23,7 @@ internal static class Rimecoat
         On.StaticWorld.InitCustomTemplates += StaticWorld_InitCustomTemplates;
         On.StaticWorld.InitStaticWorld += StaticWorld_InitStaticWorld;
         On.LizardGraphics.ApplyPalette += LizardGraphics_ApplyPalette;
+        On.LizardVoice.GetMyVoiceTrigger += LizardVoice_GetMyVoiceTrigger;
         On.CreatureSymbol.SpriteNameOfCreature += CreatureSymbol_SpriteNameOfCreature;
         On.CreatureSymbol.ColorOfCreature += CreatureSymbol_ColorOfCreature;
         RimecoatAmbush.Apply();
@@ -89,6 +90,23 @@ internal static class Rimecoat
         breed.relationships = (CreatureTemplate.Relationship[])StaticWorld.creatureTemplates[pink].relationships.Clone();
         foreach (CreatureTemplate other in StaticWorld.creatureTemplates)
             if (other.relationships.Length > Math.Max(Type.Index, pink)) other.relationships[Type.Index] = other.relationships[pink];
+    }
+
+    // The game picks a voice by breed and leaves any it doesn't know silent, so this one passes for a pink lizard while it asks.
+    private static SoundID LizardVoice_GetMyVoiceTrigger(On.LizardVoice.orig_GetMyVoiceTrigger orig, LizardVoice self)
+    {
+        if (!Is(self.lizard)) return orig(self);
+        AbstractCreature lizard = self.lizard.abstractCreature;
+        CreatureTemplate own = lizard.creatureTemplate;
+        lizard.creatureTemplate = StaticWorld.GetCreatureTemplate(CreatureTemplate.Type.PinkLizard);
+        try
+        {
+            return orig(self);
+        }
+        finally
+        {
+            lizard.creatureTemplate = own;
+        }
     }
 
     private static void LizardGraphics_ApplyPalette(On.LizardGraphics.orig_ApplyPalette orig, LizardGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, RoomPalette palette)
