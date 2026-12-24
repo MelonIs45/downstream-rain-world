@@ -6,6 +6,7 @@ Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
 Palette: 14
+FadePalette: 10, 0.5, 0.5
 EffectColorA: 5
 EffectColorB: 3
 Effects: Fog-0.4-20-20, 

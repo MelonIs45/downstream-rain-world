@@ -85,13 +85,6 @@ internal static class Parts
         room.Platform(x - 2, x + 2, ground + height - 2);
     }
 
-    /// <summary>A floor of planks from one side to the other, along the join between two screens, so nobody falls from one into the other.</summary>
-    internal static void Planks(Layout room, int left, int right, int y)
-    {
-        for (int x = left; x <= right; x++)
-            if (!room.Solid[x, y]) room.Platform(x, x, y);
-    }
-
     /// <summary>Scaffolding: posts standing on the ground, with planks and rails between them at each height, turn about.</summary>
     internal static void Scaffold(Layout room, int[] posts, int near, params int[] heights)
     {

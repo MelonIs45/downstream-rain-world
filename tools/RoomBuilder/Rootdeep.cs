@@ -55,7 +55,7 @@ internal static class Rootdeep
     private static Layout A01()
     {
         Layout room = Screens("drot_a01", 1, 2);
-        room.Way(6, (7, 62), (20, 61), (34, 58), (50, 52), (52, 42), (38, 40)).Way(7, (38, 38), (22, 34), (14, 24), (18, 12)).Way(6, (18, 10), (36, 8), (52, 9), (61, 9));
+        room.Way(6, (7, 62), (20, 61), (34, 58), (50, 52), (52, 42), (38, 40)).Way(7, (38, 38), (25, 34)).Way(5, (25, 33), (14, 32), (10, 26)).Way(7, (10, 25), (11, 18), (18, 12)).Way(6, (18, 10), (36, 8), (52, 9), (61, 9));
         room.Way(5, (34, 24), (48, 25)).Way(5, (12, 47), (24, 48));
         Exit(room, DeepwayGate.ToUpperInvariant(), 4, 62, -1, 0);
         Exit(room, "DROT_A02", 63, 9, 1, 0);
@@ -65,11 +65,10 @@ internal static class Rootdeep
         Gear(room, "TetherSpool", 16, 48);
         room.Fruit((28, 63), (44, 57), (18, 51), (42, 28), (30, 13));
         Pole(room, 52, 42, 57);
-        Pole(room, 15, 12, 38);
+        Pole(room, 10, 14, 34);
         Weathered(room, 3);
-        room.Way(2, (24, 48), (32, 46), (38, 43)).Way(2, (12, 47), (10, 40), (15, 34)).Way(2, (21, 20), (28, 24), (34, 25));
+        room.Way(2, (24, 48), (32, 46), (38, 43)).Way(2, (12, 47), (10, 43), (20, 36)).Way(2, (14, 20), (28, 24), (34, 25));
         Burrow(room, 41, 9);
-        Planks(room, 8, 60, 38);
         return room;
     }
 
@@ -168,14 +167,14 @@ internal static class Rootdeep
     {
         Layout room = Screens("drot_e01", 1, 2);
         room.Dry = true;
-        room.Way(7, (7, 62), (18, 61), (30, 55), (44, 52)).Way(8, (44, 51), (50, 42), (38, 34), (24, 30)).Way(8, (24, 29), (18, 20), (30, 12)).Cave(new[] { (22, 7), (30, 6), (52, 6), (60, 8) }, new[] { (22, 16), (32, 23), (48, 23), (60, 14) });
+        room.Way(7, (7, 62), (18, 61), (30, 55), (44, 52)).Way(8, (44, 51), (50, 42), (38, 34)).Way(6, (36, 33), (18, 32)).Way(8, (16, 30), (12, 20), (22, 12), (30, 12)).Cave(new[] { (22, 7), (30, 6), (52, 6), (60, 8) }, new[] { (22, 16), (32, 23), (48, 23), (60, 14) });
         Exit(room, "DROT_C01", 4, 62, -1, 0);
         Pole(room, 48, 42, 57);
         Pole(room, 44, 36, 48);
-        Pole(room, 24, 8, 34);
+        Pole(room, 13, 18, 35);
+        Pole(room, 23, 7, 15);
         room.PlaceArea("DownstreamEnding", 38, 6, 56, 13);
         Weathered(room, 4);
-        Planks(room, 18, 56, 38);
         return room;
     }
 }

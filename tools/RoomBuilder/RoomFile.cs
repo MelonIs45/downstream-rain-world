@@ -8,10 +8,11 @@ namespace Downstream.RoomBuilder;
 
 /// <summary>The colours and weather of one era in one region.</summary>
 /// <param name="Along">The palette at the far end of the journey. How much of it is mixed in depends on how far along the room is.</param>
+/// <param name="Blend">How much of that palette to mix in instead, the same on every screen.</param>
 /// <param name="Rain">How hard it rains when the cycle ends. The game only kills what is out in the open above 0.5, and its own rooms use 1.</param>
 /// <param name="Cold">How fast rooms in the open freeze, next to Saint's own world. Cold rooms only rain if the game can't do cold.</param>
 /// <param name="PlantColours">The game's numbers for the two colours plants and signs are drawn in.</param>
-internal sealed record Look(string Suffix, int Palette, string Effects, int? Along = null, (int A, int B)? PlantColours = null, bool Floods = false, float Rain = 1, float Cold = 0);
+internal sealed record Look(string Suffix, int Palette, string Effects, int? Along = null, (int A, int B)? PlantColours = null, bool Floods = false, float Rain = 1, float Cold = 0, float? Blend = null);
 
 /// <summary>Writes a room in the text format the game loads.</summary>
 internal static class RoomFile
@@ -54,7 +55,7 @@ internal static class RoomFile
             "RandomItemDensity: 0",
             $"Palette: {look.Palette}",
             // One amount for each screen.
-            look.Along is { } end ? $"FadePalette: {end}{string.Concat(room.Progress.Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : "",
+            look.Along is { } end ? $"FadePalette: {end}{string.Concat((look.Blend is { } blend ? room.Cameras.Select(_ => (double)blend) : room.Progress).Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : "",
             look.PlantColours is { } colours ? $"EffectColorA: {colours.A}\r\nEffectColorB: {colours.B}" : "",
             $"Effects: {look.Effects}",
             $"PlacedObjects: {string.Concat(Placed(room, look).Select(p => p + ", "))}",

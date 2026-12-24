@@ -1,3 +1,4 @@
+using System.Linq;
 using static Downstream.RoomBuilder.Parts;
 using static Downstream.RoomBuilder.Slice;
 
@@ -31,7 +32,10 @@ internal static class EastWall
                 (Shelter("dewl_s01", "DEWL_A02"), 286, 78), (Shelter("dewl_s02", "DEWL_B01"), 396, 190),
             },
         };
-        region.Districts.Add((Scenery.EastHalls, region.Looks, new[] { "dewl_a03", "dewl_a04", "dewl_t01", "dewl_s01", "dewl_s02" }));
+        // Dark enough for the lantern mice to light it, wherever there are any. Their glow, and how dark the game thinks a room is, both come
+        // from the palette, and the game's own mouse rooms use 10, which is as dark as it gets.
+        region.Districts.Add((Scenery.EastHalls, region.Looks.Select(look => look.Suffix == "-downstreamheirwest" ? look : look with { Along = 10, Blend = 0.5f }).ToArray(), new[] { "dewl_a03" }));
+        region.Districts.Add((Scenery.EastHalls, region.Looks, new[] { "dewl_a04", "dewl_t01", "dewl_s01", "dewl_s02" }));
 
         foreach ((Layout room, _, _) in region.Rooms)
             if (!room.Gate && !room.Shelter) room.Tidy();

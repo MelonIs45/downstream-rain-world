@@ -98,10 +98,13 @@ def check(path):
                 if "4" in at(*ends[m])[1:] and min(m[0], width - 1 - m[0], m[1], height - 1 - m[1]) > 3: problems.append(f"{name}: the way out at {m} is more than 3 tiles from the edge")
             # Nobody should fall further than they can see. A screen is 68 by 38 tiles.
             climb = lambda x, y: "1" in at(x, y)[1:]
+            # The great sluice can lower the water, and then the fall is longer.
+            low = re.search(r"DownstreamSluiceWater><0><0><(-?\d+)~(-?\d+)", open(path[:-4] + "_settings.txt").read())
+            lowest = min([water] + [int(l) for l in (low.groups() if low else ())])
             def fall(x, y):
                 """How far down it is to anything that would stop a fall, crawlways included, or 0 if there is a pole to catch."""
                 far = 0
-                while free(x, y) and at(x, y)[0] not in "234" and y > water and (free(x-1, y) or free(x+1, y)):
+                while free(x, y) and at(x, y)[0] not in "234" and y > lowest and (free(x-1, y) or free(x+1, y)):
                     if climb(x, y): return 0
                     y -= 1; far += 1
                 return far
@@ -118,6 +121,11 @@ def check(path):
                             x = near + step * i
                             if not free(x, y): break
                             if fall(x, y) - 1 > 6: hidden.add((x, y))
+            # A hole in the ground just past the side of a screen can't be seen from it, so people walk on without knowing it is there.
+            for edge in range(68, width, 68):
+                for x in range(edge - 5, edge + 5):
+                    for y in range(2, height - 1):
+                        if free(x, y) and free(x, y-1) and all(free(x+i, y+1) and not free(x+i, y) and not free(x+i, y-1) for i in (-1, 1)): problems.append(f"{name}: the hole at {x},{y} is just out of sight of the screen beside it")
             # Out on the open wall there is always a long way to fall.
             if hidden and name != "dewl_b01": problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
         cache = {}

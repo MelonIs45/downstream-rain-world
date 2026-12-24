@@ -203,8 +203,9 @@ internal static class Middens
             Slab(room, 58, 15, 73, 19, 8);
             room.SmoothSteps();
         }
-        room.Way(2, (66, 7), (84, 5)).Way(2, (95, 5), (108, 5)).Tunnel(108, 5, 124, 5);
-        Burrow(room, 66, 7);
+        // The way in underneath is well inside the first screen, so that nobody walks on without seeing it.
+        room.Way(2, (74, 6), (84, 5)).Way(2, (95, 5), (108, 5)).Tunnel(108, 5, 124, 5);
+        Burrow(room, 74, 6);
         Burrow(room, 124, 5);
         // It took one side of the scaffolding with it.
         Scaffold(room, fallen ? new[] { 90, 97, 104 } : new[] { 90, 97, 104, 111 }, 12, fallen ? new[] { 17, 21 } : new[] { 17, 21, 25 });
@@ -263,21 +264,21 @@ internal static class Middens
         Layout room = Screens("dmid_b02", 1, 2);
         room.Chimney(new[] { (6, 22), (14, 16), (28, 19), (40, 14), (52, 12), (66, 24) }, new[] { (6, 44), (16, 50), (26, 54), (38, 49), (52, 54), (60, 50), (66, 42) });
         room.Way(5, (6, 50), (18, 49)).Way(5, (48, 20), (61, 20)).Way(5, (52, 45), (59, 46));
-        room.Ledge(28, 30, 36, 31).Ledge(36, 52, 44, 53);
+        // A waist where the screens meet, with a shelf close under it. The way on down is the long pole, or off the other end of the shelf.
+        room.Block(12, 38, 26, 40).Block(12, 36, 20, 37).Block(47, 38, 52, 40).Ledge(27, 31, 45, 32).Ledge(36, 52, 44, 53);
         Exit(room, "DMID_B01", 4, 50, -1, 0);
         Exit(room, "DMID_B03", 63, 20, 1, 0);
         Drop(room, "DMID_A04", 32, 6);
         Spear(room, 58, 46);
-        Spear(room, 32, 32);
+        Spear(room, 32, 33);
         // For the bare side of the shaft. Things fall through planks, so it lies on the ledge below them.
-        Gear(room, "ClingResin", 34, 32);
+        Gear(room, "ClingResin", 34, 33);
         room.Fruit((33, 27), (40, 49), (34, 64), (55, 48));
         Weathered(room, 3);
         Scaffold(room, new[] { 24, 32, 41 }, 7, 12, 17, 22);
-        Scaffold(room, new[] { 30, 34 }, 32, 36, 41, 46, 51);
-        Planks(room, 12, 53, 38);
-        Pole(room, 22, 16, 38);
-        Pole(room, 17, 38, 53);
+        Scaffold(room, new[] { 30, 34 }, 33, 36, 41, 46, 51);
+        Pole(room, 22, 16, 35);
+        Pole(room, 17, 41, 53);
         Pole(room, 46, 20, 50);
         return room;
     }
@@ -336,14 +337,14 @@ internal static class Middens
     private static Layout C02()
     {
         Layout room = Screens("dmid_c02", 1, 2);
-        room.Chimney(new[] { (5, 24), (10, 16), (18, 14), (26, 20), (36, 26), (48, 22), (56, 28), (62, 31) }, new[] { (5, 44), (10, 52), (18, 50), (26, 42), (36, 40), (48, 46), (56, 40), (62, 37) });
+        room.Chimney(new[] { (5, 24), (10, 16), (18, 14), (26, 20), (36, 26), (48, 22), (56, 28), (62, 31) }, new[] { (5, 44), (10, 52), (18, 50), (26, 42), (33, 46), (37, 46), (38, 42), (48, 46), (56, 40), (62, 37) });
         room.Way(5, (6, 14), (18, 14)).Way(5, (48, 14), (61, 14)).Carve(33, 62, 35, 71).Way(4, (12, 45), (22, 46)).Way(4, (46, 50), (56, 51));
-        room.Ledge(27, 18, 35, 19).Ledge(33, 29, 40, 30);
+        room.Ledge(27, 18, 35, 19).Block(17, 31, 41, 32).Block(22, 30, 36, 30);
         room.WaterLevel = 11;
         Pole(room, 24, 9, 27);
-        Pole(room, 34, 31, 71);
-        Pole(room, 42, 9, 26);
-        Pole(room, 31, 20, 36);
+        Pole(room, 34, 33, 71);
+        // Past the end of the shelf, which is the way down.
+        Pole(room, 42, 9, 44);
         Exit(room, "DMID_C01", 4, 14, -1, 0);
         Exit(room, "DMID_C03", 63, 14, 1, 0);
         Exit(room, "DMID_A04", 34, 71, 0, 1);
@@ -353,7 +354,8 @@ internal static class Middens
         Weathered(room, 3);
         Scaffold(room, new[] { 28, 40 }, 40, 44, 49, 54);
         room.Way(2, (12, 44), (10, 34), (14, 24), (16, 19)).Way(2, (57, 51), (60, 40), (57, 28), (58, 19));
-        Planks(room, 6, 62, 38);
+        Pole(room, 58, 30, 44);
+        Pole(room, 10, 33, 41);
         return room;
     }
 

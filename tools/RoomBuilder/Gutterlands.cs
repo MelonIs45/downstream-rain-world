@@ -186,7 +186,7 @@ internal static class Gutterlands
         Pole(room, 104, 9, 24);
         Pole(room, 142, 15, 26);
         Exit(room, "DGUT_C01", 4, 16, -1, 0);
-        Drop(room, "DGUT_A02", 64, 6);
+        Drop(room, "DGUT_A02", 61, 6);
         Exit(room, "DGUT_B01", 199, 15, 1, 0);
         Den(room, 166, 14, 0, -1);
         Spear(room, 100, 29);
@@ -246,33 +246,36 @@ internal static class Gutterlands
         return room;
     }
 
-    /// <summary>Settling tank: one of the big open ones. A vault over two deep tanks, with a pump tower between them and a thin catwalk across the middle.</summary>
+    /// <summary>Settling tank: one of the big open ones. A vault over two deep tanks, with a pump tower between them and a roof over each with a well in it.</summary>
     private static Layout A09()
     {
         Layout room = Screens("dgut_a09", 2, 2);
         room.Carve(18, 5, 58, 56).Carve(78, 5, 118, 56).Carve(59, 45, 77, 60).Carve(30, 57, 106, 61).Carve(4, 41, 17, 46).Carve(119, 41, 131, 46).Carve(99, 62, 101, 71);
-        room.Carve(59, 16, 77, 20).Carve(59, 7, 77, 10).Carve(62, 25, 74, 29);
+        room.Carve(59, 16, 77, 20).Carve(59, 7, 77, 10).Carve(61, 25, 75, 29).Keep(62, 29).Keep(74, 25);
         room.Block(52, 11, 58, 15).Block(78, 11, 84, 15);
-        // The catwalk runs along the join between the upper and lower screens, so nobody falls from one into the other.
-        room.Platform(18, 58, 38).Platform(78, 118, 38);
+        // Each tank is roofed over but for a well beside the tower. A shelf lies under it, and a pole runs down past the end of that.
+        room.Block(18, 38, 38, 40).Block(57, 30, 58, 44).Ledge(39, 32, 55, 33).Block(98, 38, 118, 40).Block(78, 30, 79, 44).Ledge(81, 32, 97, 33);
         room.WaterLevel = 14;
-        Pole(room, 25, 5, 41);
+        Pole(room, 51, 5, 20);
+        Pole(room, 44, 34, 47);
+        Pole(room, 92, 34, 47);
         Pole(room, 56, 16, 48);
         Pole(room, 80, 16, 48);
-        Pole(room, 111, 5, 41);
-        Pole(room, 100, 39, 71);
+        Pole(room, 85, 5, 20);
+        Pole(room, 100, 41, 71);
         Exit(room, "DGUT_A07", 4, 41, -1, 0);
         Exit(room, "DGUT_A04", 100, 71, 0, 1);
         Exit(room, SluiceGate.ToUpperInvariant(), 131, 41, 1, 0);
         Den(room, 42, 5, 0, -1);
         Spear(room, 64, 45);
         Gear(room, "TetherSpool", 72, 25);
-        // By the way in, for the bare wall of the tower. Not on the catwalk itself: one bump and it would drop through into the water.
+        // By the way in, for the bare wall of the tower. Well back from the well, so that a bump can't drop it into the water.
         Gear(room, "ClingResin", 14, 41);
         room.Fruit((12, 44), (40, 52), (66, 28), (92, 52));
         Weathered(room, 4);
         room.Sluice(-1, 32);
-        room.Tunnel(68, 21, 68, 24).Platform(68, 68, 24).Tunnel(68, 30, 68, 44).Platform(68, 68, 44);
+        // Up through the middle of the tower, and out where both screens can see it.
+        room.Tunnel(74, 21, 74, 24).Platform(74, 74, 24).Tunnel(62, 30, 62, 44).Platform(62, 62, 44);
         return room;
     }
 
@@ -325,7 +328,7 @@ internal static class Gutterlands
         room.Fruit((38, 11), (68, 9), (78, 9), (94, 10));
         Weathered(room, 2);
         room.Tunnel(32, 10, 35, 10).Tunnel(53, 10, 56, 10).Tunnel(61, 10, 63, 10).Tunnel(83, 8, 84, 8).Tunnel(89, 9, 91, 9).Tunnel(107, 9, 109, 9).Tunnel(107, 16, 109, 16);
-        room.Tunnel(70, 12, 70, 17).Platform(70, 70, 17).Tunnel(95, 19, 95, 22).Platform(95, 95, 22);
+        room.Tunnel(74, 12, 74, 17).Platform(74, 74, 17).Tunnel(95, 19, 95, 22).Platform(95, 95, 22);
         return room;
     }
 

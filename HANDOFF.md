@@ -10,7 +10,7 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ## Where things stand
 
-- **Version 0.12.0 is built, installed and pushed, but nothing since 0.6.0 has been tested properly.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the three room changes below. Session 1 of the playtest checklist, on history, passed on December 24. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Version 0.12.0 is built, installed and pushed, but nothing since 0.6.0 has been tested properly.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the room changes below. Session 1 of the playtest checklist, on history, passed on December 24. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
 - **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 4 West Wall rooms and 8 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
@@ -32,15 +32,16 @@ The first piece of milestone 12, sound, is finished as 0.12.0. A muted script sa
 ### Next, in this order
 
 1. **See the fixes for findings 3 to 7 in the game.** `AUDIT.md` says what each one changed. The smaller mistakes in its tables are still open.
-2. **Make the three room changes below.** They change rooms that already exist, so the rule about new rooms doesn't stop them. Done before the playtest, they save testing those rooms twice.
-3. **Work through the playtest checklist in `OUTLINE.md`.** Restart both campaigns first, because rooms have changed shape since older saves.
-4. **No new rooms until that checklist is done.** After that, 193 of 255 are left. The West Wall (4 of 25) and the East Wall (8 of 25) were suggested first. The Cable Canopy and the Twin Spires haven't been started.
+2. **Work through the playtest checklist in `OUTLINE.md`.** Restart both campaigns first, because rooms have changed shape since older saves.
+3. **No new rooms until that checklist is done.** After that, 193 of 255 are left. The West Wall (4 of 25) and the East Wall (8 of 25) were suggested first. The Cable Canopy and the Twin Spires haven't been started.
 
-### Room changes asked for, not started
+### Room changes made on December 24
 
-- **`DROT_E01` and six others: take out the plank floors across the join between two screens.** The others are `DROT_A01`, `DMID_B02`, `DMID_C02`, `DSLU_B01`, `DSLU_C02` and `DGUT_A09`. They come from `Planks(...)`, or a wide `Platform(..., 38)` in `DGUT_A09`. They were a clumsy answer to "no drops you can't see". That rule still holds, so reshape the rooms with a slope, ledge or pole, or a landing in view. Don't weaken `check_rooms.py`, and don't use such floors in new rooms.
-- **`DMID_A06`: the gap to the right of the first screen should be visible from it.** This is most likely the one-tile hole at x=69, y=9 to 11 in game tiles. The view ends at about x=68. `A06()` and `A06(true)` both need it. Then look for other holes just past a screen edge.
-- **`DEWL_A03`: probably make it darker, for the lantern mice.** It has no darkness set in any era. There are 3 mice for the Forebear, 2 for the Heir after an east ending, and none after a west ending, so whether that last one gets darker is undecided. It only changes settings, so nothing needs redrawing.
+None of these has been seen in the game by a person yet, so look at them during the playtest.
+
+- **No more plank floors across the join between two screens.** `DROT_E01`, `DROT_A01`, `DMID_B02`, `DMID_C02`, `DSLU_B01`, `DSLU_C02` and `DGUT_A09` were reshaped instead. The passage narrows where the screens meet, there is rock a few tiles under the gap, and the way on is off its end or down a pole. `check_rooms.py` now also checks the longest fall at the lowest water the sluice can leave.
+- **No more holes just past the side of a screen.** The one in `DMID_A06` is at x=61 in both versions, well inside the first screen. The same fault was in `DGUT_A06`, `DGUT_B02` and `DGUT_A09`, and is fixed there too. `check_rooms.py` now looks for it within 5 tiles of a join.
+- **`DEWL_A03` is darker** for the Forebear and the east Heir, half mixed with the palette of the game's own mouse rooms. A room's palette is what sets how brightly mice glow, not the Darkness effect. The west Heir has no mice there, so that future is unchanged.
 
 ### Known bugs and open questions
 
@@ -197,7 +198,7 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 
 - **Copying Garbage Wastes closely, and big caves with ledges floating in them.** Both were played in 0.5.1 and rejected. Compare new rooms with the game's own first.
 - **A palette for each part of a region.** Replaced by one long blend.
-- **Plank floors to stop blind falls.** See the room changes above.
+- **Plank floors to stop blind falls.** They looked unnatural and blocked a drop people wanted to take. Reshape the room instead.
 - **Rained's "Dirt" material.** It leaves white specks.
 - **Two updrafts that touch.** They make one free ride up the wall.
 - **Steps two tiles high near dens.** Creatures can't get over them, so use one-tile steps or slopes.

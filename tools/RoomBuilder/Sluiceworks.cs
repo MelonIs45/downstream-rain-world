@@ -134,17 +134,16 @@ internal static class Sluiceworks
         room.Dry = true;
         room.Cave(new[] { (10, 6), (82, 6) }, new[] { (10, 54), (20, 62), (40, 67), (82, 67) }).Cave(new[] { (83, 41), (96, 41) }, new[] { (83, 67), (96, 66) }).Cave(new[] { (97, 6), (124, 6) }, new[] { (97, 66), (112, 62), (124, 55) });
         room.Carve(4, 40, 9, 46).Carve(125, 40, 131, 46).Carve(4, 55, 22, 60).Carve(83, 6, 96, 12);
-        room.Ledge(34, 49, 48, 50).Ledge(58, 55, 72, 56).Block(10, 52, 20, 54).Block(10, 6, 16, 14).Block(30, 6, 44, 10).Ledge(52, 22, 62, 23).Block(118, 6, 124, 12);
+        room.Ledge(34, 49, 48, 50).Ledge(58, 55, 72, 56).Block(10, 52, 20, 54).Block(10, 6, 16, 14).Block(30, 6, 44, 10).Ledge(58, 22, 66, 23).Block(118, 6, 124, 12);
+        // The hall has a stone floor with a well on each side of the dam. A shelf lies just over the water under each, and a pole runs down past the end of it.
+        room.Block(10, 37, 35, 39).Block(57, 37, 82, 39).Block(97, 37, 100, 39).Block(113, 37, 124, 39).Ledge(36, 31, 55, 32).Ledge(102, 31, 114, 32);
         room.WaterLevel = 32;
-        // A catwalk the whole way along the join between the screens.
-        Planks(room, 10, 82, 38);
-        Planks(room, 97, 124, 38);
-        Pole(room, 22, 6, 58);
-        Pole(room, 57, 24, 53);
-        Pole(room, 76, 6, 60);
+        Pole(room, 22, 40, 58);
+        Pole(room, 22, 6, 36);
+        Pole(room, 56, 6, 53);
+        Pole(room, 76, 40, 60);
         Pole(room, 101, 6, 56);
-        Pole(room, 116, 6, 44);
-        Pole(room, 40, 39, 47);
+        Pole(room, 40, 33, 47);
         Rail(room, 49, 57, 52);
         Exit(room, "DSLU_A02", 4, 40, -1, 0);
         Exit(room, "DSLU_A03", 4, 55, -1, 0);
@@ -193,9 +192,10 @@ internal static class Sluiceworks
         Layout room = Screens("dslu_c02", 1, 2);
         room.Chimney(new[] { (5, 24), (12, 16), (24, 12), (36, 10), (48, 12), (58, 20), (66, 28) }, new[] { (5, 46), (12, 52), (24, 56), (36, 58), (48, 56), (58, 48), (66, 40) }).Carve(32, 66, 34, 71);
         room.Carve(4, 42, 14, 47).Carve(54, 42, 63, 47);
-        room.Ledge(24, 13, 34, 14).Ledge(38, 24, 51, 25).Ledge(14, 31, 27, 32).Ledge(17, 50, 27, 51);
+        room.Ledge(24, 13, 34, 14).Ledge(38, 24, 51, 25).Ledge(17, 50, 27, 51);
+        // The cave is nearly shut off from the pool. Under the gap is a shelf, and the long pole goes down past the end of it.
+        room.Block(9, 38, 15, 40).Block(34, 37, 62, 41).Block(9, 31, 32, 32).Block(9, 29, 24, 30);
         room.WaterLevel = 34;
-        Planks(room, 10, 58, 38);
         Pole(room, 33, 15, 71);
         Pole(room, 20, 33, 48);
         Pole(room, 48, 26, 51);
