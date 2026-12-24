@@ -153,6 +153,38 @@ internal static class Scenery
         },
     };
 
+    /// <summary>Where the scavengers dig: the same heaps, cut open, with rusted machines standing in them.</summary>
+    public static readonly Style Diggings = Midden with
+    {
+        Walls = new[] { "LargeTrash", "Chaotic Stone", "Concrete" },
+        Back = new[] { "Scaffolding", "LargeTrash", "MegaTrash", "Scaffolding" },
+        Skin = new[] { "Trash", "Chaotic Stone", "Trash" },
+        Strands = new[] { "BigMetal", "BigMetal", "Scaffolding" },
+        Landmarks = new[] { ("Light Post", 1, 3, 0, 1), ("Big Sign", 3, 3, 1, 1), ("Drill Head", 4, 7, 1, 3), ("cage", 5, 2, 2, 0), ("Giant Screw", 4, 4, 1, 1), ("Big Wheel", 4, 4, 1, 1) },
+        Effects = Midden.Effects.Where(e => e.Name is not ("Grass" or "Rain Moss" or "Hang Roots")).Select(e => e.Name == "Rust" ? ("Rust", 80, "All", null, Where.Everywhere) : e).ToArray(),
+    };
+
+    /// <summary>The breakers' yard: poured concrete with rusted plate on it, and nothing growing.</summary>
+    public static readonly Style Yard = new()
+    {
+        Walls = new[] { "Concrete", "BigMetal", "LargeTrash" },
+        Back = new[] { "Scaffolding", "Concrete", "BigMetal" },
+        Far = new[] { "Standard", "BigMetal", "Dense Pipes" },
+        Strands = new[] { "BigMetal", "Standard", "BigMetal" },
+        ClearSky = true,
+        Landmarks = new[] { ("Crane House", 6, 6, 2, 2), ("cage", 5, 2, 2, 0), ("Giant Screw", 4, 4, 1, 1), ("Big Wheel", 4, 4, 1, 1), ("Crossbox A", 3, 3, 1, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 90, "All", null, Where.Everywhere),
+            ("Erode", 40, "All", null, Where.Everywhere),
+            ("Rubble", 60, "All", null, Where.Floors),
+            ("Thorn Growers", 15, "2+3", "Dead", Where.Floors),
+            ("Chains", 45, "2+3", null, Where.Ceilings),
+            ("Wires", 35, "2+3", null, Where.Ceilings),
+        },
+    };
+
     /// <summary>Where Still Water's upper wall came down on the Middens: her panels and pipes, on top of the same heaps.</summary>
     public static readonly Style FallenWall = new()
     {
@@ -193,6 +225,39 @@ internal static class Scenery
             ("Chains", 25, "2+3", null, Where.Ceilings),
             ("Slime", 35, "All", null, Where.Everywhere),
         },
+    };
+
+    /// <summary>The street under the heaps: brick, tiles and plaster, and roots that have found their way down to it.</summary>
+    public static readonly Style Street = new()
+    {
+        Walls = new[] { "Bricks", "Tiled Stone", "3DBricks" },
+        Back = new[] { "Tiled Stone", "Bricks", "Concrete" },
+        Far = new[] { "Bricks", "Tiled Stone", "3DBricks" },
+        Strands = new[] { "BigMetal", "Standard" },
+        Sealed = true,
+        Sunlit = false,
+        Landmarks = new[] { ("Light Post", 1, 3, 0, 1), ("Big Sign", 3, 3, 1, 1), ("Larger Sign", 4, 5, 1, 2), ("Wall Exhaust", 3, 3, 1, 1), ("Light Post", 1, 3, 0, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rust", 30, "All", null, Where.Everywhere),
+            ("Erode", 60, "All", null, Where.Everywhere),
+            ("Rubble", 55, "All", null, Where.Floors),
+            ("Hang Roots", 60, "All", null, Where.Ceilings),
+            ("Wires", 25, "2+3", null, Where.Ceilings),
+            ("Slime", 25, "All", null, Where.Everywhere),
+        },
+    };
+
+    /// <summary>The halls the old line ran to: soot, great stones and iron.</summary>
+    public static readonly Style Halls = OldLine with
+    {
+        Walls = new[] { "Concrete", "3DBricks", "Tiled Stone" },
+        Back = new[] { "3DBricks", "Concrete", "BigMetal" },
+        Strands = new[] { "BigMetal", "Standard", "Random Machines" },
+        Sealed = true,
+        Sunlit = false,
+        Landmarks = new[] { ("Big Fan", 3, 3, 1, 1), ("Big Wheel", 4, 4, 1, 1), ("Crossbox B", 4, 4, 1, 1), ("Huge Fan", 10, 6, 4, 2), ("Giant Screw", 4, 4, 1, 1) },
     };
 
     /// <summary>Locks and culverts: thick poured walls, tide marks, moss and pipes wide enough to swim in.</summary>

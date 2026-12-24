@@ -106,7 +106,7 @@ internal static class CableCanopy
     }
 
     /// <summary>One too steep to walk up, from its left side at the bottom to its left side at the top.</summary>
-    private static void Stay(Layout room, int fromX, int bottom, int toX, int top, int thick)
+    internal static void Stay(Layout room, int fromX, int bottom, int toX, int top, int thick)
     {
         for (int y = bottom; y <= top; y++)
         {
@@ -125,7 +125,7 @@ internal static class CableCanopy
     }
 
     /// <summary>One of the iterators' walls in the distance, on the left or the right, all the way up. It gets closer in ledges.</summary>
-    private static void FarWall(Layout room, bool left, int wide)
+    internal static void FarWall(Layout room, bool left, int wide)
     {
         for (int y = 0; y < room.Height; y++)
         {
@@ -135,7 +135,7 @@ internal static class CableCanopy
     }
 
     /// <summary>Part of a loop, seen side on.</summary>
-    private static void Ring(Layout room, int x, int y, int radius, int thick, Func<int, int, bool>? keep = null)
+    internal static void Ring(Layout room, int x, int y, int radius, int thick, Func<int, int, bool>? keep = null)
     {
         for (int i = Math.Max(0, x - radius); i <= Math.Min(room.Width - 1, x + radius); i++)
             for (int j = Math.Max(0, y - radius); j <= Math.Min(room.Height - 1, y + radius); j++)
@@ -146,7 +146,7 @@ internal static class CableCanopy
     }
 
     /// <summary>The first open row over whatever is at or under this spot.</summary>
-    private static int Foot(Layout room, int x, int near)
+    internal static int Foot(Layout room, int x, int near)
     {
         while (room.Solid[x, near]) near++;
         while (!room.Solid[x, near - 1]) near--;
@@ -154,7 +154,7 @@ internal static class CableCanopy
     }
 
     /// <summary>A pole from the ground near a spot up to a height, or to whatever it meets first.</summary>
-    private static void Rope(Layout room, int x, int near, int top)
+    internal static void Rope(Layout room, int x, int near, int top)
     {
         for (int y = Foot(room, x, near); y <= top && !room.Solid[x, y]; y++) room.VerticalPole[x, y] = true;
     }

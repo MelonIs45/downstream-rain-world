@@ -24,6 +24,8 @@ internal sealed class RegionPlan
     public List<(string Timeline, string Room, Layout Instead)> Changed = new();
     /// <summary>For a region that reaches the clouds: how high they start, and where they are left behind. In pixels up the in-game map.</summary>
     public int? CloudsFrom, CloudsTo;
+    /// <summary>What different creatures think of a room, in the form the game's own properties files use.</summary>
+    public List<(string Room, string Opinions)> Attractions = new();
     /// <summary>Lines for the CREATURES section. {0} stands for the number of the room's first den.</summary>
     public List<(string Timelines, string Room, string Spawns)> Creatures = new();
 

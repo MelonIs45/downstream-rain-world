@@ -148,7 +148,7 @@ internal sealed class Layout
         return this;
     }
 
-    private static int Along((int At, int Value)[] line, int at)
+    internal static int Along((int At, int Value)[] line, int at)
     {
         for (int i = 1; i < line.Length; i++)
             if (at <= line[i].At)

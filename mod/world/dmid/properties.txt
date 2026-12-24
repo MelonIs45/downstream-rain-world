@@ -5,3 +5,5 @@ overseersMax: 0
 playerGuideOverseerSpawnChance: 0.0
 Subregion: The Middens
 proceduralMusicBank: lf
+Room_Attr: DMID_G01: MirosBird-Stay,BigSpider-Forbidden,SpitterSpider-Forbidden,DropBug-Forbidden,
+Room_Attr: DMID_G02: MirosBird-Stay,BigSpider-Forbidden,SpitterSpider-Forbidden,DropBug-Forbidden,

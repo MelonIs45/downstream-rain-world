@@ -8,8 +8,8 @@ root = os.path.join(os.path.dirname(__file__), "..", "mod", "world")
 work, problems, rooms = sys.argv[1], [], {}
 regions = [r.lower() for r in sys.argv[2:]] or ["dcan", "dewl", "dgut", "dmid", "drot", "dslu", "dspr", "dwwl", "walltest"]
 
-# On the open wall: rooms with a long way to fall, rooms that can only be climbed with gear, and the first ones built, which are checked by playing them.
-OPEN_WALLS = {"dcan_a02", "dcan_a04", "dcan_b01", "dcan_b02", "dcan_b04", "dcan_b05", "dcan_x01", "dcan_c01", "dcan_c01down", "dcan_c02", "dcan_c03", "dcan_c04", "dcan_d01", "dcan_d01down", "dcan_d02", "dcan_d03", "dcan_d04", "dcan_e02",
+# On the open wall: rooms with a long way to fall, rooms that can only be climbed with gear, and the first ones built, which are checked by playing them. The pit in dmid_e01 is deep, but its rim is a shelf too wide to jump off without seeing down.
+OPEN_WALLS = {"dmid_e01", "dcan_a02", "dcan_a04", "dcan_b01", "dcan_b02", "dcan_b04", "dcan_b05", "dcan_x01", "dcan_c01", "dcan_c01down", "dcan_c02", "dcan_c03", "dcan_c04", "dcan_d01", "dcan_d01down", "dcan_d02", "dcan_d03", "dcan_d04", "dcan_e02",
               "dspr_w01", "dspr_w04", "dspr_t01", "dspr_e01", "dspr_e04", "dspr_t02", "dewl_b01", "dewl_c01", "dewl_c05", "dewl_c06", "dewl_d01", "dewl_e02", "dwwl_c01", "dwwl_c05", "dwwl_c06", "dwwl_d01", "dwwl_d04"}
 GEAR = {"dcan_e01", "dspr_w02", "dspr_w05", "dspr_e02", "dspr_e05", "dewl_c02", "dewl_d02", "dewl_e01", "dwwl_c02", "dwwl_d02", "dwwl_e01"}
 OLD_WALLS = {"dewl_a02", "dwwl_a01", "dwwl_b01"}

@@ -5,17 +5,25 @@ using static Downstream.RoomBuilder.Slice;
 namespace Downstream.RoomBuilder;
 
 /// <summary>
-/// The Middens: scavenger country. 13 rooms and 2 shelters so far, out of about 50. The gates to the Gutterlands and the West Wall are at either end.
+/// The Middens: scavenger country. 44 rooms and 6 shelters. The gates to the Gutterlands and the West Wall are at either end.
 ///   Over: A01 landfall, A02 switchbacks, B01 ridge, B02 stilts, B03 lookout, A06 toll. High and exposed.
 ///   Through: A02, A04 camp, A05 press, A06. Short, and scavengers all the way.
 ///   Under: A01, A03 burrows, C01 old line, C02 sump, C03 depot, A05. Dark, with nobody to pay.
 /// They cross at the camp and the press. D01, off the press, is the merchant.
+/// Then there is a longer way round each of them:
+///   E, the diggings, over the east end (MiddensDiggings).
+///   H, the crane yard, over the west end (MiddensYard).
+///   F, the buried street, under the east end (MiddensStreet).
+///   G, the halls, under the west end, with Miros birds in them (MiddensHalls).
 /// This region is west of the start, so Slice swaps left and right for all of it. What is on the right here is on the left in the game.
 /// </summary>
-internal static class Middens
+internal static partial class Middens
 {
     public static RegionPlan Region(Layout gutterlandsGate, Layout wallGate, Layout deepwayGate, Layout canopyGate)
     {
+        Look[] open = Eras("Flies-0.15-20-20, ", (13, 8), Creeping, Deep), yard = Eras("", (10, 8), Creeping, Deep);
+        // Under the ground it is always the same weather.
+        Look[] street = Eras("", (13, 8)).Select(look => look with { Along = 10, Blend = 0.35f }).ToArray(), halls = Eras("", (13, 8)).Select(look => look with { Along = 10, Blend = 0.5f }).ToArray();
         var region = new RegionPlan
         {
             Code = "DMID",
@@ -27,15 +35,24 @@ internal static class Middens
             {
                 (Scenery.OldLine, Eras("", (13, 8)), new[] { "dmid_c01", "dmid_c02", "dmid_c03", DeepwayGate }),
                 (Scenery.Works, Eras("", (10, 8), Creeping, Deep), new[] { "dmid_a05", WallGate, MiddensCanopyGate }),
-                (Scenery.FallenWall, Eras("Flies-0.15-20-20, ", (13, 8), Creeping, Deep), new[] { "dmid_a06east", "dmid_b01east" }),
+                (Scenery.FallenWall, Eras("Flies-0.15-20-20, ", (13, 8), Creeping, Deep), new[] { "dmid_a06east", "dmid_b01east", "dmid_h07east" }),
+                (Scenery.Diggings, open, new[] { "dmid_e01", "dmid_e02", "dmid_e03", "dmid_e04", "dmid_e05", "dmid_e06", "dmid_e07", "dmid_s03" }),
+                (Scenery.Yard, yard, new[] { "dmid_h01", "dmid_h02", "dmid_h02east", "dmid_h03", "dmid_h04", "dmid_h05", "dmid_h06", "dmid_h07", "dmid_h08", "dmid_s06" }),
+                (Scenery.Street, street, new[] { "dmid_f01", "dmid_f02", "dmid_f03", "dmid_f04", "dmid_f05", "dmid_f06", "dmid_f07", "dmid_f08", "dmid_s04" }),
+                (Scenery.Halls, halls, new[] { "dmid_g01", "dmid_g02", "dmid_g03", "dmid_g04", "dmid_g05", "dmid_g06", "dmid_g07", "dmid_s05" }),
             },
             Rooms =
             {
                 (gutterlandsGate, 0, 0), (A01(), 112, 0), (A02(), 226, 20), (A03(), 112, -52), (A04(), 340, 12), (A05(), 454, 10), (A06(), 568, -8),
                 (B01(), 256, 86), (B02(), 404, 96), (B03(), 484, 90), (C01(), 262, -74), (C02(), 410, -72), (C03(), 524, -62), (D01(), 534, 40),
                 (Shelter("dmid_s01", "DMID_A03"), 112, -98), (Shelter("dmid_s02", "DMID_B03"), 554, 90), (wallGate, 674, -8), (deepwayGate, 560, -112), (canopyGate, 404, 160),
+                (E01(), 160, 180), (E02(), 50, 190), (E03(), 300, 154), (E04(), 160, 250), (E05(), 330, 205), (E06(), 310, 270), (E07(), 450, 205), (E08(), 60, 60), (Shelter("dmid_s03", "DMID_E07"), 512, 205),
+                (F01(), 20, -90), (F02(), 170, -160), (F03(), 180, -225), (F04(), 350, -160), (F05(), 340, -225), (F06(), 200, -118), (F07(), 460, -170), (F08(), 50, -235), (Shelter("dmid_s04", "DMID_F08"), -20, -235),
+                (G01(), 620, -215), (G02(), 810, -235), (G03(), 770, -165), (G04(), 890, -165), (G05(), 640, -150), (G06(), 640, -265), (G07(), 490, -265), (Shelter("dmid_s05", "DMID_G04"), 954, -165),
+                (H01(), 500, 270), (H02(), 690, 280), (H03(), 780, 200), (H04(), 572, 190), (H05(), 700, 345), (H06(), 760, 120), (H07(), 720, 60), (H08(), 870, 115), (Shelter("dmid_s06", "DMID_H08"), 934, 115),
             },
-            Changed = { (HeirEast, "DMID_A06", A06(true)), (HeirEast, "DMID_B01", B01(true)) },
+            Changed = { (HeirEast, "DMID_A06", A06(true)), (HeirEast, "DMID_B01", B01(true)), (HeirEast, "DMID_H02", H02(true)), (HeirEast, "DMID_H07", H07(true)) },
+            Attractions = { ("DMID_G01", MirosTunnel), ("DMID_G02", MirosTunnel) },
         };
 
         foreach (Layout room in region.Rooms.Select(r => r.Room).Concat(region.Changed.Select(c => c.Instead)))
@@ -46,13 +63,29 @@ internal static class Middens
             foreach ((string room, string spawns) in creatures) region.Creatures.Add((timelines, room, spawns));
         }
         Live(Forebear, ("DMID_A02", "{0}-Pink"), ("DMID_A05", "{0}-Green"), ("DMID_B01", "{0}-CicadaB-2"), ("DMID_C01", "{0}-Centipede"), ("DMID_C02", "{0}-Salamander"), ("DMID_C03", "{0}-Black"),
-            ("DMID_A04", "{0}-Scavenger-3"), ("DMID_A06", "{0}-Scavenger-2"), ("OFFSCREEN", "0-Scavenger-12"));
+            ("DMID_A04", "{0}-Scavenger-3"), ("DMID_A06", "{0}-Scavenger-2"), ("OFFSCREEN", "0-Scavenger-14, 0-Miros Bird-7"),
+            ("DMID_E01", "{0}-Scavenger-3"), ("DMID_E02", "{0}-DropBug-2"), ("DMID_E03", "{0}-Blue-2"), ("DMID_E04", "{0}-Green"), ("DMID_E05", "{0}-Salamander"), ("DMID_E06", "{0}-Pink-2"), ("DMID_E08", "{0}-Small Centipede-3"),
+            ("DMID_F01", "{0}-DropBug-2"), ("DMID_F02", "{0}-Big Spider-2"), ("DMID_F03", "{0}-Salamander"), ("DMID_F04", "{0}-Black"), ("DMID_F05", "{0}-Salamander-2"), ("DMID_F06", "{0}-Spider-8"), ("DMID_F07", "{0}-Centipede-2"), ("DMID_F08", "{0}-Big Spider-2"),
+            ("DMID_G01", "{0}-Lantern Mouse-3"), ("DMID_G02", "{0}-Lantern Mouse-2"), ("DMID_G03", "{0}-Black-2"), ("DMID_G04", "{0}-DropBug"), ("DMID_G05", "{0}-Centipede"), ("DMID_G06", "{0}-Big Spider-2"), ("DMID_G07", "{0}-Salamander-2"),
+            ("DMID_H01", "{0}-White"), ("DMID_H02", "{0}-CicadaB-3"), ("DMID_H03", "{0}-Blue-2"), ("DMID_H04", "{0}-Centipede"), ("DMID_H06", "{0}-Yellow-3"), ("DMID_H07", "{0}-Green"), ("DMID_H08", "{0}-DropBug"));
+        // By the Heir's time the birds have moved into Still Water's wreck, and other things have the halls.
         Live(HeirWest, ("DMID_A02", "{0}-White"), ("DMID_C01", "{0}-Centipede"), ("DMID_C02", "{0}-Salamander"), ("DMID_C03", "{0}-Black"),
-            ("DMID_A04", "{0}-Scavenger-2"), ("OFFSCREEN", "0-Scavenger-7"));
+            ("DMID_A04", "{0}-Scavenger-2"), ("OFFSCREEN", "0-Scavenger-9"),
+            ("DMID_E01", "{0}-Scavenger-2"), ("DMID_E02", "{0}-DropBug-2"), ("DMID_E03", "{0}-White"), ("DMID_E04", "{0}-White"), ("DMID_E05", "{0}-Salamander"), ("DMID_E06", "{0}-Blue-2"), ("DMID_E08", "{0}-Small Centipede-2"),
+            ("DMID_F01", "{0}-DropBug-2"), ("DMID_F02", "{0}-Big Spider-3"), ("DMID_F03", "{0}-Salamander"), ("DMID_F04", "{0}-Black"), ("DMID_F05", "{0}-Salamander-2"), ("DMID_F06", "{0}-Spider-10"), ("DMID_F07", "{0}-Centipede-2"), ("DMID_F08", "{0}-Big Spider-2"),
+            ("DMID_G01", "{0}-Black-3"), ("DMID_G02", "{0}-Lantern Mouse-2"), ("DMID_G03", "{0}-Black-2"), ("DMID_G04", "{0}-DropBug-2"), ("DMID_G05", "{0}-Centipede"), ("DMID_G06", "{0}-Spitter Spider"), ("DMID_G07", "{0}-Salamander-2"),
+            ("DMID_H01", "{0}-White-2"), ("DMID_H03", "{0}-Blue"), ("DMID_H04", "{0}-Centipede"), ("DMID_H06", "{0}-White"), ("DMID_H08", "{0}-DropBug-2"));
         Live(HeirEast, ("DMID_A02", "{0}-Green"), ("DMID_A05", "{0}-Yellow-2"), ("DMID_B01", "{0}-CicadaB-3"), ("DMID_C01", "{0}-Centipede-2"), ("DMID_C02", "{0}-Salamander-2"),
-            ("DMID_A04", "{0}-Scavenger-3"), ("OFFSCREEN", "0-Scavenger-9"));
+            ("DMID_A04", "{0}-Scavenger-3"), ("OFFSCREEN", "0-Scavenger-11"),
+            ("DMID_E01", "{0}-Scavenger-2"), ("DMID_E02", "{0}-DropBug-3"), ("DMID_E03", "{0}-Yellow-3"), ("DMID_E04", "{0}-Green"), ("DMID_E05", "{0}-Salamander-2"), ("DMID_E06", "{0}-Cyan"), ("DMID_E08", "{0}-Centipede"),
+            ("DMID_F01", "{0}-DropBug-3"), ("DMID_F02", "{0}-Big Spider-3"), ("DMID_F03", "{0}-Salamander-2"), ("DMID_F04", "{0}-Black-2"), ("DMID_F05", "{0}-Salamander-2"), ("DMID_F06", "{0}-Spider-10"), ("DMID_F07", "{0}-Centipede-3"), ("DMID_F08", "{0}-Spitter Spider"),
+            ("DMID_G01", "{0}-Red Centipede"), ("DMID_G02", "{0}-Black-2"), ("DMID_G03", "{0}-Black-2"), ("DMID_G04", "{0}-DropBug-2"), ("DMID_G05", "{0}-Centipede-2"), ("DMID_G06", "{0}-Spitter Spider"), ("DMID_G07", "{0}-Salamander-3"),
+            ("DMID_H01", "{0}-White-2"), ("DMID_H02", "{0}-CicadaB-4"), ("DMID_H03", "{0}-Yellow-3"), ("DMID_H04", "{0}-Centipede-2"), ("DMID_H06", "{0}-Cyan"), ("DMID_H07", "{0}-Green-2"), ("DMID_H08", "{0}-DropBug-2"));
         return region;
     }
+
+    /// <summary>Miros birds only go where a region says they may. Nothing that hunts by hiding wants to be there with them.</summary>
+    private const string MirosTunnel = "MirosBird-Stay,BigSpider-Forbidden,SpitterSpider-Forbidden,DropBug-Forbidden,";
 
     // What makes this region its own, after studying the game's scavenger rooms:
     //   Above ground it is wide and rolling, under open sky, with scaffolding and perches built on top. There is little rock to hide behind.
@@ -68,6 +101,10 @@ internal static class Middens
         Exit(room, MiddensGate.ToUpperInvariant(), 4, 9, -1, 0);
         Exit(room, "DMID_A02", 131, 23, 1, 0);
         Drop(room, "DMID_A03", 78, 12);
+        // A shelf over the gate, for the way up to the diggings.
+        room.Block(3, 17, 10, 19).Block(3, 15, 6, 16);
+        Pole(room, 12, 9, 23);
+        Exit(room, "DMID_E08", 4, 20, -1, 0);
         Spear(room, 46, 20);
         Weathered(room, 3);
         room.Way(2, (24, 6), (36, 9)).Way(2, (47, 11), (56, 8), (66, 8)).Way(2, (110, 12), (120, 17));
@@ -94,6 +131,7 @@ internal static class Middens
         Exit(room, "DMID_A01", 4, 8, -1, 0);
         Exit(room, "DMID_A04", 63, 10, 1, 0);
         Exit(room, "DMID_B01", 63, 63, 1, 0);
+        WestWall.Chute(room, "DMID_E01", 24, 62, 60);
         Den(room, 34, 26, 0, -1);
         Spear(room, 40, 45);
         Gear(room, "TetherSpool", 20, 59);
@@ -114,6 +152,8 @@ internal static class Middens
         Exit(room, "DMID_A01", 36, 33, 0, 1);
         Exit(room, "DMID_C01", 63, 7, 1, 0);
         Drop(room, "DMID_S01", 20, 7);
+        room.Way(4, (13, 21), (6, 23));
+        Exit(room, "DMID_F01", 4, 23, -1, 0);
         Spear(room, 58, 20);
         room.Fruit((15, 24), (56, 22), (42, 15), (24, 9), (38, 28));
         Weathered(room, 2);
@@ -191,6 +231,8 @@ internal static class Middens
         Exit(room, "DMID_A05", 4, 14, -1, 0);
         Exit(room, "DMID_B03", 44, 33, 0, 1);
         Exit(room, WallGate.ToUpperInvariant(), 131, 10, 1, 0);
+        room.Block(78, 31, 91, 37).Block(81, 28, 87, 30);
+        WestWall.Chute(room, "DMID_H07", 84, 28, 12);
         Den(room, 112, 12, 0, -1);
         Spear(room, 26, 16);
         room.Fruit((40, 27), (48, 27), (89, 7));
@@ -222,6 +264,9 @@ internal static class Middens
         room.Way(5, (34, 14), (44, 15)).Way(5, (104, 17), (116, 16)).Way(4, (96, 8), (108, 8)).Way(4, (170, 13), (180, 13));
         Exit(room, "DMID_A02", 4, 12, -1, 0);
         Exit(room, "DMID_B02", 199, 15, 1, 0);
+        // A lump of the diggings, coming through from above.
+        room.Block(122, 33, 139, 37).Block(126, 28, 134, 32);
+        WestWall.Chute(room, "DMID_E03", 130, 28, 20);
         Den(room, 40, 15, 0, -1);
         Spear(room, 114, 29);
         Gear(room, "SailSeed", 38, 26);
@@ -294,6 +339,7 @@ internal static class Middens
         Exit(room, "DMID_B02", 4, 18, -1, 0);
         Exit(room, "DMID_S02", 63, 20, 1, 0);
         Drop(room, "DMID_A06", 40, 12);
+        WestWall.Chute(room, "DMID_H04", 38, 30, 27);
         Gear(room, "SailSeed", 36, 27);
         room.Place("DownstreamWornPainting1", 33, 28);
         room.Fruit((14, 21), (38, 16), (26, 28), (58, 24));
@@ -321,6 +367,7 @@ internal static class Middens
         Pole(room, 150, 8, 16);
         Exit(room, "DMID_A03", 4, 6, -1, 0);
         Exit(room, "DMID_C02", 199, 6, 1, 0);
+        Drop(room, "DMID_F07", 165, 6);
         Den(room, 186, 6, 0, -1);
         Spear(room, 56, 8);
         Gear(room, "TetherSpool", 154, 25);
@@ -377,6 +424,7 @@ internal static class Middens
         Exit(room, "DMID_C02", 4, 10, -1, 0);
         Exit(room, "DMID_A05", 108, 33, 0, 1);
         Drop(room, DeepwayGate.ToUpperInvariant(), 28, 10);
+        Drop(room, "DMID_G05", 55, 9);
         Den(room, 126, 8, 1, 0);
         Spear(room, 72, 16);
         Gear(room, "TetherSpool", 120, 8);

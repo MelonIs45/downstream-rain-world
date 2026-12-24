@@ -125,13 +125,13 @@ Each new region is sized against one from the base game. A screen is one camera 
 | --- | --- | --- | --- | --- |
 | Gutterlands | Same as Outskirts | 51 rooms, 71 screens | 50 rooms, 70 screens | 3 |
 | Sluiceworks | Same as Drainage System | 42 rooms, 67 screens | 40 rooms, 65 screens | 4 |
-| The Middens | Same as Garbage Wastes | 49 rooms, 95 screens | 50 rooms, 95 screens | 6 |
+| The Middens | Same as Garbage Wastes | 49 rooms, 95 screens | 50 rooms, 99 screens | 6 |
 | Cable Canopy | About ¾ of Chimney Canopy | 34 rooms, 76 screens | 25 rooms, 57 screens | 3 |
 | West Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 22 rooms, 71 screens | 3 |
 | East Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 21 rooms, 61 screens | 3 |
 | Twin Spires, both together | About half of Sky Islands | 36 rooms, 78 screens | 18 rooms, 42 screens | 2 |
 | The Rootdeep | About a third of Subterranean | 56 rooms, 209 screens | 20 rooms, 70 screens | 2 |
-| **First full version** | **About 40% of the base game** | **596 rooms, 1,418 screens** | **246 rooms, 533 screens** | **26** |
+| **First full version** | **About 40% of the base game** | **596 rooms, 1,418 screens** | **246 rooms, 537 screens** | **26** |
 | Still Water, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
 | Lantern, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
 
@@ -342,7 +342,7 @@ About 175 new screens, in rough rooms.
 
 - [x] The first 13 rooms of the Middens, with 2 shelters, a toll and a merchant. Built in 0.6.0, not played yet
 - [x] Karma gates on both sides of the Middens, in place of the one that joined the Gutterlands straight to the wall. Built in 0.6.0
-- [ ] The rest of the Middens: about 35 rooms and 4 shelters. The ways to the Rootdeep, from `DMID_C03`, and up to the Cable Canopy, from the top of `DMID_B02`, are in
+- [x] The rest of the Middens: 31 rooms and 4 shelters, 50 rooms and 99 screens in all. Built on December 24, 2026, not played yet. The ways to the Rootdeep, from `DMID_C03`, and up to the Cable Canopy, from the top of `DMID_B02`, are in
 - [x] The rest of the West Wall: 22 rooms and 71 screens in all, with 3 shelters. Built on December 24, 2026, not played yet
 - [x] The west half of the Twin Spires: 9 rooms and 21 screens, with a shelter. Built on December 24, 2026, not played yet
 - [x] The gate from the West Wall to the spires, at `DWWL_E02`
@@ -356,6 +356,13 @@ Three ways lead through the Middens, and they cross at the camp, `DMID_A04`, and
 - **Under:** `A01` → `A03` (shelter `S01`) → `C01` → `C02` → `C03` → `A05`. Burrows, then an old railway tunnel. Dark, with nobody to pay.
 
 `D01`, off the press, is the merchant. A crawlway under `A06` gets past the toll.
+
+Two longer ways go round the outside, one over the top and one far below. Neither needs gear:
+
+- **The diggings, `E`, then the crane yard, `H`:** open sky, above the heaps. `A01` → `E08` → `E01`, a pit cut in terraces, then either `E02` → `E04` or `E03` → `E05` to `E06`, the bucket wheel. Then `H01`, stacks of containers, and `H02`, a crane over a buried hull. `H03` → `H06` → `H07` comes down to the toll at `A06`. `E01`, `E03` and `H04`, the smelter, also drop back to `A02`, `B01` and `B03`. Shelters `S03`, off `E07`, and `S06`, off `H08`. `H05`, the crane's cab, is a dead end with a view.
+- **The buried street, `F`, then the halls, `G`:** dark all the way. `A03` → `F01`, a stairwell, → `F02`, the street, → `F04`, an arcade, → `F07`, a clock tower, → `G01`, a vault. `F03`, `F05` and `G07` are cellars, baths and a flooded cutting underneath. `G01` → `G05`, a fan shaft, climbs back to the railway at `C03`. Shelters `S04`, off `F08`, and `S05`, off `G04`.
+
+**Miros birds hunt in the vault, `G01`, and the roundhouse, `G02`,** in the Forebear's time only. There are 7, and they come out of the tunnels at the open ends. Trenches under the vault's floor are the way past them. The Heir finds black lizards or a red centipede in the vault instead.
 
 The West Wall has two ways up in each band, and they meet at the top of each. **Outside is the main way,** because the view is what the wall is for. It needs ropes or sails, and has most of the food and gear and two of the shelters. **Inside is the harder way.** It needs no gear and is out of the cold, but it is long and dark, with little to eat, and dropwigs, spiders and centipedes wait along it.
 
@@ -403,8 +410,6 @@ To test:
 - [ ] The clouds in the Cloudline and the Crown look right, and no rain falls in the Crown
 - [ ] The Heir gets from `DSPR_T01` to the Middens gate on foot, and can sleep often enough to open it
 - [ ] Three shelters feel hard but fair
-
-Miros birds are planned for the tunnels under here. They need rooms with open sides, so they come with the rest of the region.
 
 **Pass:** the Forebear can climb from the Gutterlands to the spire, with the wall taking about four cycles.
 
@@ -821,6 +826,21 @@ Added on December 24, 2026. Use a spare slot, and go up from `DGUT_B02` as the F
 - [ ] **112.** After `finished west`, the gate at `DCAN_C04` is open with sparks and no karma needed. After `finished east` it works *(M10)*
 - [ ] **113.** The three shelters are far enough apart to be hard, but fair *(M9)*
 - [ ] **114.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
+### Session 11: The rest of the Middens
+Added on December 24, 2026. Use a spare slot, and start from `DMID_A01`.
+
+- [ ] **115.** Go over the top as the Forebear, from `E08` to `H07`, without gear. Every pipe leads where it should *(M6)*
+- [ ] **116.** Go underneath, from `F01` to `G05`, without gear. Every pipe leads where it should *(M6)*
+- [ ] **117.** Miros birds turn up in `G01` and `G02`, come and go by the open tunnel ends, and can be got past through the trenches *(M6)*
+- [ ] **118.** Nobody gets stuck in `G01`, `G02` or `F07`, the clock tower, for good *(M6)*
+- [ ] **119.** The digger in `E06`, the crane in `H02` and the clock in `F07` look like what they are *(M6)*
+- [ ] **120.** The colours still change gradually from `A01` to `A06`, over the top and underneath *(M6)*
+- [ ] **121.** No hole comes as a surprise, and the falls that kill, either side of `H05`, look like it *(M6)*
+- [ ] **122.** The six shelters are far enough apart to be hard, but fair *(M6)*
+- [ ] **123.** As the east Heir, the crane in `H02` and the heaps in `H07` have fallen, and both rooms can still be crossed *(M6, M10)*
+- [ ] **124.** As either Heir there are no Miros birds here, and other things have the halls *(M6, M10)*
+- [ ] **125.** `exceptionLog.txt` has no errors from Downstream *(extra)*
 
 ## Project layout
 

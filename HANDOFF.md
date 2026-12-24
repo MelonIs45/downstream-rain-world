@@ -11,7 +11,7 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 ## Where things stand
 
 - **Version 0.12.0 is built, installed and pushed, and the whole playtest checklist passed on December 24, 2026, apart from the error log.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the room changes below. Session 1, on history, was played on this PC. Sessions 2 to 6 were played on another one. Sessions 2 and 3, the west Forebear and west Heir, were most likely on `a6a1ab7`, which was GitHub's latest then and has none of the audit fixes, creature routes or new room shapes. Sessions 4 to 6 came after `ea148c7` was pushed, which has them all, but nobody confirmed that PC was updated. Check 23, the error log, was skipped for session 2 and has no result for the others. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
-- **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, eleven karma gates, 22 West Wall rooms, 21 East Wall rooms, 25 in the Cable Canopy between them, and 9 rooms in each of the Twin Spires on top. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
+- **Playable:** 19 Gutterlands rooms, 50 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, eleven karma gates, 22 West Wall rooms, 21 East Wall rooms, 25 in the Cable Canopy between them, and 9 rooms in each of the Twin Spires on top. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
 - **0.6.0 added** the first part of the Middens, with a gate on each side, a toll and a merchant. Colours now change bit by bit, from the brown of Garbage Wastes at the start to the dusty colours of the wall.
@@ -27,7 +27,16 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ### What was being worked on
 
-**The Cable Canopy, last on December 24.** All 22 rooms, 3 shelters and four gates are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the way through them under milestone 9, and session 10 of the checklist is for them.
+**The rest of the Middens, last on December 24.** 31 rooms and 4 shelters are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the ways through them under milestone 6, and session 11 of the checklist is for them.
+
+- **They are in four files,** `MiddensDiggings.cs` (`E`), `MiddensYard.cs` (`H`), `MiddensStreet.cs` (`F`) and `MiddensHalls.cs` (`G`), all part of the same class as `Middens.cs`.
+- **Miros birds need two things.** With Remix or The Watcher on, the game reads `Room_Attr` lines in the region's `properties.txt`, which come from `Attractions` in `Middens.cs`. Without them it has a fixed list of rooms, which `Creatures/MirosTunnels.cs` adds ours to. They also need a side opening at least 5 tiles high. They are the Forebear's only, because the plan moves them into Still Water's wreck for the Heir.
+- **`DMID_H02EAST` and `DMID_H07EAST`** replace the crane and the last heaps for the east Heir.
+- **Eight older rooms were changed and redrawn** for the new doors: `A01`, `A02`, `A03`, `A06`, `B01`, `B03`, `C01` and `C03`, with the east versions of `A06` and `B01`.
+- **The scripts are done with it.** Every room has routes and loads in the real game in every era, all 12 tests pass, and `view@` pictures of `G01` and `G02` show a Miros bird coming in through the open end. `view@` now says where the birds may go, and waits for one in rooms meant to have them. The setup without Remix was only checked by reading the list, not by playing.
+- **13 rooms were drawn twice.** The yard had almost nothing behind it, and the sieves in `E03` hung in the air.
+
+**The Cable Canopy, earlier on December 24.** All 22 rooms, 3 shelters and four gates are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the way through them under milestone 9, and session 10 of the checklist is for them.
 
 - **It is one region, `DCAN`,** in `CableCanopy.cs`. `Strand` lays a cable from one point to another with a sag, `Stay` is for steep ones, and `Ring` for loops. Tiles marked `Cable` in a layout are drawn as bundled pipes.
 - **`Distant` in a layout is what can be seen far off,** and is only for looks. The far cables and both walls are made with it.
@@ -70,8 +79,8 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 1. **Play session 7, the West Wall.** On another PC, pull and install first.
 2. **Play session 8, the East Wall.**
-3. **Play session 9, the Twin Spires, and session 10, the Cable Canopy.**
-4. **Build the missing rooms.** 110 of 246 are left, in the Middens, Gutterlands, Sluiceworks and Rootdeep.
+3. **Play session 9, the Twin Spires, session 10, the Cable Canopy, and session 11, the rest of the Middens.**
+4. **Build the missing rooms.** 75 of 246 are left, in the Gutterlands, Sluiceworks and Rootdeep.
 5. **When someone is next in the game, look at what the checklist didn't cover.** That is the ending with Downpour off, the key staying the same after a death before the first sleep, rimecoats in dens the Forebear emptied, gate costs on the Heir's map, the rimecoat's voice, and the new shapes of `DMID_B02` and `DMID_C02`.
 6. **Fix the smaller mistakes in `AUDIT.md`'s tables.** They are still open.
 
@@ -206,9 +215,9 @@ In the game, Dev Console has:
 
 ## How it fits together
 
-- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
+- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat and letting Miros birds into the Middens, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
 - `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, by RoomBuilder or `tools/bake_rooms.py`, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
-- `tools/RoomBuilder/`: `Gutterlands.cs`, `Middens.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs`, `WestWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
+- `tools/RoomBuilder/`: `Gutterlands.cs`, `Middens.cs` and the four files beside it, `CableCanopy.cs`, `TwinSpires.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs`, `WestWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
 
 A Forebear's history goes through three stages: **recording** in his own save, so dying undoes it, **locked** in the save slot when he lights the lamp, and **inherited** when an Heir's campaign starts. An Heir never sees a newer history until his campaign is restarted.
 

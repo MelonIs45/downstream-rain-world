@@ -58,7 +58,8 @@ internal static class WorldFiles
             "playerGuideOverseerSpawnChance: 0.0",
             $"Subregion: {region.Title}",
             $"proceduralMusicBank: {Sounds.DangerMusic[region.Code]}",
-        }.Concat(region.CloudsFrom is { } from && region.CloudsTo is { } to ? new[] { $"cloudsStart: {from}", $"cloudsEnd: {to}" } : new string[0]));
+        }.Concat(region.CloudsFrom is { } from && region.CloudsTo is { } to ? new[] { $"cloudsStart: {from}", $"cloudsEnd: {to}" } : new string[0])
+            .Concat(region.Attractions.Select(a => $"Room_Attr: {a.Room}: {a.Opinions}")));
         WriteMap(region, folder, code);
     }
 

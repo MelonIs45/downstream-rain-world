@@ -458,6 +458,25 @@ sealed class PlayTest : BaseUnityPlugin
             }
             Say($"screen {screen + 1}: showing {game.cameras[0].currentCameraPosition + 1}, scene height {room.updateList.OfType<BackgroundScene>().FirstOrDefault()?.RoomToWorldPos(room.cameraPositions[screen]).y ?? 0f:0}"); Shot("screen" + (screen + 1));
         }
+        // Where Miros birds may go, and whether one comes to a room that is meant to have them.
+        AbstractCreature[] birds = game.world.abstractRooms.SelectMany(r => r.creatures.Concat(r.entitiesInDens.OfType<AbstractCreature>())).Where(c => c.creatureTemplate.type == CreatureTemplate.Type.MirosBird).ToArray();
+        if (birds.Length == 0) { Say("no Miros birds in this region"); yield break; }
+        List<WorldCoordinate> nodes = ((MirosBirdAbstractAI)birds[0].abstractAI).allowedNodes;
+        Say($"{birds.Length} Miros birds, allowed at {string.Join(", ", nodes.Select(n => game.world.GetAbstractRoom(n.room).name + " opening " + n.abstractNode).ToArray())}, without Remix {string.Join(", ", MirosBirdAbstractAI.UGLYHARDCODEDALLOWEDROOMS.Where(r => game.world.GetAbstractRoom(r) != null).ToArray())}");
+        if (!nodes.Any(n => n.room == room.abstractRoom.index)) yield break;
+        for (int i = 0; i < 9600; i++)
+        {
+            foreach (BodyChunk chunk in p.bodyChunks) chunk.vel = default;
+            if (birds.FirstOrDefault(b => b.realizedCreature?.room == room && b.pos.TileDefined && b.pos.x > 5 && b.pos.x < room.TileWidth - 5) is AbstractCreature here)
+            {
+                Say($"one came in after {i} ticks, at {here.pos}");
+                for (int wait = 0; wait < 30; wait++) { p.firstChunk.pos = here.realizedCreature.mainBodyChunk.pos + new Vector2(0f, 60f); yield return null; }
+                Shot("bird");
+                yield break;
+            }
+            yield return null;
+        }
+        Say($"NO BIRD CAME. They are in {string.Join(", ", birds.Select(b => b.Room.name).ToArray())}");
     }
 
     IEnumerator Look(RainWorldGame game)

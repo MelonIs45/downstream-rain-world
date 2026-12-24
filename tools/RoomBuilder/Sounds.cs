@@ -21,6 +21,10 @@ internal static class Sounds
         [Scenery.Works] = (("AM_IND-Utility02", 0.36f), ("SO_WAT-DripTap", 0.24f)),
         [Scenery.Midden] = (("AM_ENV-Outside", 0.5f), ("AM_ENV-CricketsWnd", 0.35f)),
         [Scenery.FallenWall] = (("AM_ENV-Outside", 0.5f), ("AM_ENV-CricketsWnd", 0.35f)),
+        [Scenery.Diggings] = (("AM_ENV-Outside", 0.42f), ("AM_ENV-LightWind", 0.35f)),
+        [Scenery.Yard] = (("AM_ENV-LightWind", 0.45f), ("AM_IND-Utility02", 0.24f)),
+        [Scenery.Street] = (("AM_SUB-CaveTone", 0.4f), ("SO_WAT-LilDrips", 0.24f)),
+        [Scenery.Halls] = (("AM_ENV-SubTerr", 0.5f), ("AM_SUB-BlankState", 0.3f)),
         [Scenery.OldLine] = (("AM_ENV-SubTerr", 0.46f), ("AM_SUB-CaveTone", 0.3f)),
         [Scenery.Locks] = (("AM_ENV-WallHum", 0.36f), ("SO_WAT-RunningWater", 0.3f)),
         [Scenery.Culverts] = (("SO_WAT-OpenFlow", 0.36f), ("SO_WAT-MoreDrips", 0.24f)),
@@ -69,7 +73,7 @@ internal static class Sounds
     /// <summary>What the Heir hears over a place's own voice. Deep underground, nothing has changed.</summary>
     private static (string Name, float Volume)? After(Layout room, Style style, Look look)
     {
-        bool deep = room.Underground || style == Scenery.OldLine || style == Scenery.Roots || style == Scenery.Temple || style == Scenery.Beyond;
+        bool deep = room.Underground || style == Scenery.OldLine || style == Scenery.Street || style == Scenery.Halls || style == Scenery.Roots || style == Scenery.Temple || style == Scenery.Beyond;
         if (look.Suffix == "" || deep) return null;
         bool west = look.Suffix.EndsWith("west");
         if (look.Cold > 0) return west ? ("AM_ENV-WinterHum", 0.36f) : ("AM_WIN-HowlingWnd", 0.3f);

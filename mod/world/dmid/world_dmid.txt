@@ -1,53 +1,175 @@
 CONDITIONAL LINKS
 DownstreamHeirEast : REPLACEROOM : DMID_A06 : DMID_A06EAST
 DownstreamHeirEast : REPLACEROOM : DMID_B01 : DMID_B01EAST
+DownstreamHeirEast : REPLACEROOM : DMID_H02 : DMID_H02EAST
+DownstreamHeirEast : REPLACEROOM : DMID_H07 : DMID_H07EAST
 END CONDITIONAL LINKS
 
 ROOMS
 GATE_DGUT_DMID : DMID_A01, DISCONNECTED : GATE
-DMID_A01 : DMID_A02, GATE_DGUT_DMID, DMID_A03
-DMID_A02 : DMID_B01, DMID_A04, DMID_A01
-DMID_A03 : DMID_A01, DMID_C01, DMID_S01
+DMID_A01 : DMID_A02, DMID_E08, GATE_DGUT_DMID, DMID_A03
+DMID_A02 : DMID_E01, DMID_B01, DMID_A04, DMID_A01
+DMID_A03 : DMID_A01, DMID_F01, DMID_C01, DMID_S01
 DMID_A04 : DMID_B02, DMID_A05, DMID_A02, DMID_C02
 DMID_A05 : DMID_D01, DMID_A04, DMID_A06, DMID_C03
-DMID_A06 : DMID_B03, DMID_A05, GATE_DMID_DWWL : SCAVOUTPOST
-DMID_B01 : DMID_B02, DMID_A02
+DMID_A06 : DMID_H07, DMID_B03, DMID_A05, GATE_DMID_DWWL : SCAVOUTPOST
+DMID_B01 : DMID_E03, DMID_B02, DMID_A02
 DMID_B02 : GATE_DMID_DCAN, DMID_B01, DMID_B03, DMID_A04
-DMID_B03 : DMID_S02, DMID_B02, DMID_A06
-DMID_C01 : DMID_C02, DMID_A03
+DMID_B03 : DMID_H04, DMID_S02, DMID_B02, DMID_A06
+DMID_C01 : DMID_C02, DMID_A03, DMID_F07
 DMID_C02 : DMID_A04, DMID_C03, DMID_C01
-DMID_C03 : DMID_A05, DMID_C02, GATE_DMID_DROT
+DMID_C03 : DMID_A05, DMID_C02, DMID_G05, GATE_DMID_DROT
 DMID_D01 : DMID_A05 : SCAVTRADER
 DMID_S01 : DMID_A03 : SHELTER
 DMID_S02 : DMID_B03 : SHELTER
 GATE_DMID_DWWL : DISCONNECTED, DMID_A06 : GATE
 GATE_DMID_DROT : DMID_C03, DISCONNECTED : GATE
 GATE_DMID_DCAN : DMID_B02, DISCONNECTED : GATE
+DMID_E01 : DMID_E02, DMID_E03, DMID_A02, DMID_E08
+DMID_E02 : DMID_E04, DMID_E01
+DMID_E03 : DMID_E05, DMID_E01, DMID_B01
+DMID_E04 : DMID_E06, DMID_E02
+DMID_E05 : DMID_E06, DMID_E07, DMID_E03
+DMID_E06 : DMID_E04, DMID_H01, DMID_E05
+DMID_E07 : DMID_S03, DMID_E05
+DMID_E08 : DMID_E01, DMID_A01
+DMID_S03 : DMID_E07 : SHELTER
+DMID_F01 : DMID_A03, DMID_F02, DMID_F08
+DMID_F02 : DMID_F06, DMID_F04, DMID_F01, DMID_F03
+DMID_F03 : DMID_F02, DMID_F08, DMID_F05
+DMID_F04 : DMID_F06, DMID_F02, DMID_F07, DMID_F05
+DMID_F05 : DMID_F04, DMID_G07, DMID_F03
+DMID_F06 : DMID_F04, DMID_F02
+DMID_F07 : DMID_C01, DMID_F04, DMID_G01
+DMID_F08 : DMID_F01, DMID_S04, DMID_F03
+DMID_S04 : DMID_F08 : SHELTER
+DMID_G01 : DMID_G05, DMID_G02, DMID_F07, DMID_G06
+DMID_G02 : DMID_G03, DMID_G01, DMID_G06
+DMID_G03 : DMID_G04, DMID_G05, DMID_G02
+DMID_G04 : DMID_S05, DMID_G03
+DMID_G05 : DMID_C03, DMID_G03, DMID_G01
+DMID_G06 : DMID_G01, DMID_G02, DMID_G07
+DMID_G07 : DMID_F05, DMID_G06
+DMID_S05 : DMID_G04 : SHELTER
+DMID_H01 : DMID_H02, DMID_E06, DMID_H04
+DMID_H02 : DMID_H05, DMID_H03, DMID_H01
+DMID_H03 : DMID_H02, DMID_H08, DMID_H04, DMID_H06
+DMID_H04 : DMID_H01, DMID_H03, DMID_B03
+DMID_H05 : DMID_H02
+DMID_H06 : DMID_H03, DMID_H08, DMID_H07
+DMID_H07 : DMID_H06, DMID_A06
+DMID_H08 : DMID_H03, DMID_S06, DMID_H06
+DMID_S06 : DMID_H08 : SHELTER
 END ROOMS
 
 CREATURES
-(DownstreamForebear)DMID_A02 : 3-Pink
+(DownstreamForebear)DMID_A02 : 4-Pink
 (DownstreamForebear)DMID_A05 : 4-Green
-(DownstreamForebear)DMID_B01 : 2-CicadaB-2
-(DownstreamForebear)DMID_C01 : 2-Centipede
+(DownstreamForebear)DMID_B01 : 3-CicadaB-2
+(DownstreamForebear)DMID_C01 : 3-Centipede
 (DownstreamForebear)DMID_C02 : 3-Salamander
-(DownstreamForebear)DMID_C03 : 3-Black
+(DownstreamForebear)DMID_C03 : 4-Black
 (DownstreamForebear)DMID_A04 : 4-Scavenger-3
-(DownstreamForebear)DMID_A06 : 3-Scavenger-2
-(DownstreamForebear)OFFSCREEN : 0-Scavenger-12
-(DownstreamHeirWest)DMID_A02 : 3-White
-(DownstreamHeirWest)DMID_C01 : 2-Centipede
+(DownstreamForebear)DMID_A06 : 4-Scavenger-2
+(DownstreamForebear)OFFSCREEN : 0-Scavenger-14, 0-Miros Bird-7
+(DownstreamForebear)DMID_E01 : 4-Scavenger-3
+(DownstreamForebear)DMID_E02 : 2-DropBug-2
+(DownstreamForebear)DMID_E03 : 3-Blue-2
+(DownstreamForebear)DMID_E04 : 2-Green
+(DownstreamForebear)DMID_E05 : 3-Salamander
+(DownstreamForebear)DMID_E06 : 3-Pink-2
+(DownstreamForebear)DMID_E08 : 2-Small Centipede-3
+(DownstreamForebear)DMID_F01 : 3-DropBug-2
+(DownstreamForebear)DMID_F02 : 4-Big Spider-2
+(DownstreamForebear)DMID_F03 : 3-Salamander
+(DownstreamForebear)DMID_F04 : 4-Black
+(DownstreamForebear)DMID_F05 : 3-Salamander-2
+(DownstreamForebear)DMID_F06 : 2-Spider-8
+(DownstreamForebear)DMID_F07 : 3-Centipede-2
+(DownstreamForebear)DMID_F08 : 3-Big Spider-2
+(DownstreamForebear)DMID_G01 : 4-Lantern Mouse-3
+(DownstreamForebear)DMID_G02 : 3-Lantern Mouse-2
+(DownstreamForebear)DMID_G03 : 3-Black-2
+(DownstreamForebear)DMID_G04 : 2-DropBug
+(DownstreamForebear)DMID_G05 : 3-Centipede
+(DownstreamForebear)DMID_G06 : 3-Big Spider-2
+(DownstreamForebear)DMID_G07 : 2-Salamander-2
+(DownstreamForebear)DMID_H01 : 3-White
+(DownstreamForebear)DMID_H02 : 3-CicadaB-3
+(DownstreamForebear)DMID_H03 : 4-Blue-2
+(DownstreamForebear)DMID_H04 : 3-Centipede
+(DownstreamForebear)DMID_H06 : 3-Yellow-3
+(DownstreamForebear)DMID_H07 : 2-Green
+(DownstreamForebear)DMID_H08 : 3-DropBug
+(DownstreamHeirWest)DMID_A02 : 4-White
+(DownstreamHeirWest)DMID_C01 : 3-Centipede
 (DownstreamHeirWest)DMID_C02 : 3-Salamander
-(DownstreamHeirWest)DMID_C03 : 3-Black
+(DownstreamHeirWest)DMID_C03 : 4-Black
 (DownstreamHeirWest)DMID_A04 : 4-Scavenger-2
-(DownstreamHeirWest)OFFSCREEN : 0-Scavenger-7
-(DownstreamHeirEast)DMID_A02 : 3-Green
+(DownstreamHeirWest)OFFSCREEN : 0-Scavenger-9
+(DownstreamHeirWest)DMID_E01 : 4-Scavenger-2
+(DownstreamHeirWest)DMID_E02 : 2-DropBug-2
+(DownstreamHeirWest)DMID_E03 : 3-White
+(DownstreamHeirWest)DMID_E04 : 2-White
+(DownstreamHeirWest)DMID_E05 : 3-Salamander
+(DownstreamHeirWest)DMID_E06 : 3-Blue-2
+(DownstreamHeirWest)DMID_E08 : 2-Small Centipede-2
+(DownstreamHeirWest)DMID_F01 : 3-DropBug-2
+(DownstreamHeirWest)DMID_F02 : 4-Big Spider-3
+(DownstreamHeirWest)DMID_F03 : 3-Salamander
+(DownstreamHeirWest)DMID_F04 : 4-Black
+(DownstreamHeirWest)DMID_F05 : 3-Salamander-2
+(DownstreamHeirWest)DMID_F06 : 2-Spider-10
+(DownstreamHeirWest)DMID_F07 : 3-Centipede-2
+(DownstreamHeirWest)DMID_F08 : 3-Big Spider-2
+(DownstreamHeirWest)DMID_G01 : 4-Black-3
+(DownstreamHeirWest)DMID_G02 : 3-Lantern Mouse-2
+(DownstreamHeirWest)DMID_G03 : 3-Black-2
+(DownstreamHeirWest)DMID_G04 : 2-DropBug-2
+(DownstreamHeirWest)DMID_G05 : 3-Centipede
+(DownstreamHeirWest)DMID_G06 : 3-Spitter Spider
+(DownstreamHeirWest)DMID_G07 : 2-Salamander-2
+(DownstreamHeirWest)DMID_H01 : 3-White-2
+(DownstreamHeirWest)DMID_H03 : 4-Blue
+(DownstreamHeirWest)DMID_H04 : 3-Centipede
+(DownstreamHeirWest)DMID_H06 : 3-White
+(DownstreamHeirWest)DMID_H08 : 3-DropBug-2
+(DownstreamHeirEast)DMID_A02 : 4-Green
 (DownstreamHeirEast)DMID_A05 : 4-Yellow-2
-(DownstreamHeirEast)DMID_B01 : 2-CicadaB-3
-(DownstreamHeirEast)DMID_C01 : 2-Centipede-2
+(DownstreamHeirEast)DMID_B01 : 3-CicadaB-3
+(DownstreamHeirEast)DMID_C01 : 3-Centipede-2
 (DownstreamHeirEast)DMID_C02 : 3-Salamander-2
 (DownstreamHeirEast)DMID_A04 : 4-Scavenger-3
-(DownstreamHeirEast)OFFSCREEN : 0-Scavenger-9
+(DownstreamHeirEast)OFFSCREEN : 0-Scavenger-11
+(DownstreamHeirEast)DMID_E01 : 4-Scavenger-2
+(DownstreamHeirEast)DMID_E02 : 2-DropBug-3
+(DownstreamHeirEast)DMID_E03 : 3-Yellow-3
+(DownstreamHeirEast)DMID_E04 : 2-Green
+(DownstreamHeirEast)DMID_E05 : 3-Salamander-2
+(DownstreamHeirEast)DMID_E06 : 3-Cyan
+(DownstreamHeirEast)DMID_E08 : 2-Centipede
+(DownstreamHeirEast)DMID_F01 : 3-DropBug-3
+(DownstreamHeirEast)DMID_F02 : 4-Big Spider-3
+(DownstreamHeirEast)DMID_F03 : 3-Salamander-2
+(DownstreamHeirEast)DMID_F04 : 4-Black-2
+(DownstreamHeirEast)DMID_F05 : 3-Salamander-2
+(DownstreamHeirEast)DMID_F06 : 2-Spider-10
+(DownstreamHeirEast)DMID_F07 : 3-Centipede-3
+(DownstreamHeirEast)DMID_F08 : 3-Spitter Spider
+(DownstreamHeirEast)DMID_G01 : 4-Red Centipede
+(DownstreamHeirEast)DMID_G02 : 3-Black-2
+(DownstreamHeirEast)DMID_G03 : 3-Black-2
+(DownstreamHeirEast)DMID_G04 : 2-DropBug-2
+(DownstreamHeirEast)DMID_G05 : 3-Centipede-2
+(DownstreamHeirEast)DMID_G06 : 3-Spitter Spider
+(DownstreamHeirEast)DMID_G07 : 2-Salamander-3
+(DownstreamHeirEast)DMID_H01 : 3-White-2
+(DownstreamHeirEast)DMID_H02 : 3-CicadaB-4
+(DownstreamHeirEast)DMID_H03 : 4-Yellow-3
+(DownstreamHeirEast)DMID_H04 : 3-Centipede-2
+(DownstreamHeirEast)DMID_H06 : 3-Cyan
+(DownstreamHeirEast)DMID_H07 : 2-Green-2
+(DownstreamHeirEast)DMID_H08 : 3-DropBug-2
 END CREATURES
 
 BAT MIGRATION BLOCKAGES

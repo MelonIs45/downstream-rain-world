@@ -6,7 +6,7 @@ Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
 Palette: 74101
-FadePalette: 29, 0.608, 0.608, 0.572
+FadePalette: 29, 0.608, 0.58, 0.572
 EffectColorA: 13
 EffectColorB: 8
 Effects: Flies-0.15-20-20, 

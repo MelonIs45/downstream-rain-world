@@ -1,0 +1,14 @@
+Template: NONE
+DangerType: None
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0
+Palette: 74101
+FadePalette: 29, 0.684
+EffectColorA: 10
+EffectColorB: 8
+Effects: 
+PlacedObjects: 
+AmbientSounds: OMNI><AM_ENV-LightWind.ogg><830><650><0.27><1, 
