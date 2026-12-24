@@ -10,7 +10,7 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ## Where things stand
 
-- **Version 0.12.0 is built, installed and pushed, but nothing since 0.6.0 has been tested properly.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the room changes below. Session 1 of the playtest checklist, on history, passed on December 24. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
+- **Version 0.12.0 is built, installed and pushed, but nothing since 0.6.0 has been tested properly.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the room changes below. Session 1 of the playtest checklist, on history, passed on December 24. Sessions 2 and 3, the west Forebear and west Heir (checks 9 to 42), passed the same day on another PC, except that check 23, the error log, was skipped for session 2. That PC had the latest version of the repository. On GitHub that was `a6a1ab7`. It doesn't include the audit fixes, the real creature routes or the new room shapes. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
 - **Playable:** 19 Gutterlands rooms, 15 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, five karma gates, 4 West Wall rooms and 8 East Wall rooms, each wall ending in a stand-in tower. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
@@ -31,8 +31,8 @@ The first piece of milestone 12, sound, is finished as 0.12.0. A muted script sa
 
 ### Next, in this order
 
-1. **See the fixes for findings 3 to 7 in the game.** `AUDIT.md` says what each one changed. The smaller mistakes in its tables are still open.
-2. **Work through the playtest checklist in `OUTLINE.md`.** Restart both campaigns first, because rooms have changed shape since older saves.
+1. **Look again at what changed after sessions 2 and 3 were played.** That is the fixes for findings 3 to 7 (`AUDIT.md` says what each one changed), and checks 16, 27, 30 to 32, 34 and 40 to 42, because of the creature routes, the deep gate's loading and the new shapes of `DMID_B02`, `DMID_C02` and `DROT_E01`. The smaller mistakes in `AUDIT.md`'s tables are still open.
+2. **Carry on with the playtest checklist in `OUTLINE.md`, from session 4.** Don't play it on `a6a1ab7`: opening the sluice there can leave the player stuck in a pipe (finding 1). Restart both campaigns first, because rooms have changed shape since older saves.
 3. **No new rooms until that checklist is done.** After that, 193 of 255 are left. The West Wall (4 of 25) and the East Wall (8 of 25) were suggested first. The Cable Canopy and the Twin Spires haven't been started.
 
 ### Room changes made on December 24
@@ -47,8 +47,8 @@ None of these has been seen in the game by a person yet, so look at them during 
 
 - **From the stand-in towers, the Heir's first gate costs 3 karma. Check he can't get stuck there.** The plan was a first gate that costs 1, at the Twin Spires, but those aren't built. It applies on both sides: `GATE_DMID_DWWL` in the west and `GATE_DSLU_DEWL` in the east.
   - He starts at karma 1, so he needs two good sleeps in a row, at 3 food each.
-  - The West Wall is the tight one: 9 fruit, one shelter and two white lizard dens. A fruit takes 2 to 3 cycles to grow back. On paper that is enough, but nobody has tried it. The East Wall has 29 fruit and two shelters.
-  - It is number 27 on the checklist. If he can get stuck, that is a bug, but ask before making the gate cheaper.
+  - The West Wall is the tight one: 9 fruit, one shelter and two white lizard dens. A fruit takes 2 to 3 cycles to grow back. On paper that is enough, and on December 24 the west Heir got through without commands. The East Wall has 29 fruit and two shelters.
+  - It is number 27 on the checklist, which passed in the west before creatures had real routes. The east side hasn't been tried. If he can get stuck, that is a bug, but ask before making the gate cheaper.
 - **Rain couldn't kill in the open from 0.4.0 until 0.10.0, so earlier difficulty testing doesn't count.** Every one of the mod's rooms asked for a strength of exactly 0.5, and it has to be above that. That includes the playthrough of 0.5.1.
 - **Resin lying in grass in a dark room is only partly visible.** Not fixed.
 - **Never seen in the game:** how readable the painted symbols are, whether there is time to swim out of the deep gate's flood, and the credits and statistics screens after the ending.

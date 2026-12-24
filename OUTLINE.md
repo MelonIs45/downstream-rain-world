@@ -273,7 +273,7 @@ To test:
 - [ ] Both ways up work: ropes through the gaps, and sails in the updrafts
 - [ ] Gliding down, diving and landing feel right
 - [x] A rope is still there after hibernating, and gone after dying
-- [ ] The Forebear's rope is a leafy vine for the Heir, in the same place
+- [x] The Forebear's rope is a leafy vine for the Heir, in the same place
 - [ ] The wall's pipe leads back to `SU_C04`
 
 **Pass:** climbing up and gliding down are both fun with no goal.
@@ -298,11 +298,11 @@ The way up at first was one straight path of ten rooms. Milestone 5b replaces it
 
 To test (start both campaigns again, because old saves stay in Outskirts):
 
-- [ ] Every pipe and the gate lead where they should, and both shelters work
-- [ ] The practice updraft teaches the sail seed
-- [ ] The lamp unlocks the Heir, and the Heir starts in the tower
-- [ ] The Heir finds the stash once, and not again after hibernating
-- [ ] An emptied den holds egg bugs and a centipede
+- [x] Every pipe and the gate lead where they should, and both shelters work
+- [x] The practice updraft teaches the sail seed
+- [x] The lamp unlocks the Heir, and the Heir starts in the tower
+- [x] The Heir finds the stash once, and not again after hibernating
+- [x] An emptied den holds egg bugs and a centipede
 - [ ] Killing scavengers as the Forebear makes them hostile to the Heir
 
 **Pass:** testers finish the climb and want to come back down. This is a checkpoint for private testing, not a public release.
@@ -332,7 +332,7 @@ A third loop runs over the top of the east side: `A06` → `B01` → `B02` (shel
 
 To test:
 
-- [ ] The gatehouse is reached from both sides, and the gate in it leads west into the Middens
+- [x] The gatehouse is reached from both sides, and the gate in it leads west into the Middens
 
 **Pass:** testers get to the gate by different routes, and come back to a room they know from a side they didn't expect.
 
@@ -356,11 +356,11 @@ Three ways lead through the Middens, and they cross at the camp, `DMID_A04`, and
 
 To test:
 
-- [ ] Both gates open, and ask for the right karma on each side: 2 and 1, then 3 and 2. The way on is to the left
-- [ ] The in-game map shows the same karma for them
-- [ ] The toll stops the Forebear and lets him by once he pays, and the merchant trades
-- [ ] Scavengers get about on the scaffolding without getting stuck
-- [ ] The colours change gradually from the start to the wall
+- [x] Both gates open, and ask for the right karma on each side: 2 and 1, then 3 and 2. The way on is to the left
+- [x] The in-game map shows the same karma for them
+- [x] The toll stops the Forebear and lets him by once he pays, and the merchant trades
+- [x] Scavengers get about on the scaffolding without getting stuck
+- [x] The colours change gradually from the start to the wall
 
 Miros birds are planned for the tunnels under here. They need rooms with open sides, so they come with the rest of the region.
 
@@ -396,13 +396,13 @@ Two ways lead down from the Middens' depot, `DMID_C03`, through `GATE_DMID_DROT`
 
 To test. `downstream_key` in Dev Console lists the right symbols, counting from the left:
 
-- [ ] The lamp flashes five symbols, over and over, and the Heir's painting in the tower shows the same five
-- [ ] The three worn paintings agree with it
-- [ ] The gates ask the Heir for 3, then 2, then 1 on the way down
-- [ ] The right five open the deep gate, and three wrong tries flood it until the next cycle
-- [ ] There is time to swim out of the flood
-- [ ] The ending plays the credits, and the Heir's save shows as finished
-- [ ] As the Forebear, the gate never opens
+- [x] The lamp flashes five symbols, over and over, and the Heir's painting in the tower shows the same five
+- [x] The three worn paintings agree with it
+- [x] The gates ask the Heir for 3, then 2, then 1 on the way down
+- [x] The right five open the deep gate, and three wrong tries flood it until the next cycle
+- [x] There is time to swim out of the flood
+- [x] The ending plays the credits, and the Heir's save shows as finished
+- [x] As the Forebear, the gate never opens
 
 **Pass:** the whole game can be played from start to finish on one route, and testers open the deep gate without help. Another checkpoint, still private.
 
@@ -484,7 +484,7 @@ To test. `downstream_forebear finished east` in Dev Console is the quick way to 
 - [ ] In `B01`, a sail from the top of the mast reaches the second or third step
 - [ ] The east lamp flashes the key, and saves an east ending
 - [ ] The Heir then starts in the east tower, in the wetter, greener world, with the same key on the wall
-- [ ] A west ending still starts him in the west tower
+- [x] A west ending still starts him in the west tower
 
 **Pass:** both towers can be climbed and descended, and testers see that they had a choice.
 
@@ -521,7 +521,7 @@ If the sluice was left open, `GATE_DGUT_DSLU` has burst as well, whichever tower
 
 To test. `downstream_future` in Dev Console shows the weather, the failed gates and how cold the Heir is:
 
-- [ ] Rain kills at the end of a cycle, for both slugcats
+- [x] Rain kills at the end of a cycle, for both slugcats
 - [ ] Snow lies in the Middens and on the West Wall for the Heir, thicker after an east ending, and looks right
 - [ ] The cold is a worry but not a wall: he can cross the Middens in one day, and lanterns help
 - [ ] After an east ending, the wall gate opens for anyone, with sparks, and leads to the right place
@@ -547,11 +547,11 @@ Each of these can be built and tested alone. Started in 0.11.0, before the rest 
 
 To test:
 
-- [ ] Resin is found and worked out without being told, and reaching the top of a bare wall with it feels good
-- [ ] The Heir notices an old handhold and uses it
-- [ ] Two resins in two hands can be used one after the other
-- [ ] The breath is seen in time, and being caught feels fair
-- [ ] A rimecoat can be crept past, and one hit with a rock comes out
+- [x] Resin is found and worked out without being told, and reaching the top of a bare wall with it feels good
+- [x] The Heir notices an old handhold and uses it
+- [x] Two resins in two hands can be used one after the other
+- [x] The breath is seen in time, and being caught feels fair
+- [x] A rimecoat can be crept past, and one hit with a rock comes out
 
 **Pass:** testers use or notice each one without being told what it does. Drop any that don't earn their place.
 
@@ -598,44 +598,44 @@ Back up the save folder first. Use a spare save slot, with Dev Console on. `down
 ### Session 2: West Forebear
 Use a different, empty save slot. Start a new Forebear, avoid commands that change the game, and keep the scavengers friendly.
 
-- [ ] **9.** Before lighting the west lamp, leave a stash in a Gutterlands shelter, an emptied lizard den, a rope and a resin mark. Note where they are, and don't touch the sluice *(setup)*
-- [ ] **10.** Every pipe and the gate lead where they should, and both of milestone 5's shelters work *(M5)*
-- [ ] **11.** Reach the gatehouse, `DGUT_C01`, over the heaps and then under them. Its gate leads west into the Middens *(M5b)*
-- [ ] **12.** Use the resin in `DGUT_B04` on a bare wall. It explains itself, and reaching the top feels good. Best judged by someone new to the mod *(M11)*
-- [ ] **13.** Stay in the open in the Gutterlands past the end of a cycle. The rain kills the Forebear *(M10)*
-- [ ] **14.** Use both Middens gates both ways. The Gutterlands one asks for 2 going in and 1 coming back, and the West Wall one for 3 and 2. The way on is to the left *(M6)*
-- [ ] **15.** The in-game map shows the same karma for them *(M6)*
-- [ ] **16.** Scavengers get about on the Middens scaffolding without getting stuck *(M6)*
-- [ ] **17.** Hold two resins and use one after the other. Both work *(M11)*
-- [ ] **18.** The merchant in `DMID_D01` trades. The toll stops him until he pays *(M6)*
-- [ ] **19.** Detour from `DMID_C03` to the deep gate, `DROT_C01`, and enter the right five symbols from `downstream_key`. It never opens for the Forebear *(M7)*
-- [ ] **20.** The colours change gradually from the start to the wall *(M6)*
-- [ ] **21.** Each region's danger music suits it. Check the Sluiceworks and East Wall in session 4 *(M12)*
-- [ ] **22.** The small updraft at the foot of the wall teaches the sail seed. Best judged by someone new to the mod *(M5)*
-- [ ] **23.** `exceptionLog.txt` has no errors from Downstream. Check again after every later session *(extra)*
+- [x] **9.** Before lighting the west lamp, leave a stash in a Gutterlands shelter, an emptied lizard den, a rope and a resin mark. Note where they are, and don't touch the sluice *(setup)*
+- [x] **10.** Every pipe and the gate lead where they should, and both of milestone 5's shelters work *(M5)*
+- [x] **11.** Reach the gatehouse, `DGUT_C01`, over the heaps and then under them. Its gate leads west into the Middens *(M5b)*
+- [x] **12.** Use the resin in `DGUT_B04` on a bare wall. It explains itself, and reaching the top feels good. Best judged by someone new to the mod *(M11)*
+- [x] **13.** Stay in the open in the Gutterlands past the end of a cycle. The rain kills the Forebear *(M10)*
+- [x] **14.** Use both Middens gates both ways. The Gutterlands one asks for 2 going in and 1 coming back, and the West Wall one for 3 and 2. The way on is to the left *(M6)*
+- [x] **15.** The in-game map shows the same karma for them *(M6)*
+- [x] **16.** Scavengers get about on the Middens scaffolding without getting stuck *(M6)*
+- [x] **17.** Hold two resins and use one after the other. Both work *(M11)*
+- [x] **18.** The merchant in `DMID_D01` trades. The toll stops him until he pays *(M6)*
+- [x] **19.** Detour from `DMID_C03` to the deep gate, `DROT_C01`, and enter the right five symbols from `downstream_key`. It never opens for the Forebear *(M7)*
+- [x] **20.** The colours change gradually from the start to the wall *(M6)*
+- [x] **21.** Each region's danger music suits it. Check the Sluiceworks and East Wall in session 4 *(M12)*
+- [x] **22.** The small updraft at the foot of the wall teaches the sail seed. Best judged by someone new to the mod *(M5)*
+- [ ] **23.** `exceptionLog.txt` has no errors from Downstream. Skipped for session 2. Check again after every later session *(extra)*
 
 ### Session 3: West Heir
 Same slot, with Downpour or The Watcher on. Write down the lamp's five symbols as it flashes. After the Middens, detour to the Gutterlands, then go back for the Rootdeep.
 
-- [ ] **24.** Light the west lamp. The Heir is unlocked and starts in the tower *(M5)*
-- [ ] **25.** It is the west tower, `DWWL_T01` *(M9)*
-- [ ] **26.** The lamp repeats five symbols, and the painting in the tower shows the same five *(M7)*
-- [ ] **27.** Check his starting karma, then get through his first gate without commands. It asks for 3, and the spire gate that should cost 1 isn't built yet. He can get there without starving on the wall *(extra)*
-- [ ] **28.** The Forebear's rope is a leafy vine in the same place *(M4)*
-- [ ] **29.** The Forebear's resin mark is a hard handhold. He notices it and can hang from it *(M11)*
-- [ ] **30.** In `DMID_B01`, the rimecoat's breath is seen in time, and being caught feels fair *(M11)*
-- [ ] **31.** It can be crept past, and comes out when hit with a rock *(M11)*
-- [ ] **32.** Cross the Middens in the cold in one day. The cold is a worry but not a wall, and lanterns help. Repeat in session 5, where it is colder *(M10)*
-- [ ] **33.** He finds the stash once, and not again after sleeping *(M5)*
-- [ ] **34.** The emptied den holds egg bugs and a centipede *(M5)*
-- [ ] **35.** Stay in the open in the Gutterlands past the end of a cycle. The rain kills the Heir *(M10)*
-- [ ] **36.** The low road, `DGUT_A05` and `A09`, is dry, because the sluice was left shut *(M8)*
-- [ ] **37.** The Sluiceworks gate asks the Heir for 1 going in and 2 coming back *(M8)*
-- [ ] **38.** The worn paintings in `DMID_B03`, `DMID_A05` and `DROT_A02` agree with the key *(M7)*
-- [ ] **39.** The gates asked for 3 into the Middens, 2 into the Gutterlands and 1 into the Rootdeep *(M7)*
-- [ ] **40.** Choose three wrong sets at the deep gate. The chamber floods, and there is time to swim out *(M7)*
-- [ ] **41.** It stays flooded until the next cycle, and then the right five open it *(M7)*
-- [ ] **42.** Go through to `DROT_E01`. The credits play, and his save shows as finished *(M7)*
+- [x] **24.** Light the west lamp. The Heir is unlocked and starts in the tower *(M5)*
+- [x] **25.** It is the west tower, `DWWL_T01` *(M9)*
+- [x] **26.** The lamp repeats five symbols, and the painting in the tower shows the same five *(M7)*
+- [x] **27.** Check his starting karma, then get through his first gate without commands. It asks for 3, and the spire gate that should cost 1 isn't built yet. He can get there without starving on the wall *(extra)*
+- [x] **28.** The Forebear's rope is a leafy vine in the same place *(M4)*
+- [x] **29.** The Forebear's resin mark is a hard handhold. He notices it and can hang from it *(M11)*
+- [x] **30.** In `DMID_B01`, the rimecoat's breath is seen in time, and being caught feels fair *(M11)*
+- [x] **31.** It can be crept past, and comes out when hit with a rock *(M11)*
+- [x] **32.** Cross the Middens in the cold in one day. The cold is a worry but not a wall, and lanterns help. Repeat in session 5, where it is colder *(M10)*
+- [x] **33.** He finds the stash once, and not again after sleeping *(M5)*
+- [x] **34.** The emptied den holds egg bugs and a centipede *(M5)*
+- [x] **35.** Stay in the open in the Gutterlands past the end of a cycle. The rain kills the Heir *(M10)*
+- [x] **36.** The low road, `DGUT_A05` and `A09`, is dry, because the sluice was left shut *(M8)*
+- [x] **37.** The Sluiceworks gate asks the Heir for 1 going in and 2 coming back *(M8)*
+- [x] **38.** The worn paintings in `DMID_B03`, `DMID_A05` and `DROT_A02` agree with the key *(M7)*
+- [x] **39.** The gates asked for 3 into the Middens, 2 into the Gutterlands and 1 into the Rootdeep *(M7)*
+- [x] **40.** Choose three wrong sets at the deep gate. The chamber floods, and there is time to swim out *(M7)*
+- [x] **41.** It stays flooded until the next cycle, and then the right five open it *(M7)*
+- [x] **42.** Go through to `DROT_E01`. The credits play, and his save shows as finished *(M7)*
 
 ### Session 4: East Forebear
 Same slot. Restart the Forebear and head east through the Sluiceworks.
