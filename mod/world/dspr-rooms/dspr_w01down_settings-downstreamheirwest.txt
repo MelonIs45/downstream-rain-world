@@ -1,0 +1,12 @@
+Template: NONE
+DangerType: Rain
+RainIntensity: 0.7
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0.5
+RandomItemSpearChance: 0.2
+Palette: 13
+Effects: Fog-0.2-20-20, Desaturation-0.2-20-20, AboveCloudsView-1-20-20, 
+PlacedObjects: DownstreamTetherSpool><590><190><, DownstreamTetherSpool><610><190><, DangleFruit><2070><290><0~0~2~3, DangleFruit><670><250><0~0~2~3, DangleFruit><950><490><0~0~2~3, DownstreamCold><0><0><0.35, 
+AmbientSounds: OMNI><AM_ENV-NatWind.ogg><830><650><0.48><1, OMNI><AM_ENV-WinterHum.ogg><830><590><0.36><1, 

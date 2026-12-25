@@ -81,27 +81,38 @@ internal static partial class Middens
     }
 
     /// <summary>Hoist: a bucket on a chain in a shaft. It stopped halfway, which is as good as a floor.</summary>
-    private static Layout E02()
+    private static Layout E02(bool down = false)
     {
-        Layout room = Screens("dmid_e02", 1, 2);
+        Layout room = Screens(down ? "dmid_e02down" : "dmid_e02", 1, 2);
         room.Chimney(new[] { (8, 20), (16, 16), (26, 22), (40, 20), (54, 24), (62, 20), (70, 22) }, new[] { (8, 44), (14, 50), (26, 46), (40, 48), (54, 44), (70, 47) });
         room.Way(5, (44, 9), (61, 8)).Way(5, (44, 61), (61, 62)).Way(5, (10, 22), (20, 20)).Way(4, (8, 33), (10, 24)).Way(4, (8, 33), (22, 42));
         // The shaft is timbered where the screens meet.
         room.Block(18, 31, 27, 32).Block(43, 34, 50, 36).Block(18, 29, 23, 30);
         Iron(room, () =>
         {
-            room.Block(29, 32, 41, 41);
+            // For the Heir the chain has gone. It turned over as it dropped, and jammed a little lower down. The weight went up to the wheel.
+            if (down) room.Block(29, 22, 41, 31);
+            else room.Block(29, 32, 41, 41);
             room.Solid[29, 32] = room.Solid[41, 32] = false;
             // The wheel it hangs from, and the weight on the other end.
             Loop(room, 35, 66, 4, 2);
-            room.Block(44, 48, 46, 55);
+            if (down) room.Block(41, 57, 43, 64);
+            else room.Block(44, 48, 46, 55);
         });
-        room.Fill(room.Solid, 32, 35, 38, 41, false);
-        room.Fill(room.Solid, 39, 35, 41, 38, false);
-        Pole(room, 35, 35, 61);
+        if (down)
+        {
+            room.Fill(room.Solid, 32, 22, 38, 28, false);
+            room.Fill(room.Solid, 29, 22, 31, 24, false);
+        }
+        else
+        {
+            room.Fill(room.Solid, 32, 35, 38, 41, false);
+            room.Fill(room.Solid, 39, 35, 41, 38, false);
+        }
+        Pole(room, 35, down ? 40 : 35, 61);
         Pole(room, 28, 14, 46);
         Pole(room, 42, 20, 46);
-        Pole(room, 45, 56, 66);
+        if (!down) Pole(room, 45, 56, 66);
         Pole(room, 24, 9, 28);
         room.Block(9, 38, 9, 39);
         Pole(room, 10, 27, 42);
@@ -112,7 +123,7 @@ internal static partial class Middens
         Exit(room, "DMID_E01", 63, 8, 1, 0);
         Exit(room, "DMID_E04", 63, 62, 1, 0);
         Den(room, 40, 8, 0, -1);
-        Spear(room, 34, 35);
+        Spear(room, 34, down ? 32 : 35);
         Gear(room, "ClingResin", 12, 24);
         room.Fruit((12, 26), (46, 20), (26, 56), (54, 65), (36, 20));
         Weathered(room, 3);
@@ -196,17 +207,21 @@ internal static partial class Middens
     }
 
     /// <summary>Tailings: a pond of what they washed the dirt off with. The dredger went down at its moorings.</summary>
-    private static Layout E05()
+    private static Layout E05(bool down = false)
     {
-        Layout room = Land("dmid_e05", 2, 1, (0, 30), (3, 30), (4, 16), (17, 16), (30, 7), (44, 4), (74, 5), (92, 8), (101, 17), (131, 18), (132, 32), (135, 32));
-        room.WaterLevel = 12;
+        Layout room = Land(down ? "dmid_e05down" : "dmid_e05", 2, 1, (0, 30), (3, 30), (4, 16), (17, 16), (30, 7), (44, 4), (74, 5), (92, 8), (101, 17), (131, 18), (132, 32), (135, 32));
+        // The dam has gone by the Heir's time and most of the pond with it, so the loose things sit on the bottom.
+        room.WaterLevel = down ? 6 : 12;
+        int fell = down ? 4 : 0;
         Iron(room, () =>
         {
             // The dredger, nose down, with its deckhouse still dry.
             Slab(room, 56, 6, 84, 19, 3);
             room.Block(68, 13, 69, 23).Block(62, 23, 80, 24).Block(79, 20, 80, 22).Block(74, 25, 76, 29);
             // Pontoons, loose.
-            room.Block(24, 11, 29, 13).Block(36, 10, 45, 12).Block(48, 11, 51, 13);
+            if (down) Slab(room, 24, 13, 30, 9, 2);
+            else room.Block(24, 11, 29, 13);
+            room.Block(36, 10 - fell, 45, 12 - fell).Block(48, 11 - fell, 51, 13 - fell);
             // The pump house, on its legs.
             room.Block(100, 28, 116, 37);
             room.Block(101, 18, 102, 21).Block(113, 25, 114, 27).Block(100, 26, 103, 27);
@@ -224,7 +239,7 @@ internal static partial class Middens
         Den(room, 48, 4, 0, -1);
         Spear(room, 74, 21);
         room.Fruit((73, 20), (112, 24), (105, 24));
-        Gear(room, "TetherSpool", 40, 13);
+        Gear(room, "TetherSpool", 40, 13 - fell);
         Weathered(room, 2);
         return room;
     }

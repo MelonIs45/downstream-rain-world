@@ -60,7 +60,10 @@ internal static class TwinSpires
                 (E05(), 470, 1550), (E06(), 590, 1535), (E07(), 500, 1640), (T02(), 490, 1700),
             },
         };
-        foreach ((Layout room, _, _) in region.Rooms)
+        // Everything on the west one hung, and for the Heir most of it has let go.
+        foreach ((string room, Layout instead) in new[] { ("DSPR_W01", W01(true)), ("DSPR_W02", W02(true)), ("DSPR_W04", W04(true)), ("DSPR_W05", W05(true)), ("DSPR_W07", W07(true)) })
+            region.Changed.Add(($"{HeirWest},{HeirEast}", room, instead));
+        foreach (Layout room in region.Rooms.Select(r => r.Room).Concat(region.Changed.Select(c => c.Instead)))
             if (!room.Gate && !room.Shelter) { room.AboveRain = true; room.Tidy(); }
 
         void Live(string timelines, params (string Room, string Spawns)[] creatures)
@@ -98,17 +101,29 @@ internal static class TwinSpires
     // --- West: everything here hangs, and some of it has let go ---
 
     /// <summary>Causeway: from the gate across to the foot of the mast, on what is left of a hung bridge.</summary>
-    private static Layout W01()
+    private static Layout W01(bool down = false)
     {
-        Layout room = Air("dspr_w01", 2, 1);
+        Layout room = Air(down ? "dspr_w01down" : "dspr_w01", 2, 1);
         room.Block(106, 0, 135, 37);
         room.Carve(106, 11, 131, 17);
-        // Four lengths of deck. Two have lost a stay and sag.
-        room.Block(92, 9, 105, 10).Block(95, 8, 105, 8);
-        room.Block(74, 8, 86, 9);
-        room.Block(60, 6, 69, 7).Block(65, 8, 69, 8);
-        foreach (int x in new[] { 97, 80 }) Pole(room, x, 9, 37);
-        Pole(room, 63, 8, 24);
+        if (!down)
+        {
+            // Four lengths of deck. Two have lost a stay and sag.
+            room.Block(92, 9, 105, 10).Block(95, 8, 105, 8);
+            room.Block(74, 8, 86, 9);
+            room.Block(60, 6, 69, 7).Block(65, 8, 69, 8);
+            foreach (int x in new[] { 97, 80 }) Pole(room, x, 9, 37);
+            Pole(room, 63, 8, 24);
+        }
+        else
+        {
+            // The yard has come down out of the stays and gone through the middle of it. That is the bridge now, with one stay left to swing across to it.
+            room.Block(94, 9, 105, 10).Block(97, 8, 105, 8);
+            Slab(room, 55, 9, 84, 5, 3);
+            Open(room, 69, 0, 72, 12);
+            Pole(room, 99, 11, 37);
+            Pole(room, 89, 7, 37);
+        }
         // The mast, with a way in at the foot.
         room.Block(24, 0, 46, 37).Block(20, 0, 23, 6).Block(47, 0, 54, 7).Block(47, 8, 51, 8);
         room.Carve(28, 9, 46, 15);
@@ -123,6 +138,7 @@ internal static class TwinSpires
         Gear(room, "TetherSpool", 39, 9);
         Spear(room, 102, 11);
         room.Fruit((112, 14), (42, 12), (56, 20));
+        if (down) room.SmoothSteps();
         room.Soften(3);
         return room;
     }
@@ -130,9 +146,9 @@ internal static class TwinSpires
     /// <summary>
     /// Stays: the mast leans here, and has snapped. The top half hangs beside the stump on what is left of the cables that held it up.
     /// </summary>
-    private static Layout W02()
+    private static Layout W02(bool down = false)
     {
-        Layout room = Air("dspr_w02", 1, 3);
+        Layout room = Air(down ? "dspr_w02down" : "dspr_w02", 1, 3);
         // The stump, leaning right, with a splintered top.
         for (int y = 0; y <= 47; y++) room.Block(y < 22 ? 27 : 22 + y / 4, y, 31 + y / 4, y);
         for (int y = 48; y <= 53; y++) room.Block(34 + (y - 47) * 3 / 2, y, 43, y);
@@ -141,6 +157,11 @@ internal static class TwinSpires
         room.Block(11, 21, 27, 22).Block(14, 19, 27, 20).Block(9, 31, 29, 32).Block(11, 28, 12, 30);
         room.Carve(24, 23, 38, 28);
         Step(room, 36, 45, 22);
+        if (down)
+        {
+            Fallen();
+            return room;
+        }
         // The half that hangs, leaning the other way, and torn off underneath.
         for (int y = 64; y <= 113; y++) room.Block(26 - (y - 64) / 5, y, 34 - (y - 64) / 5, y);
         room.Block(26, 61, 29, 63).Block(27, 58, 28, 60);
@@ -167,6 +188,38 @@ internal static class TwinSpires
         room.Fruit((22, 29), (40, 66), (16, 76));
         room.Soften(2);
         return room;
+
+        // For the Heir the last cables have gone. The top half has dropped on the stump and lies across the gap, and its point went through the cabin's roof.
+        void Fallen()
+        {
+            Slab(room, 24, 45, 61, 82, 8);
+            // It is thicker in the middle, and nothing about either end is straight.
+            Slab(room, 39, 58, 50, 69, 11);
+            room.Block(24, 40, 27, 44).Block(52, 63, 57, 67).Block(55, 60, 57, 62).Block(62, 76, 63, 79).Block(34, 47, 41, 52);
+            Open(room, 59, 78, 61, 82);
+            Open(room, 57, 80, 58, 82);
+            Open(room, 17, 31, 20, 32);
+            room.Block(12, 103, 50, 113).Block(33, 100, 37, 102);
+            // One end of the yard, still on its cable.
+            room.Block(20, 57, 23, 75).Block(21, 55, 22, 56);
+            Pole(room, 21, 76, 102);
+            Pole(room, 14, 72, 102);
+            Pole(room, 54, 11, 40);
+            Pole(room, 49, 38, 58);
+            Chute(room, "DSPR_W04", 42, 103, 74);
+            Drop(room, "DSPR_W01", 43, 8);
+            Gear(room, "TetherSpool", 38, 8);
+            Gear(room, "TetherSpool", 39, 8);
+            Gear(room, "TetherSpool", 14, 23);
+            Gear(room, "TetherSpool", 23, 23);
+            Gear(room, "ClingResin", 34, 54);
+            Gear(room, "TetherSpool", 37, 57);
+            Gear(room, "SailSeed", 52, 72);
+            Spear(room, 32, 23);
+            room.Fruit((24, 29), (22, 50), (47, 54));
+            room.SmoothSteps();
+            room.Soften(2);
+        }
     }
 
     /// <summary>A rack of switches: a post with shelves on both sides.</summary>
@@ -221,32 +274,53 @@ internal static class TwinSpires
     /// <summary>
     /// The bells: what this tower called with before it had lamps. The way up is inside the biggest, by the rope its clapper hung from.
     /// </summary>
-    private static Layout W04()
+    private static Layout W04(bool down = false)
     {
-        Layout room = Air("dspr_w04", 2, 2);
+        Layout room = Air(down ? "dspr_w04down" : "dspr_w04", 2, 2);
         // The mast, and the yard across it that they hang from.
         room.Block(60, 0, 75, 75);
-        room.Block(12, 53, 121, 55).Block(50, 50, 59, 52).Block(76, 50, 85, 52);
-        Bell(room, 32, 49, 26, 17);
+        room.Block(down ? 32 : 12, 53, 121, 55).Block(50, 50, 59, 52).Block(76, 50, 85, 52);
+        if (!down) Bell(room, 32, 49, 26, 17);
         Bell(room, 98, 49, 17, 11);
         // The ropes come up through the yard.
-        Open(room, 31, 53, 33, 55);
+        int rope = down ? 36 : 32;
+        Open(room, rope - 1, 53, rope + 1, 55);
         Open(room, 97, 53, 99, 55);
         // What holds them to it.
-        foreach (int x in new[] { 28, 35, 94, 101 }) room.Block(x, 50, x + 1, 52);
-        Pole(room, 32, 13, 62);
+        foreach (int x in down ? new[] { 32, 39, 94, 101 } : new[] { 28, 35, 94, 101 }) room.Block(x, 50, x + 1, 52);
+        Pole(room, rope, down ? 31 : 13, 62);
         Pole(room, 98, 28, 62);
-        Rail(room, 26, 38, 62);
+        Rail(room, rope - 6, rope + 6, 62);
         // Lower masts, a long way off, whose bells have gone.
-        EastWall.Remains(room, 8, 16, 14);
+        if (!down) EastWall.Remains(room, 8, 16, 14);
         EastWall.Remains(room, 88, 99, 25);
         EastWall.Remains(room, 106, 112, 15);
         EastWall.Remains(room, 120, 131, 30);
         // The way in, and the walk out to the first rope.
-        room.Block(44, 0, 59, 9).Block(44, 10, 45, 10);
+        room.Block(44, 0, 59, 9);
         room.Carve(60, 10, 72, 16);
-        Pole(room, 47, 10, 19);
-        Rail(room, 31, 59, 18);
+        if (!down)
+        {
+            room.Block(44, 10, 45, 10);
+            Pole(room, 47, 10, 19);
+            Rail(room, 31, 59, 18);
+        }
+        else
+        {
+            // The big one has come down, and the end of the yard with it. It lies on its side against the way in, so the way up is still through it:
+            // in at its mouth, out by the crack it got when it landed, and on to what is left of its rope.
+            for (int x = 14; x <= 40; x++)
+            {
+                double at = (x - 14) / 26.0;
+                int wide = (int)System.Math.Round(17 * (at < 0.35 ? 0.35 + 0.4 * System.Math.Sqrt(at / 0.35) : 0.75 + 0.25 * System.Math.Pow((at - 0.35) / 0.65, 3))), middle = 12 + (x - 14) / 9;
+                room.Block(x, System.Math.Max(0, middle - wide), x, middle + wide);
+                if (x >= 17) Open(room, x, System.Math.Max(6, middle - wide + 3), x, middle + wide - 3);
+                if (x >= 17) Panel(room, x, System.Math.Max(6, middle - wide + 3), x, middle + wide - 3);
+            }
+            room.Block(18, 0, 43, 5).Block(41, 6, 43, 7);
+            Open(room, 27, 20, 29, 34);
+            Pole(room, 28, 8, 29);
+        }
         // Through the mast at the top.
         room.Carve(60, 56, 75, 62);
         room.Block(82, 66, 96, 75);
@@ -262,7 +336,8 @@ internal static class TwinSpires
         Gear(room, "ClingResin", 110, 56);
         Gear(room, "SailSeed", 122, 56);
         Spear(room, 56, 56);
-        room.Fruit((22, 48), (42, 48), (91, 44), (66, 13), (124, 58));
+        room.Fruit((down ? 48 : 22, 48), (42, 48), (91, 44), (66, 13), (124, 58));
+        if (down) room.SmoothSteps();
         room.Soften(2);
         return room;
     }
@@ -275,17 +350,31 @@ internal static class TwinSpires
     }
 
     /// <summary>Counterweights: they hang either side of the mast, each on what is left of its cable, so every one leads to the next.</summary>
-    private static Layout W05()
+    private static Layout W05(bool down = false)
     {
-        Layout room = Air("dspr_w05", 1, 3);
+        Layout room = Air(down ? "dspr_w05down" : "dspr_w05", 1, 3);
         room.Block(31, 0, 36, 113);
         room.Block(37, 0, 50, 7).Block(49, 8, 50, 8);
         foreach (int y in new[] { 28, 55, 78 }) room.Carve(31, y, 36, y + 4);
         Step(room, 37, 45, 27);
         Step(room, 30, 24, 27, 2);
-        Weight(room, 11, 26, 22, 34, 56);
-        Weight(room, 42, 43, 56, 53, 78);
-        Weight(room, 15, 68, 25, 80, 96);
+        if (!down)
+        {
+            Weight(room, 11, 26, 22, 34, 56);
+            Weight(room, 42, 43, 56, 53, 78);
+            Weight(room, 15, 68, 25, 80, 96);
+        }
+        else
+        {
+            // One has gone altogether. One has run its cable out and stopped a floor lower, and pulled a length of ladder out of the mast.
+            Weight(room, 42, 34, 56, 44, 78);
+            Pole(room, 39, 32, 56);
+            // The last has come down on a step and is wedged there against the mast.
+            Slab(room, 16, 64, 30, 68, 11);
+            room.Block(18, 65, 23, 68).Block(20, 52, 21, 53);
+            Pole(room, 26, 88, 99);
+            Pole(room, 23, 40, 51);
+        }
         Step(room, 30, 22, 54);
         Step(room, 37, 44, 77, 2);
         room.Block(24, 100, 46, 113).Block(28, 97, 30, 99);
@@ -296,11 +385,12 @@ internal static class TwinSpires
         Gear(room, "TetherSpool", 39, 8);
         Gear(room, "TetherSpool", 40, 8);
         Gear(room, "TetherSpool", 33, 28);
-        Gear(room, "TetherSpool", 34, 55);
-        Gear(room, "TetherSpool", 55, 54);
+        Gear(room, "TetherSpool", down ? 28 : 34, down ? 69 : 55);
+        Gear(room, "TetherSpool", down ? 53 : 55, down ? 45 : 54);
         Gear(room, "ClingResin", 33, 78);
         Gear(room, "SailSeed", 47, 98);
-        room.Fruit((33, 32), (33, 82), (52, 40), (18, 60));
+        if (down) room.Fruit((33, 32), (33, 82), (50, 28), (28, 92));
+        else room.Fruit((33, 32), (33, 82), (52, 40), (18, 60));
         room.Soften(2);
         return room;
     }
@@ -331,13 +421,24 @@ internal static class TwinSpires
     }
 
     /// <summary>Quarters: bunks in the wall, over a long floor. Empty and cold for the Forebear. His family's home by the Heir's time.</summary>
-    private static Layout W07()
+    private static Layout W07(bool down = false)
     {
-        Layout room = Screens("dspr_w07", 2, 1);
+        Layout room = Screens(down ? "dspr_w07down" : "dspr_w07", 2, 1);
         room.Carve(8, 8, 127, 15);
         // Bunks, two rows of them, some knocked together into bigger ones.
         foreach ((int left, int right) in new[] { (12, 20), (26, 40), (76, 84), (90, 112) }) room.Carve(left, 18, right, 23);
         foreach (int x in new[] { 16, 33, 80, 94, 108 }) { room.Carve(x - 1, 16, x + 1, 17); Pole(room, x, 8, 21); }
+        if (down)
+        {
+            // There are a lot of them by now. They have knocked the bunks through and dug out another row over them, and strung lines to dry things on.
+            room.Carve(12, 18, 40, 23).Carve(76, 18, 112, 23).Carve(14, 27, 34, 31).Carve(90, 27, 110, 31);
+            foreach (int x in new[] { 30, 101 }) { room.Carve(x - 1, 24, x + 1, 26); Pole(room, x, 18, 29); }
+            room.Block(23, 18, 24, 19).Block(86, 18, 87, 20).Block(20, 27, 21, 28);
+            Rail(room, 34, 39, 21);
+            Rail(room, 88, 98, 21);
+            Rail(room, 102, 108, 29);
+            room.Hearth(17, 27, 0);
+        }
         room.Block(46, 13, 50, 15).Block(66, 14, 69, 15).Block(118, 13, 121, 15);
         room.Block(60, 8, 64, 9).Block(98, 8, 102, 9);
         Drop(room, "DSPR_W05", 24, 8);
@@ -348,7 +449,7 @@ internal static class TwinSpires
         Gear(room, "TetherSpool", 14, 18);
         Gear(room, "ClingResin", 82, 18);
         Spear(room, 122, 8);
-        room.Fruit((30, 21), (98, 21), (111, 12), (72, 12));
+        room.Fruit((down ? 26 : 30, down ? 29 : 21), (down ? 96 : 98, down ? 29 : 21), (111, 12), (72, 12));
         room.Soften(2);
         return room;
     }

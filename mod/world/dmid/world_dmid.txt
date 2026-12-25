@@ -3,6 +3,12 @@ DownstreamHeirEast : REPLACEROOM : DMID_A06 : DMID_A06EAST
 DownstreamHeirEast : REPLACEROOM : DMID_B01 : DMID_B01EAST
 DownstreamHeirEast : REPLACEROOM : DMID_H02 : DMID_H02EAST
 DownstreamHeirEast : REPLACEROOM : DMID_H07 : DMID_H07EAST
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DMID_B02 : DMID_B02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DMID_C02 : DMID_C02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DMID_C03 : DMID_C03DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DMID_E02 : DMID_E02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DMID_E05 : DMID_E05DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DMID_H06 : DMID_H06DOWN
 END CONDITIONAL LINKS
 
 ROOMS

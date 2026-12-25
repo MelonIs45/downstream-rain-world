@@ -405,7 +405,7 @@ The West Wall has two ways up in each band, and they meet at the top of each. **
 - **It never rains in the Crown,** but the Heir still freezes there. There is hardly any food.
 - **The wall is about 30 screens tall,** not the 50 in the plan. Some rooms are wide instead.
 - **Each of the three climbs is made of different things:** `C02` of machinery bolted to the wall, `D02` of rails and gangways, and `E01` of a few huge pieces. All three used the same slab at first, and it was noticed at once.
-- **The orb, `C06`,** is this wall's answer to the one in the game's `UW_J01`, with four floors and a pack of yellow lizards. It hangs over open sky with no floor under it, so a fall kills. The way in is up through the wall and out along its arm, or down the mast from `D05`. The broken ledge at the bottom door is too far down to reach it, even by rope.
+- **The orb, `C06`,** is this wall's answer to the one in the game's `UW_J01`, with four floors and a pack of yellow lizards. It hangs over open sky with no floor under it, so a fall kills. The way in is up through the wall and out along its arm, or down the mast from `D05`. The broken ledge at the bottom door is too far down to reach it, even by rope. That is the Forebear's. The Heir finds it hanging lower, by its bent arm.
 - **Vultures** hunt the Forebear outside. A red lizard lives in `D04`.
 
 **The Twin Spires,** `DSPR`, are one region in two halves that don't meet. The west one is below, and the east one under milestone 9. A wall has rock on one side and sky on the other, but a spire is a thin mast with sky on both, so the way up goes round it and through it. Outside needs gear and has no floor, and inside needs none and is harder, as on the walls. The two ways meet in the middle and again near the top. No rain gets that high.
@@ -454,7 +454,7 @@ Started in 0.7.0, before the rest of milestone 6. Not tried in the game yet.
 - [x] A proper last room. `E01` was a two-screen cave with a light in it. It is now a slow fall down a shaft five screens deep, past the five symbols of the key, to the Forebear waiting in the one light at the bottom. It gets darker and quieter on the way. `src/Gate/Ending.cs` runs it. A script has played it in the real game from the balcony to the credits, but no person has.
 - [x] The first 6 rooms of the Rootdeep and a shelter, with a gate from the Middens
 - [x] The rest of the Rootdeep: 13 rooms, one of them a shelter, with the way to the Sluiceworks. Designed on December 24, 2026, not played yet. The ways to the Gutterlands, from `DROT_A03`, and to the Sluiceworks, from `DROT_B01`, are in
-- [ ] Heir versions of the Middens, West Wall and spire. So far only the colours and creatures differ
+- [x] Heir versions of the Middens, West Wall and west spire: 21 rooms have another shape in both of his futures. Built on December 25, 2026, not played yet. The list is under milestone 10
 
 How the key works:
 
@@ -563,7 +563,7 @@ Started in 0.9.0, before the rest of milestones 6, 7 and 8. Not tried in the gam
 | Over the top | `B05` tackle → `E01` high mast → `E02` aerie, then down to `D02`. `E01` is the only room that has to be climbed with gear |
 
 - **Two ways up from the bottom:** by the spool, `A02` → `B04` → `X01`, or inside the cable, `A03` → `B03` → `X01`. The winch house and the core are dark, and have centipedes in them.
-- **The Heir's cables have come down.** `C01` and `D01` have another shape in both of his futures, with the same way out at each end.
+- **The Heir's cables have come down.** 13 of the 22 rooms have another shape in both of his futures, with the same ways out. The list is under milestone 10. The moorings are the same, because they were on the ground already.
 - **Colours** go from the Gutterlands' brown at the bottom to the walls' dusty ones at the gates, a little at a time.
 - **The west half is as cold as the West Wall** for the Heir. The crossing and everything east of it only has rain.
 
@@ -638,6 +638,20 @@ What decides what:
 | `GATE_DMID_DWWL` | Works | Smashed: no karma needed, and a white lizard has come through |
 | `GATE_DWWL_DCAN` | Pulled open: no karma needed, and a yellow lizard has come through into `DCAN_C04` | Works |
 | `DMID_B01`, `DMID_A06` | As they were | Under Still Water's fallen wall |
+
+**What has fallen by the Heir's time, in both futures.** Every room keeps its size and its doors, and there is still a way down through all of them. Most need no gear going down.
+
+| Place | Rooms |
+| --- | --- |
+| West spire | `W01`: the yard fell through the causeway. `W02`: the top half of the mast lies across the gap as a ramp. `W04`: the biggest bell is on its side, and the way goes through it. `W05`: one weight is gone, one slipped and one is wedged. `W07`, home: more bunks knocked through, and another row |
+| West Wall, top | `E02`: more of the roof and two columns are down. `E01`: the slanted pillar broke on the ledge. `D05`: the bridge is gone, so it takes a sail and an updraft. `D04`: the pillar is gone |
+| West Wall, middle | `C06`, the orb: its strut snapped, so it swung down until half the strut jammed against the wall and caught it. The arm is a ramp now, and the gate to the Canopy hangs alone on its cable. `D02`, `C02`: gangways and machines hang lower or are gone. `C05`: the middle of the gantry is gone, with two cables to swing across on. `C04`: the fan is off its bearing. `C01`: the hanging lump is in the street |
+| Middens | `B02`: the stilt village collapsed. `C02`: the water is lower. `C03`: the hanging carriage dropped. `E02`: the bucket turned over and jammed further down. `E05`: the pond has mostly drained. `H06`: the hull has been stripped further |
+| Cable Canopy | `B01`: the nest tipped over when a cable slipped out from under it. `B02`: most of the net tore, and the carriage went nose down through the bottom. `B04`: the spool ran out and fell against the ledge. `B05`: the bottom pulley came off and rolled. `B06`: the hut hangs from one corner of its roof. `X01`: two of the three cables parted, and the knot's heart split. `C01`, `D01`: the long spans parted. `C02`: the cable car hangs by one arm. `C03`: three of the five strands snapped. `D02`: the first string of insulators came down on the third. `D03`: the pylon broke in the middle. `E01`: the mast snapped, and the piece between is caught slantwise |
+
+**Long jumps for a well-fed Heir.** In the real game his running jump clears 4.7 tiles on the level when he is empty, 6.5 at half and 8.3 when full. Three of the Canopy's rooms have a gap made for that: the gangway over the net in `DCAN_B02`, the roof of the cable car in `DCAN_C02`, and out of the nest in `DCAN_B01`. **They only ever save time.** There is always a slower way below, because a hungry Heir must never be stuck.
+
+They have the ending `down`, as in `DWWL_C06DOWN`, and are written next to the room they replace in `tools/RoomBuilder`.
 
 If the sluice was left open, `GATE_DGUT_DSLU` has burst as well, whichever tower it was.
 

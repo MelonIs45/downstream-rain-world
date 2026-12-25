@@ -64,6 +64,9 @@ internal static partial class Middens
             Attractions = { ("DMID_G01", MirosTunnel), ("DMID_G02", MirosTunnel) },
         };
 
+        // What gave way with age did so in both futures.
+        foreach ((string room, Layout instead) in new[] { ("DMID_B02", B02(true)), ("DMID_C02", C02(true)), ("DMID_C03", C03(true)), ("DMID_E02", E02(true)), ("DMID_E05", E05(true)), ("DMID_H06", H06(true)) })
+            region.Changed.Add(($"{HeirWest},{HeirEast}", room, instead));
         foreach (Layout room in region.Rooms.Select(r => r.Room).Concat(region.Changed.Select(c => c.Instead)))
             if (!room.Gate && !room.Shelter) room.Tidy();
 
@@ -313,24 +316,40 @@ internal static partial class Middens
     }
 
     /// <summary>Stilts: a hole through the heaps, two screens deep, with a village of planks and poles built down the inside.</summary>
-    private static Layout B02()
+    private static Layout B02(bool down = false)
     {
-        Layout room = Screens("dmid_b02", 1, 2);
+        Layout room = Screens(down ? "dmid_b02down" : "dmid_b02", 1, 2);
         room.Chimney(new[] { (6, 22), (14, 16), (28, 19), (40, 14), (52, 12), (66, 24) }, new[] { (6, 44), (16, 50), (26, 54), (38, 49), (52, 54), (60, 50), (66, 42) });
         room.Way(5, (6, 50), (18, 49)).Way(5, (48, 20), (61, 20)).Way(5, (52, 45), (59, 46));
         // A waist where the screens meet, with a shelf close under it. The way on down is the long pole, or off the other end of the shelf.
-        room.Block(12, 38, 26, 40).Block(12, 36, 20, 37).Block(47, 38, 52, 40).Ledge(27, 31, 45, 32).Ledge(36, 52, 44, 53);
+        room.Block(12, 38, 26, 40).Block(12, 36, 20, 37).Block(47, 38, 52, 40);
+        room.Ledge(27, 31, 45, 32);
+        if (!down) room.Ledge(36, 52, 44, 53);
+        else room.Block(39, 52, 44, 53).Block(41, 51, 44, 51);
         Exit(room, "DMID_B01", 4, 50, -1, 0);
         Exit(room, "DMID_B03", 63, 20, 1, 0);
         Drop(room, "DMID_A04", 32, 6);
         Spear(room, 58, 46);
-        Spear(room, 32, 33);
+        Spear(room, down ? 36 : 32, 33);
         // For the bare side of the shaft. Things fall through planks, so it lies on the ledge below them.
-        Gear(room, "ClingResin", 34, 33);
+        Gear(room, "ClingResin", down ? 40 : 34, 33);
         room.Fruit((33, 27), (40, 49), (34, 64), (55, 48));
         Weathered(room, 3);
-        Scaffold(room, new[] { 24, 32, 41 }, 7, 12, 17, 22);
-        Scaffold(room, new[] { 30, 34 }, 33, 36, 41, 46, 51);
+        if (!down)
+        {
+            Scaffold(room, new[] { 24, 32, 41 }, 7, 12, 17, 22);
+            Scaffold(room, new[] { 30, 34 }, 33, 36, 41, 46, 51);
+        }
+        else
+        {
+            // The village has come down, and lies in a heap at the bottom. A few of the posts are still up.
+            Slab(room, 38, 7, 52, 16, 9);
+            room.SmoothSteps();
+            Pole(room, 30, 7, 19);
+            Rail(room, 28, 35, 15);
+            Pole(room, 36, 33, 51);
+            Rail(room, 33, 39, 43);
+        }
         Pole(room, 22, 16, 35);
         Pole(room, 17, 41, 53);
         Pole(room, 46, 20, 50);
@@ -392,13 +411,16 @@ internal static partial class Middens
     }
 
     /// <summary>Sump: where the water under the heaps collects. A long climb out to the camp.</summary>
-    private static Layout C02()
+    private static Layout C02(bool down = false)
     {
-        Layout room = Screens("dmid_c02", 1, 2);
+        Layout room = Screens(down ? "dmid_c02down" : "dmid_c02", 1, 2);
         room.Chimney(new[] { (5, 24), (10, 16), (18, 14), (26, 20), (36, 26), (48, 22), (56, 28), (62, 31) }, new[] { (5, 44), (10, 52), (18, 50), (26, 42), (33, 46), (37, 46), (38, 42), (48, 46), (56, 40), (62, 37) });
         room.Way(5, (6, 14), (18, 14)).Way(5, (48, 14), (61, 14)).Carve(33, 62, 35, 71).Way(4, (12, 45), (22, 46)).Way(4, (46, 50), (56, 51));
-        room.Ledge(27, 18, 35, 19).Block(17, 31, 41, 32).Block(22, 30, 36, 30);
-        room.WaterLevel = 11;
+        room.Ledge(27, 18, 35, 19);
+        // It has gone on collecting. By the Heir's time both ways through are well under, and half of the shelf has rusted off.
+        if (down) room.Block(25, 31, 41, 32).Block(29, 30, 36, 30);
+        else room.Block(17, 31, 41, 32).Block(22, 30, 36, 30);
+        room.WaterLevel = down ? 22 : 11;
         Pole(room, 24, 9, 27);
         Pole(room, 34, 33, 71);
         // Past the end of the shelf, which is the way down.
@@ -418,13 +440,20 @@ internal static partial class Middens
     }
 
     /// <summary>Depot: the end of the line, and as dark as it gets. One more carriage, hanging where the floor gave way.</summary>
-    private static Layout C03()
+    private static Layout C03(bool down = false)
     {
-        Layout room = Screens("dmid_c03", 2, 1);
+        Layout room = Screens(down ? "dmid_c03down" : "dmid_c03", 2, 1);
         room.Carve(4, 10, 40, 22).Carve(41, 5, 96, 26).Carve(97, 8, 126, 18).Carve(107, 19, 109, 33);
         room.Block(14, 10, 20, 12).Block(30, 20, 40, 22).Block(52, 5, 58, 8).Block(86, 5, 96, 7);
         // The hanging carriage.
-        room.Block(60, 14, 80, 20).Carve(61, 16, 79, 18).Carve(60, 16, 60, 18).Carve(80, 16, 80, 18).Block(63, 21, 64, 26).Block(76, 21, 77, 26);
+        if (!down) room.Block(60, 14, 80, 20).Carve(61, 16, 79, 18).Carve(60, 16, 60, 18).Carve(80, 16, 80, 18).Block(63, 21, 64, 26).Block(76, 21, 77, 26);
+        else
+        {
+            // It has come down in the pit, with its back broken over the edge of the hole. There is still a way through it.
+            Slab(room, 59, 14, 82, 10, 8);
+            room.Way(3, (59, 9), (66, 8), (82, 5));
+            room.Block(63, 24, 64, 26).Block(76, 22, 77, 26);
+        }
         room.Platform(41, 48, 12).Platform(81, 90, 14);
         Pole(room, 46, 5, 21);
         Pole(room, 57, 9, 22);
@@ -435,9 +464,9 @@ internal static partial class Middens
         Drop(room, DeepwayGate.ToUpperInvariant(), 28, 10);
         Drop(room, "DMID_G05", 55, 9);
         Den(room, 126, 8, 1, 0);
-        Spear(room, 72, 16);
+        Spear(room, down ? 64 : 72, down ? 9 : 16);
         Gear(room, "TetherSpool", 120, 8);
-        room.Fruit((26, 16), (50, 22), (66, 17), (92, 20), (116, 15));
+        room.Fruit((26, 16), (50, 22), (66, down ? 19 : 17), (92, 20), (116, 15));
         Weathered(room, 3);
         room.Way(2, (20, 23), (28, 27), (44, 29)).Tunnel(44, 27, 44, 30).Tunnel(44, 30, 70, 30).Tunnel(70, 21, 70, 30);
         room.Tunnel(97, 24, 106, 24).Tunnel(97, 6, 118, 6).Tunnel(118, 6, 118, 7);

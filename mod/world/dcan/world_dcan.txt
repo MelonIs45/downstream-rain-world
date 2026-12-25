@@ -1,6 +1,17 @@
 CONDITIONAL LINKS
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_B01 : DCAN_B01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_B02 : DCAN_B02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_B04 : DCAN_B04DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_B05 : DCAN_B05DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_B06 : DCAN_B06DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_X01 : DCAN_X01DOWN
 DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_C01 : DCAN_C01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_C02 : DCAN_C02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_C03 : DCAN_C03DOWN
 DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_D01 : DCAN_D01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_D02 : DCAN_D02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_D03 : DCAN_D03DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DCAN_E01 : DCAN_E01DOWN
 END CONDITIONAL LINKS
 
 ROOMS

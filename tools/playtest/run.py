@@ -4,6 +4,7 @@ Scenes: forebear (cling resin), heir and heireast (rimecoat), look@ROOM (resin l
 walker@ROOM or heirwalker@ROOM watches the linewalker that lives in that room, and gets on its line and its rope.
 sail@ROOM or heirsail@ROOM watches the sailback that lives in that room, and rides it. sailhit@ROOM hits it, and sends it home for the rain.
 timer@ROOM or heirtimer@ROOM shows how the cycle timer is drawn there.
+heirleap@DCAN_C01 measures his running jump, hungry and full. heirgaps@DCAN_B01 tries the long jumps in the Canopy the same way.
 heirending@DROT_E01 falls down the last room and meets the Forebear.
 bake is for tools/bake_rooms.py.
 Build first: dotnet build tools/playtest -p:SteamApps=<steamapps folder>

@@ -1,3 +1,16 @@
+CONDITIONAL LINKS
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_C01 : DWWL_C01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_C02 : DWWL_C02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_C04 : DWWL_C04DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_C05 : DWWL_C05DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_C06 : DWWL_C06DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_D02 : DWWL_D02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_D04 : DWWL_D04DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_D05 : DWWL_D05DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_E01 : DWWL_E01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DWWL_E02 : DWWL_E02DOWN
+END CONDITIONAL LINKS
+
 ROOMS
 GATE_DMID_DWWL : DWWL_A01, DISCONNECTED : GATE
 DWWL_A01 : DWWL_B01, DWWL_A02, GATE_DMID_DWWL

@@ -48,8 +48,10 @@ internal sealed class RegionPlan
 
     public (Style Style, Look[] Looks) Dressing(Layout room)
     {
-        foreach ((Style style, Look[] looks, string[] rooms) in Districts)
-            if (rooms.Contains(room.Name)) return (style, looks);
+        // A room where things have fallen looks like the one it replaces, unless it says otherwise.
+        foreach (string known in new[] { room.Name, Slice.Before(room.Name) })
+            foreach ((Style style, Look[] looks, string[] rooms) in Districts)
+                if (rooms.Contains(known)) return (style, looks);
         return (Style, Looks);
     }
 }
@@ -73,6 +75,10 @@ internal static class Slice
           (CanopyGate, 5, 2, false), (MiddensCanopyGate, 5, 2, false), (WestCanopyGate, 3, 3, false), (EastCanopyGate, 3, 3, false) };
     public const string Forebear = "DownstreamForebear", HeirWest = "DownstreamHeirWest", HeirEast = "DownstreamHeirEast";
 
+    /// <summary>What the Heir finds fallen down has the old name with this on the end. Its cuts and its look are the old room's.</summary>
+    private const string Fallen = "down";
+    internal static string Before(string room) => room.EndsWith(Fallen) ? room.Substring(0, room.Length - Fallen.Length) : room;
+
     public static List<RegionPlan> Build()
     {
         Layout middensGate = Gate(MiddensGate, "DMID_A01", "DGUT_C01"), wallGate = Gate(WallGate, "DWWL_A01", "DMID_A06"), deepwayGate = Gate(DeepwayGate, "DMID_C03", "DROT_A01"), rootGate = Gate(RootGate, "DGUT_E08", "DROT_A03"), sluiceRootGate = Gate(SluiceRootGate, "DSLU_H06", "DROT_B01"),
@@ -93,7 +99,7 @@ internal static class Slice
         };
         foreach (RegionPlan region in regions.Where(r => r.TurnedRound)) TurnRound(region);
         foreach (Layout room in regions.SelectMany(r => r.Rooms.Select(p => p.Room).Concat(r.Changed.Select(c => c.Instead))).Distinct())
-            if (Framing.CutsIn(room.Name) is { } cuts) room.Cut(cuts);
+            if ((Framing.CutsIn(room.Name) ?? Framing.CutsIn(Before(room.Name))) is { } cuts) room.Cut(cuts);
         foreach (RegionPlan region in regions) FaceShelters(region);
         Journey.Measure(regions, "dgut_a01", "dwwl_a01", "dewl_a01");
         foreach (RegionPlan region in regions)

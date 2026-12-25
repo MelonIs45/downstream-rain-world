@@ -9,11 +9,13 @@ work, problems, rooms = sys.argv[1], [], {}
 regions = [r.lower() for r in sys.argv[2:]] or ["dcan", "dewl", "dgut", "dmid", "drot", "dslu", "dspr", "dwwl", "walltest"]
 
 # On the open wall: rooms with a long way to fall, rooms that can only be climbed with gear, and the first ones built, which are checked by playing them. The pit in dmid_e01 is deep, but its rim is a shelf too wide to jump off without seeing down.
-OPEN_WALLS = {"dmid_e01", "dcan_a02", "dcan_a04", "dcan_b01", "dcan_b02", "dcan_b04", "dcan_b05", "dcan_x01", "dcan_c01", "dcan_c01down", "dcan_c02", "dcan_c03", "dcan_c04", "dcan_d01", "dcan_d01down", "dcan_d02", "dcan_d03", "dcan_d04", "dcan_e02",
+OPEN_WALLS = {"dmid_e01", "dcan_a02", "dcan_a04", "dcan_b01", "dcan_b02", "dcan_b04", "dcan_b05", "dcan_x01", "dcan_c01", "dcan_c02", "dcan_c03", "dcan_c04", "dcan_d01", "dcan_d02", "dcan_d03", "dcan_d04", "dcan_e02",
               "dspr_w01", "dspr_w04", "dspr_t01", "dspr_e01", "dspr_e04", "dspr_t02", "dewl_b01", "dewl_c01", "dewl_c05", "dewl_c06", "dewl_d01", "dewl_e02", "dwwl_c01", "dwwl_c05", "dwwl_c06", "dwwl_d01", "dwwl_d04"}
 GEAR = {"dcan_e01", "dspr_w02", "dspr_w05", "dspr_e02", "dspr_e05", "dewl_c02", "dewl_d02", "dewl_e01", "dwwl_c02", "dwwl_d02", "dwwl_e01"}
 # The last room is one long slow fall to the ending, on purpose. The Ending code sets how fast.
 LAST = "drot_e01"
+# Climbs only in the Heir's time, when the way across on foot has fallen. There has to be another way round.
+LATER_GEAR = {"dwwl_c06down", "dwwl_d05down"}
 OLD_WALLS = {"dewl_a02", "dwwl_a01", "dwwl_b01"}
 
 def load(path):
@@ -77,7 +79,8 @@ def check(path):
         if m not in seen: problems.append(f"{name}: pipe at {m} can't be reached")
     # Could a slugcat get from every pipe to every other with no gear? Deliberately a poor jumper: 3 tiles up or 6 across, and less of one with the other.
     # The climbs are meant to need ropes or sails, so there he has as many of both as he likes. The oldest wall rooms are left out.
-    climb_room = name in GEAR
+    before = name.removesuffix("down")
+    climb_room = before in GEAR or name in LATER_GEAR
     if name.startswith(("dcan", "dewl", "dgut", "dmid", "drot", "dslu", "dspr", "dwwl")) and name not in OLD_WALLS:
         water = int(open(path).read().split("\n")[1].split("|")[1])
         free = lambda x, y: at(x, y)[0] not in "1"
@@ -183,7 +186,7 @@ def check(path):
                         if free(x, y) and free(x, y-1) and all(free(x+i, y+1) and not free(x+i, y) and not free(x+i, y-1) for i in (-1, 1)): problems.append(f"{name}: the hole at {x},{y} is just out of sight of the screen beside it")
             # Out on the open wall there is always a long way to fall. In weak gravity falls are slow enough to see where they end and steer.
             floaty = "ZeroG-" in open(path[:-4] + "_settings.txt").read()
-            if hidden and name not in OPEN_WALLS and not climb_room and not floaty and name != LAST: problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
+            if hidden and before not in OPEN_WALLS and not climb_room and not floaty and name != LAST: problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
         cache = {}
         def reach(m):
             done, queue = {m}, deque([m])

@@ -105,7 +105,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.EndsWith("leap") ? Leap(self) : scene.EndsWith("gaps") ? Gaps(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 
     Type T(string name) => mod.GetType("Downstream." + name, true);
@@ -356,7 +356,7 @@ sealed class PlayTest : BaseUnityPlugin
         var first = (Player)game.Players[0].realizedCreature; Vector2 start = first.mainBodyChunk.pos;
         for (int i = 0; i < 60; i++)
         {
-            if (scene.EndsWith("view") || scene.Contains("walker") || scene.Contains("sail") || scene.EndsWith("timer")) foreach (BodyChunk chunk in first.bodyChunks) { chunk.pos = chunk.lastPos = start; chunk.vel = default; }
+            if (scene.EndsWith("view") || scene.EndsWith("screens") || scene.EndsWith("gaps") || scene.Contains("walker") || scene.Contains("sail") || scene.EndsWith("timer")) foreach (BodyChunk chunk in first.bodyChunks) { chunk.pos = chunk.lastPos = start; chunk.vel = default; }
             yield return 0;
         }
     }
@@ -542,10 +542,91 @@ sealed class PlayTest : BaseUnityPlugin
                             if (camera.currentCameraPosition != last) { changes++; last = camera.currentCameraPosition; if (last == b && followed < 0) followed = i; }
                         }
                         Say($"{(past < 0 ? "ok " : followed >= 0 && followed < 20 && changes == 1 ? "ok " : "LATE")} screen {a + 1} to {b + 1}, {Mathf.Abs(past)} px {(past < 0 ? "before" : "past")} the {(across ? "place, " + (camera.sSize.x / 2f - edge) + " px from the edge" : "edge")}: {(followed < 0 ? "never followed" : $"followed after {followed} ticks")}, {changes} changes");
+                        if (p.dead || p.room != room) { Say("LOST  he died or left the room, so nothing here counts"); yield break; }
                         if (past < 0 && changes > 0) Say("EARLY  it changed too soon");
                         if (past > 0 && Mathf.Abs((middle + way * (edge + past)).x - room.cameraPositions[b].x - 700f) > camera.sSize.x / 2f - 100f) Say("HIDDEN  he is off the new screen, or nearly");
                     }
                 }
+        }
+    }
+
+    // How far he gets with a running jump, hungry and full. The room is cleared for it: a flat run-up, then a drop.
+    IEnumerator Leap(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room; const int Edge = 40, Floor = 18;
+        for (int x = 0; x < Math.Min(room.TileWidth, 110); x++)
+            for (int y = 0; y < room.TileHeight; y++) { Room.Tile t = room.GetTile(x, y); t.Terrain = y <= Floor && x <= Edge ? Room.Tile.TerrainType.Solid : Room.Tile.TerrainType.Air; t.verticalBeam = t.horizontalBeam = false; }
+        foreach (int food in new[] { 0, p.MaxFoodInStomach / 2, p.MaxFoodInStomach })
+        {
+            float best = 0f, least = 999f, high = 0f; string why = "", mode = "";
+            foreach (int late in new[] { 0, 2, 4, 6, 8 })
+            {
+                p.playerState.foodInStomach = food; p.playerState.quarterFoodPoints = 0;
+                keys = Keys();
+                for (int i = 0; i < 40; i++) { if (i < 5) foreach (BodyChunk c in p.bodyChunks) { c.pos = c.lastPos = room.MiddleOfTile(12, Floor + 2); c.vel = default; } yield return null; }
+                keys = Keys(0, 1); for (int i = 0; i < 40; i++) yield return null; keys = Keys(); for (int i = 0; i < 5; i++) yield return null; keys = Keys(1); bool jumped = false; float from = 0f, top = 0f;
+                for (int i = 0; i < 500; i++)
+                {
+                    float x = p.bodyChunks[1].pos.x, ground = (Floor + 1) * 20f;
+                    if (!jumped && x > Edge * 20f + 12f - late * 4f) { jumped = true; from = (Edge + 1) * 20f; mode = $"{p.bodyMode} {p.standing} {p.bodyChunks[1].vel.x:0.0}"; }
+                    keys = Keys(1); keys.jmp = jumped;
+                    yield return null;
+                    top = Mathf.Max(top, p.bodyChunks[1].pos.y - ground);
+                    if (jumped && p.bodyChunks[1].pos.y < ground) { float far = (p.bodyChunks[1].pos.x - from) / 20f; if (far > best) best = far; if (far > 1f && far < least) least = far; if (far > 1f) high = Mathf.Max(high, top / 20f); break; }
+                }
+            }
+            Say($"food {food} of {p.MaxFoodInStomach}: speed {p.slugcatStats.runspeedFac:0.00}, clears a gap of {least:0.0} to {best:0.0} tiles, {high:0.0} up; {mode} at the edge{why}");
+        }
+    }
+
+    // The long jumps meant for a well-fed Heir: where he starts, the last tile before the gap, and the first one past it.
+    static readonly (string Room, int X, int Y, int Edge, int Land, int Top)[] LongJumps =
+    {
+        ("DCAN_B01", 84, 16, 92, 101, 12), ("DCAN_B02", 19, 53, 36, 45, 48), ("DCAN_B02", 52, 49, 68, 78, 38), ("DCAN_C02", 67, 19, 75, 85, 10),
+    };
+
+    IEnumerator Gaps(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; RoomCamera camera = game.cameras[0];
+        foreach (var jump in LongJumps.Where(j => !scene.Contains("why") || j.Room == rooms[0]))
+        {
+            AbstractRoom next = game.world.GetAbstractRoom(jump.Room); game.world.ActivateRoom(next);
+            for (int i = 0; i < 4000 && !next.realizedRoom.ReadyForPlayer; i++) yield return null;
+            Room room = next.realizedRoom; Vector2 start = room.MiddleOfTile(jump.X, jump.Y);
+            void Hold() { foreach (BodyChunk c in p.bodyChunks) { c.pos = c.lastPos = start; c.vel = default; } }
+            // Nobody else gets to interfere, and neither does the cold.
+            void Well() { p.Hypothermia = 0f; p.stun = 0; p.exhausted = false; p.aerobicLevel = 0f; p.playerState.permanentDamageTracking = 0; }
+            void Alone() { Well(); foreach (AbstractCreature other in room.abstractRoom.creatures.ToArray()) if (other != p.abstractCreature) { other.realizedCreature?.Destroy(); other.Destroy(); } }
+            if (p.room != room)
+            {
+                p.room?.RemoveObject(p); p.abstractCreature.Move(new WorldCoordinate(next.index, 15, 25, -1)); p.PlaceInRoom(room); camera.MoveCamera(room, 0);
+                for (int i = 0; i < 2000 && camera.room != room; i++) { Hold(); yield return null; }
+            }
+            foreach (int food in new[] { 0, p.MaxFoodInStomach / 2, p.MaxFoodInStomach })
+            {
+                int made = 0, tries = 0; float far = 0f;
+                foreach (int early in new[] { 0, 6, 12, 18, 24 })
+                {
+                    tries++; p.playerState.foodInStomach = food; p.playerState.quarterFoodPoints = 0; p.dead = false;
+                    keys = Keys(); for (int i = 0; i < 10; i++) { Alone(); Hold(); yield return null; }
+                    if (p.dead || p.slatedForDeletetion) { Say($"LOST  he is dead {p.dead} or gone {p.slatedForDeletetion}"); yield break; }
+                    keys = Keys(0, 1); for (int i = 0; i < 40; i++) { Well(); yield return null; }
+                    bool jumped = false; string way = "";
+                    for (int i = 0; i < 400; i++)
+                    {
+                        Vector2 at = p.bodyChunks[1].pos; if (at.x > jump.Edge * 20f + 18f - early) jumped = true; if (i % 5 == 0) way += $" {at.x / 20f:0.0},{at.y / 20f:0.0}";
+                        keys = Keys(1); keys.jmp = jumped; Well(); yield return null;
+                        far = Mathf.Max(far, at.x);
+                        bool over = at.x > jump.Land * 20f, up = at.y > jump.Top * 20f + 20f;
+                        if (over && up && (p.bodyChunks[1].ContactPoint.y < 0 || p.bodyMode == Player.BodyModeIndex.ClimbingOnBeam)) { made++; way += " MADE"; break; }
+                        if (at.y < jump.Top * 20f - 40f) break;
+                    }
+                    if (scene.Contains("why")) Say($"food {food}, jump {early} early:{way}");
+                }
+                Say($"{jump.Room} from {jump.Edge} to {jump.Land}, food {food}: made {made} of {tries}, got as far as {far / 20f:0.0}, now {p.bodyMode}, conscious {p.Consious}, at {p.bodyChunks[1].pos.x / 20f:0.0},{p.bodyChunks[1].pos.y / 20f:0.0}");
+            }
         }
     }
 

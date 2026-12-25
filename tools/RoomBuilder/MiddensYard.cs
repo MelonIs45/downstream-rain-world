@@ -301,15 +301,16 @@ internal static partial class Middens
     }
 
     /// <summary>Breakers: a hull with the plates off it, so that only the ribs are left, and a slope of what they took off.</summary>
-    private static Layout H06()
+    private static Layout H06(bool down = false)
     {
-        Layout room = Land("dmid_h06", 2, 1, (0, 28), (3, 28), (4, 12), (16, 11), (26, 6), (98, 6), (112, 10), (131, 12), (132, 28), (135, 28));
+        Layout room = Land(down ? "dmid_h06down" : "dmid_h06", 2, 1, (0, 28), (3, 28), (4, 12), (16, 11), (26, 6), (98, 6), (112, 10), (131, 12), (132, 28), (135, 28));
         WallAhead(room, 6);
         Iron(room, () =>
         {
             // Keel, then ribs. No two are left to the same height.
             room.Block(28, 6, 96, 7);
-            int[] left = { 32, 45, 57, 68, 79, 89 }, height = { 13, 24, 17, 27, 20, 11 };
+            // Nobody stopped taking it apart while there was plate to take.
+            int[] left = { 32, 45, 57, 68, 79, 89 }, height = down ? new[] { 6, 15, 4, 19, 9, 3 } : new[] { 13, 24, 17, 27, 20, 11 };
             for (int i = 0; i < left.Length; i++)
                 for (int y = 8; y <= 8 + height[i]; y++)
                 {
@@ -317,27 +318,38 @@ internal static partial class Middens
                     room.Block(left[i] + bend, y, left[i] + bend + 1, y);
                 }
             // Two decks still in it, and some plate along the top.
-            room.Block(46, 17, 55, 18).Block(66, 12, 74, 13).Block(47, 32, 71, 33).Block(76, 24, 84, 25).Block(36, 13, 41, 14);
+            if (!down) room.Block(46, 17, 55, 18).Block(66, 12, 74, 13).Block(47, 32, 71, 33).Block(76, 24, 84, 25).Block(36, 13, 41, 14);
+            else
+            {
+                room.Block(66, 14, 74, 15);
+                // One rib lies where it was cut, and the rest is stacked by the door.
+                Slab(room, 47, 17, 62, 10, 2);
+                room.Block(80, 8, 90, 9).Block(82, 10, 91, 11).Block(81, 12, 88, 12);
+            }
         });
         // Doors cut through the ribs at the bottom, for getting the plate out.
         foreach (int x in new[] { 30, 43, 55, 68, 79, 89 }) room.Tunnel(x, 8, Math.Min(x + 4, 95), 10);
         room.Block(98, 26, 114, 37).Block(110, 22, 114, 25);
         Up(room, "DMID_H03", 104, 26, 8);
-        CableCanopy.Rope(room, 38, 8, 12);
-        CableCanopy.Rope(room, 51, 8, 16);
-        CableCanopy.Rope(room, 50, 19, 31);
-        CableCanopy.Rope(room, 63, 8, 31);
-        CableCanopy.Rope(room, 72, 8, 12);
-        CableCanopy.Rope(room, 83, 8, 23);
+        if (!down)
+        {
+            CableCanopy.Rope(room, 38, 8, 12);
+            CableCanopy.Rope(room, 51, 8, 16);
+            CableCanopy.Rope(room, 50, 19, 31);
+            CableCanopy.Rope(room, 63, 8, 31);
+            CableCanopy.Rope(room, 83, 8, 23);
+        }
+        CableCanopy.Rope(room, 72, 8, down ? 13 : 12);
         CableCanopy.Rope(room, 94, 8, 23);
         CableCanopy.Rope(room, 20, 9, 24);
         Exit(room, "DMID_H08", 131, 12, 1, 0);
         Drop(room, "DMID_H07", 116, 10);
         Den(room, 97, 6, 0, -1);
-        Spear(room, 50, 19);
+        Spear(room, down ? 86 : 50, down ? 13 : 19);
         Spear(room, 70, 8);
-        Gear(room, "TetherSpool", 60, 34);
-        room.Fruit((52, 28), (70, 20), (80, 20), (49, 12), (108, 20));
+        Gear(room, "TetherSpool", down ? 69 : 60, down ? 16 : 34);
+        if (down) room.Fruit((67, 11), (73, 11), (54, 10), (108, 20));
+        else room.Fruit((52, 28), (70, 20), (80, 20), (49, 12), (108, 20));
         Weathered(room, 2);
         room.Way(2, (24, 5), (14, 5), (6, 8), (5, 11));
         Burrow(room, 24, 5);

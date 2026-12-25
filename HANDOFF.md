@@ -27,6 +27,14 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ### What was being worked on
 
+**The Heir's own versions of the west rooms and the Cable Canopy, December 25. Installed on this PC, and pushed.** 21 rooms of the Middens, the West Wall and the west spire have fallen further by his time, in both futures, and so have 11 more in the Canopy. The user thought two were too few there. `OUTLINE.md` lists them under milestone 10.
+
+- **They are called `<room>down`** and are built by the same method as the room they replace, with `down` set, so a change to one usually changes both. The exception is the orb, `C06Fallen`, which draws the Forebear's orb and turns it 37 degrees about the hinge of its arm. The user drew how it should hang: both bars of the arm still on the orb, the top one torn off the wall, half of the strut jammed against the wall, and the other half sagging below it. The jammed half has to touch the wall.
+- **`Slice.cs` gives them the look and the `Cuts` of the room they replace.** `check_rooms.py` does the same, and lets two of them, `DWWL_C06DOWN` and `DWWL_D05DOWN`, need gear when the original doesn't.
+- **Three Canopy rooms have long jumps for a well-fed Heir,** which the user asked about. `heirleap@DCAN_C01` in `tools/playtest/run.py` measured what he can clear. `check_rooms.py` allows for 6 tiles, so a gap wider than that never counts as a way through, and there has to be another. `heirgaps@DCAN_B01` tries each gap at three amounts of food. Run it again if one of those rooms changes.
+- **If a test in a room over a drop makes no sense, check that the player is alive.** Players start at 15, 25, which is open sky in `DCAN_B02`. He fell to his death before the test began, and it looked as if the camera had stopped following him.
+- **The east side hasn't been done.** The East Wall, the east spire and the Sluiceworks have the Forebear's shapes for both Heirs. The user was offered that next and hasn't answered.
+
 **New sizes and new screens for all 120 wide rooms, December 25. Installed on this PC that morning, and pushed.** The user wanted screens to change where the game's do, each one framed around its middle, and every room a whole number of screens wide and high.
 
 - **Rooms are a whole number of screens now.** In the game 99% of neighbouring screens are exactly 1020 pixels (51 tiles) apart sideways, so ours are too. In tiles that is 68, 119, 170, 221 or 272 wide. The 17 rooms that are 204 wide have four screens 907 apart, which is 89% of a step, and the user is fine with about 90%. Upwards it is 38 tiles a screen, as before. **Keep new rooms to these widths.**
