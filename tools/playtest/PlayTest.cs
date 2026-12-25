@@ -102,6 +102,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.EndsWith("hear")) On.RainWorld.Update += (o, s) => { AudioListener.volume = 0f; o(s); };
         On.RWInput.PlayerInput_int += (o, n) => keys;
         if (scene.EndsWith("menu")) WatchMenu();
+        if (scene.StartsWith("lamp")) WatchAfterLamp();
         orig(self);
     }
 
@@ -113,7 +114,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene == "drift" ? DriftOff(self) : scene.EndsWith("portrait") ? Pose(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.EndsWith("leap") ? Leap(self) : scene.EndsWith("gaps") ? Gaps(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene == "drift" ? DriftOff(self) : scene.StartsWith("lamp") ? LightLamp(self) : scene.EndsWith("portrait") ? Pose(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.EndsWith("leap") ? Leap(self) : scene.EndsWith("gaps") ? Gaps(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 
     // The campaign menu, with each of our slugcats in front for a while.
@@ -480,6 +481,41 @@ sealed class PlayTest : BaseUnityPlugin
         foreach (object r in list) Say("recorded " + string.Join(" ", r.GetType().GetFields().Select(f => f.Name + "=" + f.GetValue(r)).ToArray()));
         Say("saved text: " + p.room.game.GetStorySession.saveState.miscWorldSaveData.ToString().Length);
         Shot("end");
+    }
+
+    // Lights the lamp and waits for the campaign menu. With "lampleave" he walks off instead of watching the key, and with "lampdie" he dies beside it.
+    IEnumerator LightLamp(RainWorldGame game)
+    {
+        Vector2 foot = default;
+        while (game.Players.Count == 0 || !(game.Players[0].realizedCreature is Player { room: { ReadyForPlayer: true } }) || game.cameras[0].room != game.Players[0].realizedCreature.room) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room; SaveState save = game.GetStorySession.saveState;
+        foot = room.roomSettings.placedObjects.First(o => o.type.value == "DownstreamBeacon").pos; Put(p, (int)(foot.x / 20f), (int)(foot.y / 20f)); keys = Keys();
+        object lamp = room.updateList.First(u => u.GetType().Name == "Beacon"); int ticks = 0, lit = -1; string shown = ""; int last = -1;
+        for (; ticks < 1400 && game.manager.upcomingProcess == null; ticks++)
+        {
+            yield return null;
+            if (lit < 0 && (bool)lamp.GetType().GetField("lit", All).GetValue(lamp)) { lit = ticks; Shot("lit"); if (scene == "lampdie") p.Die(); }
+            int symbol = (int)lamp.GetType().GetMethod("Showing", All).Invoke(lamp, null); if (symbol != last && symbol >= 0) { shown += symbol + " "; if (shown.Length == 2) Shot("key"); } last = symbol;
+            // Out by the way he came, or as good as.
+            if (scene == "lampleave" && lit >= 0 && ticks == lit + 40) { p.RemoveFromRoom(); p.room = null; }
+        }
+        Say($"{room.abstractRoom.name}: lit after {lit / 40f:0.0} s, key {shown}, left for {game.manager.upcomingProcess?.value ?? "nowhere"} {(ticks - lit) / 40f:0.0} s later, finished {save.deathPersistentSaveData.ascended}, dead {p.dead}, Heir unlocked {SlugcatStats.SlugcatUnlocked(new SlugcatStats.Name("DownstreamHeir"), game.rainWorld)}");
+        if (game.manager.upcomingProcess == null || scene == "lampdie") yield break;
+        for (int i = 0; i < 4000; i++) yield return null;
+        Say("THE MENU NEVER CAME");
+    }
+
+    void WatchAfterLamp()
+    {
+        On.Menu.SlugcatSelectMenu.MineForSaveData += (o, manager, name) => name.value != "DownstreamForebear" ? null : new Menu.SlugcatSelectMenu.SaveGameData { karmaCap = 4, karma = 2, food = 3, cycle = 12, hasGlow = true, hasMark = true, ascended = true, shelterName = "DSPR_S01" };
+        int ticks = 0;
+        On.Menu.SlugcatSelectMenu.Update += (o, s) =>
+        {
+            o(s); ticks++;
+            if (ticks == 80) { Say($"menu open on {s.slugcatPages[s.slugcatPageIndex].slugcatNumber}, unlocked {s.SlugcatUnlocked(new SlugcatStats.Name("DownstreamHeir"))}, button '{s.startButton.menuLabel.text}'"); Shot("menu"); s.slugcatPageIndex = s.slugcatPages.FindIndex(p => p.slugcatNumber.value == "DownstreamForebear"); }
+            if (ticks == 90) { var page = s.slugcatPages[s.slugcatPageIndex]; Say($"his own page: scene {page.slugcatImage.sceneID}, {page.slugcatImage.depthIllustrations.Count} layers"); }
+            if (ticks == 160) { Shot("his page"); Say("DONE"); script = null; Application.Quit(); }
+        };
     }
 
     // The drift cell: the one lying in the room if there is one, then what it does lit, spent, in the sun and in the shade.

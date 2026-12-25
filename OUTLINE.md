@@ -296,7 +296,7 @@ The way up at first was one straight path of ten rooms. Milestone 5b replaces it
 - **Stashes:** up to 12 items per shelter that would last for centuries: rocks, spears, bombs, lanterns, masks, pearls and climbing gear. Recorded when he hibernates, leaves the region or lights the lamp.
 - **Lizard dens:** a den is wiped out once as many lizards are killed as lived there. For the Heir, egg bugs and a centipede have moved in.
 - **Scavengers:** the Heir starts with the reputation the Forebear ended on, region by region.
-- **The lamp:** the Forebear stands beside it for two seconds. It can be lit again on a later visit to update the history.
+- **The lamp:** the Forebear stands beside it for two seconds, and his story ends there. The key flashes through twice, about 22 seconds, or less if he walks off. Then the campaign menu opens on the Heir. If he dies beside it first, the cycle ends as usual. As in the base game after an ending, his save can still be continued from his last shelter, and lighting a lamp again updates the history.
 - **Rooms:** `tools/build_rooms.sh` lays them out and has Rained draw them, then `tools/check_rooms.py` checks them.
 
 To test (start both campaigns again, because old saves stay in Outskirts):
@@ -723,6 +723,16 @@ Started in 0.12.0 with sound, for the regions that exist so far. A script checke
 - [ ] Final art and palettes for each region, in both eras, and sound for the last one
 - [ ] Songs that play on reaching a new region
 - [ ] Opening, tower and ending scenes
+
+**The tower scene** plays when the Forebear lights the lamp, between the fade and the menu. The user paints it. Each picture is 16:9 and at least 1366 x 768, with the character, the foreground and the background clearly apart, so it can be cut into layers. The lamp is a small diamond on a thin post, warm yellow when lit. He is slate blue, with a scarf of old rope, dark hands and a tail that darkens to the tip.
+
+1. **Arrival.** Wide, cold and blue. He stands small at the top of the tower, seen from behind, beside the dark lamp. Clouds lie below like a sea.
+2. **The light.** Close. The lamp has just caught, and warm light falls on his face.
+3. **The answer.** Very wide. The lamp shines on one side, and far off across the clouds a second light answers from the other tower.
+4. **Rest.** He lies curled up under the lit lamp, with the loose end of his scarf in the wind and a coil of rope and a spear beside him.
+5. **Centuries later.** The same view as the fourth. The lamp is out and leaning, there is snow or rust, and only a piece of his scarf is left on the post. The Heir stands there, small and orange, looking down.
+
+Text on none of them. The same five do for both towers, with the third one mirrored for the east.
 - [x] Campaign menu art for both slugcats, supplied by the user on December 25, 2026, and the Heir ascended after his ending
 - [ ] Final balance pass, then the first public release, on the Steam Workshop. Nothing is uploaded before every milestone is done
 
@@ -877,7 +887,7 @@ Added on December 24, 2026. Carry on up from sessions 7 and 8, or go to either g
 - [ ] **95.** East spire: climb inside, by `E03` and `E06`, without gear. The coils are easy to see before they matter *(M9)*
 - [ ] **96.** Climb `E02` and `E05` on their updrafts. Missing one in `E05` kills, and that feels fair *(M9)*
 - [ ] **97.** The great dish, `E04`, can be crossed and climbed on foot, by the mast through the middle *(M9)*
-- [ ] **98.** Light the lamp in `T01`, and in another slot the one in `T02`. Each saves that side's history *(M6, M9)*
+- [ ] **98.** Light the lamp in `T01`, and in another slot the one in `T02`. Each saves that side's history, flashes the key through twice, then ends his story and opens the menu on the Heir. Walking off ends it sooner, and dying beside it doesn't end it *(M6, M9, M12)*
 - [ ] **99.** The Heir wakes on the porch of the tower that was lit, under the painted key, with a lantern beside him *(M6, M9)*
 - [ ] **100.** He gets from the top down to the wall on foot, and through the gate at karma 1 *(M6, M9)*
 - [ ] **101.** The clouds are below in every open room, the two spires look nothing alike, and no rain falls *(M6, M9)*

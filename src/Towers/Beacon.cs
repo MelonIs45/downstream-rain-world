@@ -8,7 +8,7 @@ namespace Downstream.Towers;
 
 /// <summary>
 /// The signal lamp at the top of either spire. When the Forebear stands by it for a moment it lights up,
-/// locks his history, unlocks the Heir and flashes the key until he leaves. By the Heir's time it has gone out.
+/// locks his history, unlocks the Heir and flashes the key. His story ends there. By the Heir's time it has gone out.
 /// </summary>
 internal sealed class Beacon : UpdatableAndDeletable, IDrawable
 {
@@ -18,6 +18,9 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
     private const int FlashTicks = 44;
     private const int GapTicks = 14;
     private const int PauseTicks = 100;
+    /// <summary>How often the key is flashed before his story ends. Once is too quick to note it down.</summary>
+    private const int Rounds = 2;
+    private const float FadeSeconds = 3f;
 
     private static PlacedObject.Type placedType = null!;
 
@@ -29,6 +32,8 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
     private LightSource? light;
     private List<int>? key;
     private int flashing;
+    private bool saved;
+    private bool over;
 
     private Beacon(Vector2 foot) => this.foot = foot;
 
@@ -62,6 +67,8 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
         }
 
         if (lit) flashing++;
+        // If the game couldn't save, it says so and he stays, to light it again another time.
+        if (saved && !over && AliveSomewhere(out bool here) && (!here || flashing >= Rounds * RoundTicks)) End();
 
         // It flickers up while he waits, then stays on.
         float target = lit ? Random.Range(0.92f, 1f) : 0.6f * waited / TicksToLight * Random.value;
@@ -81,11 +88,13 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
         }
     }
 
-    /// <summary>The symbol showing now, or -1 between flashes. It goes round for as long as he stays.</summary>
+    private int RoundTicks => key!.Count * (FlashTicks + GapTicks) + PauseTicks;
+
+    /// <summary>The symbol showing now, or -1 between flashes.</summary>
     private int Showing()
     {
-        if (key == null || flashing < 0) return -1;
-        int at = flashing % (key.Count * (FlashTicks + GapTicks) + PauseTicks);
+        if (key == null || flashing < 0 || over) return -1;
+        int at = flashing % RoundTicks;
         int place = at / (FlashTicks + GapTicks);
         return place < key.Count && at % (FlashTicks + GapTicks) < FlashTicks ? key[place] : -1;
     }
@@ -97,6 +106,33 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
         return false;
     }
 
+    /// <summary>If he dies here instead, the cycle ends as it always does, and he can come back up and light it again.</summary>
+    private bool AliveSomewhere(out bool here)
+    {
+        bool alive = here = false;
+        foreach (AbstractCreature player in room.game.Players)
+        {
+            if (player.realizedCreature is not Player { dead: false } slugcat) continue;
+            alive = true;
+            if (slugcat.room == room) here = true;
+        }
+        return alive;
+    }
+
+    private void End()
+    {
+        over = true;
+        RainWorldGame game = room.game;
+        // Something else is already taking the player away.
+        if (game.manager.upcomingProcess != null) return;
+        Plugin.Log.LogInfo("The Forebear's story ends");
+
+        HeirUnlock.OpenOnHeir = true;
+        RainWorldGame.BeatGameMode(game, true);
+        game.manager.musicPlayer?.FadeOutAllSongs(100f);
+        game.manager.RequestMainProcessSwitch(ProcessManager.ProcessID.SlugcatSelect, FadeSeconds);
+    }
+
     private void Light()
     {
         lit = true;
@@ -105,7 +141,7 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
         room.PlaySound(SoundID.SS_AI_Give_The_Mark_Boom, Lamp, 0.5f, 1.4f);
         // Whichever he lit last is the one that counts.
         Tower tower = TowerRooms.At(room.abstractRoom.name);
-        bool saved = HistoryStore.Lock(room.game, tower);
+        saved = HistoryStore.Lock(room.game, tower);
         Plugin.Log.LogInfo($"The {tower} beacon is lit. History saved: {saved}");
 
         HUD.TextPrompt? prompt = room.game.cameras[0].hud?.textPrompt;
