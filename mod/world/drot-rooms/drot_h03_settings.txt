@@ -6,8 +6,8 @@ Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0.487
 RandomItemSpearChance: 0.2
-Palette: 74101
-FadePalette: 29, 0.539, 0.539, 0.539, 0.533, 0.539, 0.533
+Palette: 74106
+FadePalette: 74107, 0.539, 0.539, 0.539, 0.533, 0.539, 0.533
 EffectColorA: 13
 EffectColorB: 8
 Effects: VoidMelt-0.06-20-20, 

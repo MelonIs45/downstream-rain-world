@@ -5,7 +5,7 @@ using Downstream.History;
 
 namespace Downstream.Futures;
 
-/// <summary>Who lives where in the Heir's time, for the parts that depend on more than which tower was climbed.</summary>
+/// <summary>Who lives where, for the parts the world files can't say: creatures of our own, and what depends on more than which tower was climbed.</summary>
 internal static class Newcomers
 {
     // Strawberry lizards took these dens over once it froze. They come from Downpour, so the world files can't name them.
@@ -13,6 +13,12 @@ internal static class Newcomers
 
     // Rimecoats came with the snow. The deeper it lies, the more of them there are.
     private const string RimecoatDen = "DMID_B01";
+
+    // Linewalkers live on the cables. Each of these rooms can be got through without gear, so an eaten rope never leaves anyone stuck.
+    // There is ground under the first, so that is where to find out what they do. By the Heir's time the west is too cold for them.
+    private static readonly string[] CableDens = { "DCAN_A02", "DCAN_B04", "DCAN_C02", "DCAN_D03" }, FallenCableDens = { "DCAN_A02", "DCAN_B02", "DCAN_D03" };
+
+    public static string[] Linewalkers(bool heir) => heir ? FallenCableDens : CableDens;
 
     public static int Rimecoats(Tower tower) => tower == Tower.East ? 2 : 1;
 
@@ -36,6 +42,12 @@ internal static class Newcomers
             {
                 Plugin.Log.LogError(e);
             }
+        }
+        if (self.game?.StoryCharacter == Slugcats.Forebear || self.game?.StoryCharacter == Slugcats.Heir)
+        {
+            int before = self.spawners.Count;
+            foreach (string room in Linewalkers(self.game.StoryCharacter == Slugcats.Heir)) AddTo(self, room, Linewalker.Type, 1);
+            if (self.spawners.Count > before) self.world.spawners = self.spawners.ToArray();
         }
         orig(self, fresh);
     }

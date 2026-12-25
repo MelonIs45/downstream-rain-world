@@ -74,6 +74,7 @@ public sealed class Plugin : BaseUnityPlugin
             FailedGates.Apply();
             Settlement.Apply();
             Rimecoat.Apply();
+            Linewalker.Apply();
             MirosTunnels.Apply();
             Newcomers.Apply();
             // After Newcomers, so that it runs before them and never mistakes one for a lizard the Forebear killed.

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using static Downstream.RoomBuilder.Parts;
 using static Downstream.RoomBuilder.Slice;
 
@@ -17,8 +18,20 @@ internal static partial class Rootdeep
 {
     public static RegionPlan Region(Layout middensGate, Layout gutterlandsGate, Layout sluiceworksGate)
     {
-        // The game's own gold shimmer, a little at the gate and a lot beyond it.
-        Look[] Glowing(string amount) => Eras("", (13, 8)).Select(look => look with { Effects = look.Effects + $"VoidMelt-{amount}-20-20, " }).ToArray();
+        // No daylight gets down here. It is dark from the way in, and darker the further down.
+        // The effect doesn't touch the water, so these are the same colours with darker water, from tools/palettes.py.
+        int Murky(int palette) => palette switch { 74101 => 74102, 29 => 74103, 13 => 74104, 14 => 74105, _ => throw new ArgumentException($"no dark water for palette {palette}") };
+        Look[] Dark(string amount) => Eras("", (13, 8)).Select(look => look with
+        {
+            Palette = Murky(look.Palette), Along = look.Along is { } along ? Murky(along) : null,
+            // The Heir's fog has a seam across the middle of the screen, which only shows in the dark.
+            Effects = Regex.Replace(look.Effects, @"Fog-[^,]*, ", "") + $"Darkness-{amount}-20-20, ",
+        }).ToArray();
+        // The game's own gold shimmer, a little at the gate and a lot beyond it. Rooms with it ignore the darkness, so their colours are dark themselves.
+        Look[] Glowing(string amount) => Dark("0").Select(look => look with
+        {
+            Palette = look.Palette + 4, Along = look.Along + 4, Effects = look.Effects.Replace("Darkness-0-", $"VoidMelt-{amount}-"),
+        }).ToArray();
         var region = new RegionPlan
         {
             Code = "DROT",
@@ -28,12 +41,12 @@ internal static partial class Rootdeep
             // The lake is named where it opens out, and the temple from the first room that is all its own.
             Named = { ("The Black Lake", new[] { "drot_g01", "drot_g02" }), ("The Buried Temple", new[] { "drot_h01", "drot_h02", "drot_h03", "drot_c01" }) },
             Style = Scenery.Roots,
-            Looks = Eras("", (13, 8)),
+            Looks = Dark("0.55"),
             Districts =
             {
-                (Scenery.BuriedLine, Eras("", (13, 8)), new[] { "drot_d01", "drot_d02", "drot_d03" }),
-                (Scenery.Lakeside, Eras("", (13, 8)), new[] { "drot_g01", "drot_g02", "drot_g03" }),
-                (Scenery.Temple, Eras("", (13, 8)), new[] { "drot_h01", "drot_h02", "drot_s02" }),
+                (Scenery.BuriedLine, Dark("0.6"), new[] { "drot_d01", "drot_d02", "drot_d03" }),
+                (Scenery.Lakeside, Dark("0.6"), new[] { "drot_g01", "drot_g02", "drot_g03" }),
+                (Scenery.Temple, Dark("0.65"), new[] { "drot_h01", "drot_h02", "drot_s02" }),
                 // The nearer the gate, the more of it.
                 (Scenery.Temple, Glowing("0.06"), new[] { "drot_h03" }),
                 (Scenery.Temple, Glowing("0.12"), new[] { "drot_c01" }),

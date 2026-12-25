@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using Downstream.Creatures;
 using RWCustom;
 using UnityEngine;
 
@@ -18,15 +20,25 @@ internal sealed class HangingRope : UpdatableAndDeletable, IClimbableVine, IDraw
 
     private readonly Vector2 top;
     private readonly bool overgrown;
-    private readonly Vector2[] pos;
-    private readonly Vector2[] lastPos;
-    private readonly Vector2[] vel;
+    private Vector2[] pos;
+    private Vector2[] lastPos;
+    private Vector2[] vel;
     private readonly float[] leafSide;
 
+    // What is left of the link at the top. The rest of the rope is whole.
+    private float firstLink = LinkLength;
+
+    /// <summary>The open tile its hook sits in.</summary>
+    public IntVector2 Tile { get; }
+
+    /// <summary>Linewalkers eat fresh rope. Centuries on, it is too tough.</summary>
+    public bool Edible => !overgrown;
+
     /// <param name="length">In tiles. One link covers one tile.</param>
-    public HangingRope(Room room, Vector2 top, int length, bool overgrown)
+    public HangingRope(Room room, IntVector2 tile, Vector2 top, int length, bool overgrown)
     {
         this.room = room;
+        Tile = tile;
         this.top = top;
         this.overgrown = overgrown;
 
@@ -81,9 +93,10 @@ internal sealed class HangingRope : UpdatableAndDeletable, IClimbableVine, IDraw
     {
         Vector2 between = pos[i] - pos[i - 1];
         float distance = between.magnitude;
-        if (distance <= LinkLength || distance < 0.01f) return;
+        float length = i == 1 ? firstLink : LinkLength;
+        if (distance <= length || distance < 0.01f) return;
 
-        Vector2 pull = between / distance * (distance - LinkLength);
+        Vector2 pull = between / distance * (distance - length);
         if (i == 1)
         {
             pos[i] -= pull;
@@ -92,6 +105,36 @@ internal sealed class HangingRope : UpdatableAndDeletable, IClimbableVine, IDraw
         pos[i] -= pull * 0.5f;
         pos[i - 1] += pull * 0.5f;
     }
+
+    /// <summary>Takes this much in at the top, along with anyone on it. In pixels.</summary>
+    /// <returns>False once there is nothing left.</returns>
+    public bool Reel(float by)
+    {
+        float before = (pos.Length - 2) * LinkLength + firstLink;
+        foreach (AbstractCreature creature in room.abstractRoom.creatures)
+            if (creature.realizedCreature is Player { vinePos: { } hold } && hold.vine == this) hold.floatPos = Dinner.After(hold.floatPos, before, by);
+
+        firstLink -= by;
+        while (firstLink <= 0f && pos.Length > 2)
+        {
+            pos = Without(pos);
+            lastPos = Without(lastPos);
+            vel = Without(vel);
+            firstLink += LinkLength;
+        }
+        if (pos.Length > 2) return true;
+        Destroy();
+        return false;
+    }
+
+    /// <summary>A shudder all the way down it, for someone who can't see what is at the top.</summary>
+    public void Shudder()
+    {
+        for (int i = 1; i < vel.Length; i++) vel[i].x += (i % 4 < 2 ? 1f : -1f) * UnityEngine.Random.Range(0.8f, 2.4f);
+    }
+
+    // The link just under the top one becomes the top one.
+    private static Vector2[] Without(Vector2[] links) => links.Where((_, i) => i != 1).ToArray();
 
     public override void Destroy()
     {
@@ -137,11 +180,13 @@ internal sealed class HangingRope : UpdatableAndDeletable, IClimbableVine, IDraw
     public void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
     {
         var mesh = (TriangleMesh)sLeaser.sprites[0];
+        int drawn = mesh.vertices.Length / 4 + 1;
         float width = overgrown ? 2.2f : 1.2f;
         Vector2 previous = top;
-        for (int i = 1; i < pos.Length; i++)
+        for (int i = 1; i < drawn; i++)
         {
-            Vector2 next = Vector2.Lerp(lastPos[i], pos[i], timeStacker);
+            // Whatever has been eaten is folded up into the end.
+            Vector2 next = i < pos.Length ? Vector2.Lerp(lastPos[i], pos[i], timeStacker) : previous;
             Vector2 side = Custom.PerpendicularVector((next - previous).normalized) * width;
             int v = (i - 1) * 4;
             mesh.MoveVertice(v, previous - side - camPos);

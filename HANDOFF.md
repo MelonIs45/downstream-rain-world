@@ -27,7 +27,18 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ### What was being worked on
 
-**The rest of the Gutterlands, last on December 24.** 31 rooms and the gate to the Rootdeep are written and drawn, but **not installed, committed or pushed**, and nobody has played them. The repairs under them are in the same state. `OUTLINE.md` has the ways through them under milestone 5b, and session 12 of the checklist is for them.
+**The linewalker, last, on December 25.** It is written, in the Canopy, installed on this PC and pushed, but nobody has played with it. What it does is in `OUTLINE.md` under milestone 11, and session 15 of the checklist is for it.
+
+- **It is a creature of our own,** not a changed lizard. `Linewalker.cs` is the breed, how the game makes one, and `Dinner`, its numbers. `LinewalkerBody.cs` moves, `LinewalkerAI.cs` decides, `LinewalkerGraphics.cs` draws and `Line.cs` is anything it can eat. It borrows the blue lizard's costs and so its routes, and nothing had to be baked again.
+- **World files can't name a new creature,** so `Futures/Newcomers.cs` puts it in its rooms: `A02`, `B04`, `C02` and `D03`, or `A02`, `B02` and `D03` for the Heir.
+- **Never give it a room that needs ropes to get through,** such as `E01`. It never leaves its room for the same reason.
+- **The game only counts creatures it knows as able to hold a slugcat,** so `Catch` sets `dangerGrasp` by hand. Without that he couldn't stab free.
+- **`walker@ROOM` in the playtest** (or `heirwalker@`, `heireastwalker@`) follows the one that lives in a room through all of it: a day's meals, the warning, the catch and throw, letting go in time, two ropes, a rock and spears. `walkerhit@ROOM` does stabbing free, a spear from afar, one of the Forebear's old ropes, and the rain. Every home in both eras has been through it, and all 13 outside tests pass.
+- **It remembers which tile its feet are on** (`standing`). Its body is a tile higher, and going by that left it stuck at the foot of poles.
+
+**The Rootdeep is less than half as bright as it was.** This was asked for on December 25, and is installed and pushed too. `Dark` in `Rootdeep.cs` sets the game's Darkness effect, more of it further down. Three things to know: the effect leaves water alone, so the region has its own palettes with dimmer water; rooms with the VoidMelt shimmer (`H03`, `C01`, `E01`) ignore it, so theirs are dark all over; and the Heir's fog is gone there, because it has a seam that shows in the dark. `tools/palettes.py` makes the palettes.
+
+**The rest of the Gutterlands, earlier on December 24.** 31 rooms and the gate to the Rootdeep are written, drawn, installed on this PC and pushed, but nobody has played them, and so are the repairs under them. `OUTLINE.md` has the ways through them under milestone 5b, and session 12 of the checklist is for them.
 
 - **They are in four files,** `GutterlandsTerraces.cs` (`D`), `GutterlandsDrains.cs` (`E`), `GutterlandsCisterns.cs` (`F`) and `GutterlandsMarsh.cs` (`G`), all part of the same class as `Gutterlands.cs`.
 - **Region names now wait for the view,** and parts of the Gutterlands and the Middens have names of their own. It was asked for: only where it adds to the reveal, not everywhere. `Named` and `Quiet` in each region's file say which, and `OUTLINE.md` lists them under "Names on the way in".
@@ -62,7 +73,7 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 - **Every danger music bank that suits is now used up.** This region has Outskirts'. A new region needs a look at what else the game has, because `sounds.ps1` wants a different one for each.
 - **The scripts are done with it.** Every room has routes and loads in the real game in every era, and all 12 tests pass. `view@` pictures show the far walls, the core with its centipedes and the Heir's fallen spans working. The third failed gate passes its tests, but nobody has seen it in the game.
 - **Ten rooms were drawn twice,** because pieces hung in the air with nothing holding them, and the mast in `E01` had a row of matching yards. Look for that before showing anyone.
-- **The linewalker, the creature planned for here, isn't started.**
+- **The linewalker, the creature planned for here,** came a day later. It is at the top of this list.
 
 **The Twin Spires, earlier on December 24.** All 18 rooms and both gates are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the west spire under milestone 6 and the east one under milestone 9, and session 9 of the checklist is for them.
 
@@ -231,7 +242,7 @@ In the game, Dev Console has:
 
 ## How it fits together
 
-- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat and letting Miros birds into the Middens, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Screens/` is when the camera moves to the next screen, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
+- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat, the linewalker and letting Miros birds into the Middens, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Screens/` is when the camera moves to the next screen, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
 - `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, by RoomBuilder or `tools/bake_rooms.py`, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
 - `tools/RoomBuilder/`: `Gutterlands.cs` and `Middens.cs` with the four files beside each, `CableCanopy.cs`, `TwinSpires.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs`, `WestWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
 

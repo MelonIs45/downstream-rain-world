@@ -6,10 +6,10 @@ Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0.436
 RandomItemSpearChance: 0.2
-Palette: 74101
-FadePalette: 29, 0.527, 0.526, 0.526, 0.526
+Palette: 74102
+FadePalette: 74103, 0.527, 0.526, 0.526, 0.526
 EffectColorA: 13
 EffectColorB: 8
-Effects: 
+Effects: Darkness-0.6-20-20, 
 PlacedObjects: DownstreamSailSeed><3810><450><, DangleFruit><250><450><0~0~2~3, DangleFruit><810><530><0~0~2~3, DangleFruit><1490><450><0~0~2~3, DangleFruit><1930><530><0~0~2~3, DangleFruit><2370><490><0~0~2~3, DangleFruit><2970><530><0~0~2~3, DangleFruit><3530><570><0~0~2~3, DangleFruit><4010><570><0~0~2~3, DangleFruit><4570><490><0~0~2~3, DangleFruit><5170><350><0~0~2~3, 
 AmbientSounds: OMNI><AM_SUB-CaveTone.ogg><830><650><0.38><1, OMNI><SO_WAT-MoreDrips.ogg><830><590><0.27><1, 

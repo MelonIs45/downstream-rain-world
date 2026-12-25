@@ -25,8 +25,15 @@ internal static class RopeStore
             PlacedRopes.In(room.game.GetStorySession.saveState)
                 .Add(new WallRope { Room = room.abstractRoom.name, X = tile.x, Y = tile.y, WallX = towardAnchor.x, WallY = towardAnchor.y });
         }
-        room.AddObject(new HangingRope(room, Anchor(room, tile, towardAnchor), length, false));
+        room.AddObject(new HangingRope(room, tile, Anchor(room, tile, towardAnchor), length, false));
         return true;
+    }
+
+    /// <summary>Forgets a rope that has been eaten. If he dies before he next sleeps, it is back.</summary>
+    public static void TakeDown(Room room, HangingRope rope)
+    {
+        if (!room.game.IsStorySession) return;
+        PlacedRopes.In(room.game.GetStorySession.saveState).Ropes.RemoveAll(r => r.IsAt(room.abstractRoom.name, rope.Tile.x, rope.Tile.y));
     }
 
     public static void HangRopesIn(Room room)
@@ -47,7 +54,7 @@ internal static class RopeStore
 
         // Skip it if the room has changed and there is no longer anything to hang from.
         if (room.GetTile(tile).Solid || !room.GetTile(tile + wall).Solid) return;
-        room.AddObject(new HangingRope(room, Anchor(room, tile, wall), LengthBelow(room, tile), overgrown));
+        room.AddObject(new HangingRope(room, tile, Anchor(room, tile, wall), LengthBelow(room, tile), overgrown));
     }
 
     private static Vector2 Anchor(Room room, IntVector2 tile, IntVector2 towardAnchor)

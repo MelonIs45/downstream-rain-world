@@ -547,7 +547,7 @@ Started in 0.9.0, before the rest of milestones 6, 7 and 8. Not tried in the gam
 - [x] The east half of the Twin Spires, with the real tower and its gate at `DEWL_E02`: 9 rooms and 21 screens, with a shelter. Built on December 24, 2026, not played yet
 - [x] The gate from the East Wall to the Cable Canopy, along the cable that caught the ring, `DEWL_C06`
 - [x] The Cable Canopy, linking the two walls: 22 rooms and 3 shelters, 57 screens in all. Built on December 24, 2026, not played yet
-- [ ] The linewalker, the creature planned for the Canopy
+- [x] The linewalker, the creature planned for the Canopy. Built on December 25, 2026, not played yet
 
 **The Cable Canopy,** `DCAN`, is what is left of the cables strung between the two iterators. It has four gates: the Gutterlands and the Middens below, and one wall at each end. Above the moorings nothing has a floor.
 
@@ -666,11 +666,13 @@ Each of these can be built and tested alone. Started in 0.11.0, before the rest 
 - [ ] Drift cell, which waits for the Crown
 - [x] Rimecoat
 - [ ] Sailback
-- [ ] Linewalker. This and the sailback wait for taller walls
+- [x] Linewalker
 
 **Cling resin** is a lump of amber with three uses. Thrown while he is in the air against a wall, it sticks him there for five seconds. Jump leaps about four tiles straight up, jump and away kicks off, and down lets go. On the ground it is only tossed. Every grip leaves a mark, and for the Heir those marks have set hard into handholds he can hang from. The 30 newest in each region are kept. It lies in `DGUT_B04`, `DGUT_A09`, `DMID_B02`, `DEWL_A02`, `DEWL_B01` and `DSLU_A03`, always on solid ground near a bare wall, with another way round.
 
 **The rimecoat** is a pale lizard, only in the Heir's cold rooms, and only with Downpour or The Watcher. It digs into flat snow until only its breath shows. Walking within about five tiles sets it off: the snow shakes for a third of a second, then it lunges. Creeping past, standing still or jumping over it is safe. After a chase it finds somewhere new to lie. One lives in `DMID_B01`, or two after an east ending.
+
+**The linewalker** is a small body on six long legs, in both eras of the Cable Canopy. It lives in one room and eats the lines there, one at a time, for 25 seconds each. It takes no notice of a slugcat beside it. If he gets on the line it is eating, it stiffens for two thirds of a second, with a rustle and wide bright eyes, and then runs along it at him. If it catches him it holds on for half a second, long enough to stab it, and throws him off, which is deadly over a drop. Letting go in time is always enough. A rope he has hung comes before anything else. It reels the rope in and the rope is gone for good, so the Heir won't have it either. With him on the rope, the whole of it shudders, and he is hauled up faster than he can climb down. A rope the Forebear left is too tough for it. Two spears kill it, and a hit from one makes it come for whoever threw it. One lives in each of `DCAN_A02`, `B04`, `C02` and `D03`, or `A02`, `B02` and `D03` for the Heir, none of which needs a rope to get through.
 
 To test:
 
@@ -679,6 +681,8 @@ To test:
 - [x] Two resins in two hands can be used one after the other
 - [x] The breath is seen in time, and being caught feels fair
 - [x] A rimecoat can be crept past, and one hit with a rock comes out
+- [ ] The linewalker is seen to be harmless until he touches its line, and why it turned on him is clear
+- [ ] Losing a rope to one is annoying but never leaves anyone stuck
 
 **Pass:** testers use or notice each one without being told what it does. Drop any that don't earn their place.
 
@@ -928,6 +932,19 @@ Use a spare slot, and go in from `DMID_C03`.
 - [ ] **161.** Past the gate, in `E01`: the fall is slow and safe, the five symbols of his key light one after another, and the sound dies away *(M7)*
 - [ ] **162.** The one waiting at the bottom gets up when the Heir comes near. Reaching him turns the screen white, then the credits play and the save shows as finished *(M7)*
 - [ ] **163.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+- [ ] **172.** It is dark everywhere, but ledges, drops and pipes can still be made out, under water too *(M7)*
+
+### Session 15: The linewalker
+Added on December 25, 2026. Use a spare slot, go up from `DGUT_B02` as the Forebear and look in `DCAN_A02`, where there is ground under it. `downstream_give rope` gives you a rope.
+
+- [ ] **164.** It walks about, climbs and eats, and does nothing to someone standing or climbing beside it *(M11)*
+- [ ] **165.** Climb the pole it is eating. The warning is seen and heard, and there is time to let go *(M11)*
+- [ ] **166.** Stay on. It catches him, and throws him off. Stabbing it while it holds him gets him free *(M11)*
+- [ ] **167.** Hang a rope in its room. It comes and eats it, and the rope is still gone after sleeping *(M11)*
+- [ ] **168.** Hang from the rope while it eats. It shudders, then goes up faster than he can climb down, and dropping off works *(M11)*
+- [ ] **169.** It sits in the way in `B04`, `C02` and `D03` often enough to matter, but waiting it out or going round always works *(M9, M11)*
+- [ ] **170.** As the Heir, the ropes the Forebear left are not eaten *(M11)*
+- [ ] **171.** `exceptionLog.txt` has no errors from Downstream *(extra)*
 
 ## Project layout
 

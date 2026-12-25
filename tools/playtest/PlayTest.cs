@@ -103,7 +103,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 
     Type T(string name) => mod.GetType("Downstream." + name, true);
@@ -352,7 +352,7 @@ sealed class PlayTest : BaseUnityPlugin
         var first = (Player)game.Players[0].realizedCreature; Vector2 start = first.mainBodyChunk.pos;
         for (int i = 0; i < 60; i++)
         {
-            if (scene.EndsWith("view")) foreach (BodyChunk chunk in first.bodyChunks) { chunk.pos = chunk.lastPos = start; chunk.vel = default; }
+            if (scene.EndsWith("view") || scene.Contains("walker")) foreach (BodyChunk chunk in first.bodyChunks) { chunk.pos = chunk.lastPos = start; chunk.vel = default; }
             yield return 0;
         }
     }
@@ -692,5 +692,180 @@ sealed class PlayTest : BaseUnityPlugin
         l.Violence(null, null, l.bodyChunks[1], null, Creature.DamageType.Blunt, 0.01f, 45f);
         yield return null;
         Say("hit: " + State(l)); Shot("hit");
+    }
+
+    object Get(object o, string name) => o.GetType().GetProperty(name, All).GetValue(o);
+    string State(Creature w) { object ai = Get2(w, "AI"), meal = Get(ai, "Meal"); return $"at {w.mainBodyChunk.pos} tile {w.abstractCreature.pos.Tile}, grip {Get(w, "Gripping")}, anger {Get(w, "Anger"):0.00}, stiff {Get(ai, "Stiff")}, at meal {Get(ai, "AtMeal")}, meal {(meal == null ? "none" : (Get2(meal, "Rope") != null ? "rope " : "pole ") + Get2(meal, "Seat"))}, goal {((ArtificialIntelligence)ai).pathFinder.GetDestination.Tile}, health {((HealthState)w.abstractCreature.state).health:0.00}, stun {w.stun}, holds {w.grasps[0]?.grabbed}"; }
+    static object Get2(object o, string name) => o.GetType().GetField(name, All).GetValue(o);
+
+    // A linewalker: it wanders and eats, leaves him alone until he is on its line, hauls in ropes, and can be hit and killed.
+    IEnumerator Walker(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room;
+        var type = new CreatureTemplate.Type("DownstreamLinewalker"); CreatureTemplate breed = StaticWorld.GetCreatureTemplate(type);
+        Say($"breed {breed.name} {breed.type}, paths {breed.PreBakedPathingIndex}, dens {string.Join(", ", game.world.spawners.OfType<World.SimpleSpawner>().Where(d => d.creatureType == type).Select(d => game.world.GetAbstractRoom(d.den).name).ToArray())}");
+        foreach (AbstractCreature c in game.world.abstractRooms.SelectMany(r => r.creatures.Concat(r.entitiesInDens.OfType<AbstractCreature>()))) if (c.creatureTemplate.type == type) Say($"living at {c.Room.name}, in den {c.InDen}, state {c.state?.GetType().Name}");
+        AbstractCreature real = room.abstractRoom.creatures.Concat(room.abstractRoom.entitiesInDens.OfType<AbstractCreature>()).First(c => c.creatureTemplate.type == type);
+        // Everything else stays home. This one comes out now.
+        real.remainInDenCounter = 5;
+        IntVector2 safe = default;
+        for (int x = 5; x < room.TileWidth - 5 && safe.x == 0; x++) for (int y = 2; y < room.TileHeight - 8; y++) if (room.GetTile(x, y - 1).Solid && Enumerable.Range(0, 4).All(i => !room.GetTile(x, y + i).Solid) && room.GetTile(x + 1, y - 1).Solid && room.GetTile(x - 1, y - 1).Solid) { safe = new IntVector2(x, y); break; }
+        void Others() { foreach (AbstractCreature c in room.abstractRoom.creatures.Concat(room.abstractRoom.entitiesInDens.OfType<AbstractCreature>()).ToArray()) if (c != real && c != p.abstractCreature) { c.remainInDenCounter = 100000; if (c.realizedCreature != null && !c.realizedCreature.dead) c.realizedCreature.Die(); } }
+        Put(p, safe.x, safe.y); Say($"he waits at {safe}");
+        for (int i = 0; i < 400 && real.realizedCreature?.room == null; i++) { Others(); yield return null; }
+        Creature w = real.realizedCreature; if (w?.room == null) { Say("NEVER CAME OUT"); yield break; }
+        game.cameras[0].followAbstractCreature = real; object ai = Get2(w, "AI");
+        Say("out: " + State(w));
+        void Heal() { p.stun = 0; p.airInLungs = 1f; }
+
+        // Its day.
+        string last = ""; int meals = 0, off = 0; bool was = false; float went = 0f; Vector2 before = w.mainBodyChunk.pos;
+        for (int i = 0; i < 3600; i++)
+        {
+            Others(); if (i % 40 == 0) { went += Vector2.Distance(before, w.mainBodyChunk.pos); before = w.mainBodyChunk.pos; }
+            bool now = (bool)Get(ai, "AtMeal"); if (now && !was) { meals++; Say($"meal {meals} after {i / 40} s: {State(w)}"); } was = now;
+            if (!(bool)Get(w, "Gripping")) off++;
+            if (i % 400 == 0) Say($"  {i / 40} s: {State(w)}");
+            if (i % 260 == 130) Shot("day" + i);
+            if (w.room != room) { Say($"LEFT THE ROOM after {i}: {w.abstractCreature.pos}, in den {real.InDen}, room {w.room?.abstractRoom.name ?? "none"}, at {w.mainBodyChunk.pos}, dead {w.dead}, goal {((ArtificialIntelligence)ai).pathFinder.GetDestination}, {last}"); yield break; } else last = $"{w.mainBodyChunk.pos} {Get2(w, "standing")} {w.enteringShortCut} {Get(w, "Gripping")}";
+            yield return null;
+        }
+        Say($"a minute and a half: {meals} meals, walked {went:0} px, falling for {off} steps");
+
+        IntVector2 Seat() => (IntVector2)Get2(Get(ai, "Meal"), "Seat");
+        for (int i = 0; i < 4000 && !(Get(ai, "Meal") != null && (bool)Get(ai, "AtMeal") && room.GetTile(Seat()).verticalBeam); i++) yield return null;
+        Say("ready: " + State(w)); if (Get(ai, "Meal") == null || !(bool)Get(ai, "AtMeal")) { Say("STUCK ON ITS WAY"); yield break; }
+        // Beside it, but not on its line.
+        IntVector2 seat = Seat(); float most = 0f;
+        for (int i = 0; i < 80; i++) { Heal(); Put(p, seat.x + (room.GetTile(seat.x + 2, seat.y).Solid ? -2 : 2), seat.y); yield return null; most = Mathf.Max(most, (float)Get(w, "Anger")); }
+        Say($"next to it for two seconds: most anger {most:0.00}");
+
+        // On its pole, a little way down.
+        int down = 8; while (!room.GetTile(seat.x, seat.y - down).verticalBeam || room.GetTile(seat.x, seat.y - down).Solid) down--;
+        Heal(); Put(p, seat.x, seat.y - down); for (int i = 0; i < 6; i++) { keys = Keys(0, i % 2 == 0 ? 1 : 0); yield return null; } keys = Keys();
+        Say($"on its line {down} tiles down: {p.bodyMode} {p.animation}, {State(w)}");
+        int caught = -1, thrown = -1; float speed = 0f; Vector2 from = default; game.cameras[0].followAbstractCreature = p.abstractCreature;
+        for (int i = 0; i < 300; i++)
+        {
+            yield return null; bool held = w.grasps[0]?.grabbed == p;
+            if (i == 14) Shot("stiff");
+            if (i % 10 == 0 && i < 120) Say($"  {i}: gap {Vector2.Distance(p.mainBodyChunk.pos, w.mainBodyChunk.pos):0}, he is {p.bodyMode} {p.animation}, {State(w)}");
+            if (held && caught < 0) { caught = i; Shot("caught"); }
+            if (caught >= 0 && !held && thrown < 0) { thrown = i; from = p.mainBodyChunk.pos; speed = p.mainBodyChunk.vel.magnitude; }
+            if (thrown >= 0 && i == thrown + 5) Shot("thrown");
+            if (thrown >= 0 && i > thrown + 60) break;
+        }
+        Say($"caught after {caught} steps, thrown after {thrown} at {speed:0.0}, went {(p.mainBodyChunk.pos - from)}, he is {(p.dead ? "dead" : "alive")}, {State(w)}");
+        if (p.dead) yield break;
+
+        // Letting go as soon as it stiffens is safe.
+        Put(p, safe.x, safe.y); Heal(); game.cameras[0].followAbstractCreature = real;
+        for (int i = 0; i < 4000 && !(Get(ai, "Meal") != null && (bool)Get(ai, "AtMeal") && room.GetTile(Seat()).verticalBeam); i++) { Others(); yield return null; }
+        seat = Seat(); down = 8; while (!room.GetTile(seat.x, seat.y - down).verticalBeam || room.GetTile(seat.x, seat.y - down).Solid) down--;
+        Heal(); Put(p, seat.x, seat.y - down); for (int i = 0; i < 6; i++) { keys = Keys(0, i % 2 == 0 ? 1 : 0); yield return null; } keys = Keys(); for (int i = 0; i < 15; i++) yield return null;
+        Say($"stiff {Get(ai, "Stiff")}, letting go"); Put(p, safe.x, safe.y); bool hurt = false;
+        for (int i = 0; i < 200; i++) { yield return null; hurt |= w.grasps[0] != null; } Say($"let go in time: caught {hurt}, {State(w)}");
+
+        // A rope of his, from a ceiling it can get to, with nobody on it.
+        MethodInfo hang = T("Gear.RopeStore").GetMethod("Hang", All); PathFinder paths = ((ArtificialIntelligence)ai).pathFinder;
+        IntVector2 hook = default; int best = 0;
+        for (int x = 3; x < room.TileWidth - 3; x++) for (int y = 12; y < room.TileHeight - 2; y++)
+        {
+            if (!room.GetTile(x, y + 1).Solid || room.GetTile(x, y).Solid || Enumerable.Range(-1, 3).Any(d => room.GetTile(x + d, y).verticalBeam) || !paths.CoordinateReachableAndGetbackable(room.GetWorldCoordinate(new IntVector2(x, y)))) continue;
+            int open = 0; while (open < 20 && !room.GetTile(x, y - open - 1).Solid) open++;
+            if (open > best) { best = open; hook = new IntVector2(x, y); }
+        }
+        object Store() => T("History.PlacedRopes").GetMethod("In", All).Invoke(null, new object[] { game.GetStorySession.saveState });
+        int Saved() => ((ICollection)Get2(Store(), "Ropes")).Count;
+        for (int turn = 0; turn < 2; turn++)
+        {
+            Say($"rope {turn + 1} at {hook}, {best} tiles free, hung {hang.Invoke(null, new object[] { room, hook, new IntVector2(0, 1) })}, {Saved()} remembered");
+            UpdatableAndDeletable rope = room.updateList.Last(u => u.GetType().Name == "HangingRope"); var vine = (IClimbableVine)rope; int links = vine.TotalPositions();
+            int i = 0; for (; i < 3000 && !(Get(ai, "Meal") != null && (bool)Get(ai, "AtMeal") && Get2(Get(ai, "Meal"), "Rope") == rope); i++) { if (i % 400 == 0) Say($"  {i / 40} s: {State(w)}"); yield return null; }
+            Say($"  reached it after {i / 40f:0.0} s with {vine.TotalPositions()} of {links} links left");
+            if (turn == 0)
+            {
+                for (i = 0; i < 3000 && !rope.slatedForDeletetion; i++) { if (i == 200) Shot("eating"); yield return null; }
+                Say($"  eaten in {i / 40f:0.0} s, {Saved()} remembered, {State(w)}");
+                continue;
+            }
+            // With him on it, near the end.
+            int link = Mathf.Min(vine.TotalPositions() - 2, 10); Vector2 at = vine.Pos(link); Heal();
+            foreach (BodyChunk c in p.bodyChunks) { c.HardSetPosition(at); c.vel = Vector2.zero; } p.graphicsModule?.Reset();
+            for (i = 0; i < 30 && p.animation != Player.AnimationIndex.VineGrab; i++) { keys = Keys(0, 1); yield return null; }
+            Say($"  he is on it: {p.animation}, {vine.TotalPositions()} links, {p.mainBodyChunk.pos.y - w.mainBodyChunk.pos.y:0} px from it"); game.cameras[0].followAbstractCreature = p.abstractCreature;
+            bool gotHim = false;
+            for (i = 0; i < 400 && !gotHim; i++)
+            {
+                // Climbing down as fast as he can doesn't help.
+                keys = Keys(0, p.animation == Player.AnimationIndex.VineGrab ? -1 : 0); yield return null; gotHim = w.grasps[0]?.grabbed == p;
+                if (i == 60) Shot("hauling"); if (i % 20 == 0) Say($"    {i}: {p.animation}, gap {Vector2.Distance(p.mainBodyChunk.pos, w.mainBodyChunk.pos):0}, links {vine.TotalPositions()}, {State(w)}");
+            }
+            Say($"  hauled in: {gotHim} after {i} steps"); keys = Keys();
+            for (i = 0; i < 80; i++) { yield return null; if (i == 34) Shot("off"); }
+            Say($"  he is {(p.dead ? "dead" : "alive")}");
+        }
+        if (p.dead) yield break;
+
+        // A rock, then spears.
+        Put(p, safe.x, safe.y); Heal(); game.cameras[0].followAbstractCreature = real; for (int i = 0; i < 100; i++) yield return null;
+        w.Violence(null, new Vector2(4f, 0f), w.mainBodyChunk, null, Creature.DamageType.Blunt, 0.01f, 45f); yield return null; Say("rock: " + State(w)); for (int i = 0; i < 50; i++) yield return null; Say("then: " + State(w));
+        for (int hit = 1; hit < 5 && !w.dead; hit++) { w.Violence(null, new Vector2(4f, 0f), w.mainBodyChunk, null, Creature.DamageType.Stab, 1f, 20f); yield return null; Say($"spear {hit}: dead {w.dead}, {State(w)}"); for (int i = 0; i < 40; i++) yield return null; }
+        for (int i = 0; i < 60; i++) yield return null; Shot("dead"); Say($"at rest at {w.mainBodyChunk.pos}, room {w.room?.abstractRoom.name ?? "none"}");
+    }
+
+    // What the other scene leaves out: stabbing free, hitting it from afar, a rope too old to eat, and the rain.
+    IEnumerator WalkerHit(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room; var type = new CreatureTemplate.Type("DownstreamLinewalker");
+        AbstractCreature real = room.abstractRoom.creatures.Concat(room.abstractRoom.entitiesInDens.OfType<AbstractCreature>()).First(c => c.creatureTemplate.type == type); real.remainInDenCounter = 5;
+        void Others() { foreach (AbstractCreature c in room.abstractRoom.creatures.Concat(room.abstractRoom.entitiesInDens.OfType<AbstractCreature>()).ToArray()) if (c != real && c != p.abstractCreature) { c.remainInDenCounter = 100000; if (c.realizedCreature != null && !c.realizedCreature.dead) c.realizedCreature.Die(); } }
+        IntVector2 safe = p.abstractCreature.pos.Tile;
+        for (int i = 0; i < 400 && real.realizedCreature?.room == null; i++) { Others(); yield return null; }
+        Creature w = real.realizedCreature; object ai = Get2(w, "AI"); PathFinder paths = ((ArtificialIntelligence)ai).pathFinder; game.cameras[0].followAbstractCreature = real;
+        IntVector2 Seat() => (IntVector2)Get2(Get(ai, "Meal"), "Seat"); bool Ready2() => Get(ai, "Meal") != null && (bool)Get(ai, "AtMeal") && room.GetTile(Seat()).verticalBeam;
+
+        // The Forebear's old rope, over somewhere it can reach.
+        for (int i = 0; i < 400; i++) { Others(); yield return null; }
+        IntVector2 hook = default; for (int x = 3; x < room.TileWidth - 3 && hook.x == 0; x++) for (int y = 12; y < room.TileHeight - 2; y++) if (room.GetTile(x, y + 1).Solid && Enumerable.Range(0, 8).All(d => !room.GetTile(x, y - d).Solid) && paths.CoordinateReachableAndGetbackable(room.GetWorldCoordinate(new IntVector2(x, y)))) { hook = new IntVector2(x, y); break; }
+        if (hook.x == 0) { Say("NOWHERE TO HANG IT"); yield break; }
+        var old = (UpdatableAndDeletable)Activator.CreateInstance(T("Gear.HangingRope"), All, null, new object[] { room, hook, room.MiddleOfTile(hook) + new Vector2(0f, 10f), 8, true }, null); room.AddObject(old);
+        bool went = false; for (int i = 0; i < 1500; i++) { Others(); yield return null; went |= Get(ai, "Meal") is object m && Get2(m, "Rope") != null; } Say($"old rope at {hook}: went for it {went}, gone {old.slatedForDeletetion}");
+
+        for (int i = 0; i < 4000 && !Ready2(); i++) { Others(); yield return null; }
+        IntVector2 seat = Seat(); int down = 8; while (!room.GetTile(seat.x, seat.y - down).verticalBeam || room.GetTile(seat.x, seat.y - down).Solid) down--;
+        Put(p, seat.x, seat.y - down); PhysicalObject spear = Arm(p); for (int i = 0; i < 6; i++) { keys = Keys(0, i % 2 == 0 ? 1 : 0); yield return null; } keys = Keys();
+        Say($"on the line with {p.grasps[0]?.grabbed}, {State(w)}"); int held = 0; float health = ((HealthState)real.state).health;
+        for (int i = 0; i < 200; i++)
+        {
+            bool caught = w.grasps[0]?.grabbed == p; if (caught) held++;
+            keys = Keys(thrw: held > 5 && held % 4 < 2); yield return null;
+            if (held > 0 && w.grasps[0] == null) { Say($"free after {held} steps, danger {p.dangerGrasp != null}, stun {p.stun}, health {health:0.00} to {((HealthState)real.state).health:0.00}, {State(w)}"); break; }
+        }
+        keys = Keys(); if (held == 0) Say("NEVER CAUGHT HIM"); if (w.dead) { Say("DEAD ALREADY"); yield break; }
+
+        // From five tiles off, and then he waits somewhere it can get to.
+        Put(p, safe.x, safe.y); ((HealthState)real.state).health = 1f; for (int i = 0; i < 4000 && !(Ready2() && !(bool)Get(ai, "Angry") && w.Consious); i++) { p.stun = 0; Others(); yield return null; }
+        seat = Seat(); int side = Enumerable.Range(1, 5).All(d => !room.GetTile(seat.x + d, seat.y).Solid) ? 1 : -1; int off = 5; while (off > 1 && Enumerable.Range(1, off).Any(d => room.GetTile(seat.x + d * side, seat.y).Solid)) off--;
+        if (p.grasps[0] == null) Arm(p); Say($"throwing {p.grasps[0]?.grabbed} from {off} tiles, side {side}: {State(w)}");
+        for (int i = 0; i < 12; i++) { p.bodyChunks[0].HardSetPosition(w.mainBodyChunk.pos + new Vector2(side * off * 20f, 0f)); p.bodyChunks[1].HardSetPosition(p.bodyChunks[0].pos - new Vector2(0f, 16f)); foreach (var c in p.bodyChunks) c.vel = default; keys = Keys(-side, 0, thrw: i > 7); yield return null; }
+        keys = Keys(); Put(p, safe.x, safe.y); bool angry = false; float near = 9999f, far = Vector2.Distance(p.mainBodyChunk.pos, w.mainBodyChunk.pos);
+        for (int i = 0; i < 400; i++) { yield return null; angry |= (bool)Get(ai, "Angry"); near = Mathf.Min(near, Vector2.Distance(p.mainBodyChunk.pos, w.mainBodyChunk.pos)); if (i == 5) Say("hit: " + State(w)); }
+        Say($"came for him {angry}, from {far:0} to {near:0} px, {State(w)}"); if (w.dead) yield break;
+
+        // Home for the rain.
+        for (int i = 0; i < 200; i++) { p.stun = 0; yield return null; }
+        game.world.rainCycle.timer = game.world.rainCycle.cycleLength - 900; Put(p, safe.x, safe.y); int took = 0;
+        for (; took < 2400 && !real.InDen; took++) { yield return null; if (took % 400 == 0 && w.room != null) Say($"  {took / 40} s: {State(w)}"); }
+        Say($"rain: in den {real.InDen} at {real.Room.name} after {took / 40} s");
+    }
+
+    PhysicalObject Arm(Player p)
+    {
+        var made = new AbstractSpear(p.room.world, null, p.abstractCreature.pos, p.room.game.GetNewID(), false);
+        p.room.abstractRoom.AddEntity(made); made.RealizeInRoom(); made.realizedObject.firstChunk.HardSetPosition(p.mainBodyChunk.pos); p.SlugcatGrab(made.realizedObject, 0);
+        return made.realizedObject;
     }
 }

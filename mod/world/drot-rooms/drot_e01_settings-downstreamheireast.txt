@@ -6,10 +6,10 @@ Clouds: 0.2
 Grime: 0.4
 RandomItemDensity: 0
 RandomItemSpearChance: 0.2
-Palette: 14
+Palette: 74109
 FadePalette: 22, 0.15, 0.5, 0.72, 0.86, 0.72
 EffectColorA: 13
 EffectColorB: 8
-Effects: Fog-0.35-20-20, VoidMelt-0.4-20-20, 
+Effects: VoidMelt-0.4-20-20, 
 PlacedObjects: DownstreamLastSymbol><770><2770><, DownstreamLastSymbol><670><2050><, DownstreamLastSymbol><770><1730><, DownstreamLastSymbol><710><1210><, DownstreamLastSymbol><650><650><, DownstreamEnding><941><181><138~98, 
 AmbientSounds: OMNI><AM_SUB-MysticCave1.ogg><830><650><0.32><1, OMNI><AM_ENV-LightWind.ogg><830><590><0.3><1, 
