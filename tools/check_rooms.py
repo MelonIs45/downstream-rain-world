@@ -160,12 +160,15 @@ def check(path):
                     if climb(x, y): return 0
                     y -= 1; far += 1
                 return far
+            # Where screens overlap, as the game's own do, there are always 8 tiles in view past the place it moves on. So only the side of a screen with no overlap matters.
+            across = sorted({int(c.split(",")[0]) for c in cameras if c})
+            edges = [68 * i for i in range(1, width // 68)] if any(b - a > 1200 for a, b in zip(across, across[1:])) else []
             hidden = set()
             for edge in range(38, height, 38):
                 for x in range(width):
                     crawl = not free(x-1, edge) and not free(x+1, edge)
                     if free(x, edge) and free(x, edge-1) and at(x, edge)[0] != "3" and not crawl and fall(x, edge-1) > 6: hidden.add((x, edge))
-            for edge in range(68, width, 68):
+            for edge in edges:
                 for near, step in ((edge-1, 1), (edge, -1)):
                     for y in range(1, height):
                         if not free(near, y) or (free(near, y-1) and at(near, y-1)[0] != "3"): continue
@@ -174,7 +177,7 @@ def check(path):
                             if not free(x, y): break
                             if fall(x, y) - 1 > 6: hidden.add((x, y))
             # A hole in the ground just past the side of a screen can't be seen from it, so people walk on without knowing it is there.
-            for edge in range(68, width, 68):
+            for edge in edges:
                 for x in range(edge - 5, edge + 5):
                     for y in range(2, height - 1):
                         if free(x, y) and free(x, y-1) and all(free(x+i, y+1) and not free(x+i, y) and not free(x+i, y-1) for i in (-1, 1)): problems.append(f"{name}: the hole at {x},{y} is just out of sight of the screen beside it")

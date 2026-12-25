@@ -4,11 +4,11 @@ RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
-RandomItemDensity: 0.436
+RandomItemDensity: 0.471
 RandomItemSpearChance: 0.2
 Palette: 29
 EffectColorA: 5
 EffectColorB: 3
 Effects: Fog-0.2-20-20, 
-PlacedObjects: DownstreamSailSeed><1770><290><, DownstreamUpdraft><1921><221><158~398, DownstreamTetherSpool><2250><430><, DangleFruit><170><290><0~0~2~3, DangleFruit><2210><350><0~0~2~3, DangleFruit><2490><650><0~0~2~3, DangleFruit><2530><310><0~0~2~3, 
+PlacedObjects: DownstreamSailSeed><1510><290><, DownstreamUpdraft><1661><221><158~398, DownstreamTetherSpool><1990><430><, DangleFruit><170><290><0~0~2~3, DangleFruit><1950><350><0~0~2~3, DangleFruit><2150><650><0~0~2~3, DangleFruit><2190><310><0~0~2~3, 
 AmbientSounds: OMNI><AM_WIN-NiceWnd.ogg><830><650><0.42><1, OMNI><AM_ENV-LightWind.ogg><830><590><0.36><1, 

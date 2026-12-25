@@ -34,10 +34,10 @@ internal static partial class Middens
     /// <summary>Terraces: they have dug down in steps, and at the bottom is something too big to lift out.</summary>
     private static Layout E01()
     {
-        Layout room = Land("dmid_e01", 2, 2, (0, 70), (3, 70), (4, 57), (17, 57), (18, 47), (31, 47), (32, 37), (41, 36), (42, 25), (50, 24), (54, 11), (84, 11), (96, 21), (110, 24), (111, 35), (121, 37), (122, 49), (131, 50), (132, 64), (135, 64));
+        Layout room = Land("dmid_e01", 2, 2, (0, 70), (3, 70), (4, 57), (17, 57), (18, 47), (31, 47), (32, 40), (41, 39), (42, 25), (50, 24), (54, 11), (84, 11), (96, 21), (110, 24), (111, 35), (121, 37), (122, 49), (131, 50), (132, 64), (135, 64));
         // Each step has a different way up it: a ladder, a tunnel behind the face, props, and a road.
         CableCanopy.Rope(room, 19, 47, 60);
-        room.Way(3, (30, 43), (24, 42), (26, 37), (33, 37)).Tunnel(24, 44, 24, 46).Platform(24, 24, 46);
+        room.Way(3, (30, 43), (24, 43), (26, 40), (33, 40)).Tunnel(24, 44, 24, 46).Platform(24, 24, 46);
         Pole(room, 24, 42, 48);
         Scaffold(room, new[] { 44, 49 }, 26, 29, 34);
         CableCanopy.Rope(room, 42, 25, 40);
@@ -52,6 +52,16 @@ internal static partial class Middens
         CableCanopy.Rope(room, 64, 12, 21);
         CableCanopy.Rope(room, 72, 12, 21);
         CableCanopy.Rope(room, 83, 12, 27);
+        // The crane that did the lifting, astride the road. The last load never came down. Its mast is smooth, so the top is only for someone with a rope.
+        Iron(room, () =>
+        {
+            room.Block(103, 31, 106, 60).Block(101, 31, 108, 32).Block(61, 61, 114, 62).Block(110, 57, 114, 60).Block(103, 63, 106, 66);
+            for (int i = 0; i < 8; i++) room.Block(95 + i, 53 + i, 96 + i, 53 + i);
+            room.Block(64, 47, 73, 55).Block(65, 46, 72, 46).Carve(66, 49, 71, 54).Carve(67, 55, 70, 55);
+        });
+        Pole(room, 68, 49, 60);
+        CableCanopy.Rope(room, 102, 23, 30);
+        CableCanopy.Rope(room, 107, 24, 30);
         // The hole they gave up on, under the road.
         room.Way(4, (96, 14), (108, 13)).Way(2, (86, 12), (96, 14)).Way(2, (108, 14), (114, 20), (113, 34));
         Pole(room, 113, 21, 37);
@@ -61,7 +71,7 @@ internal static partial class Middens
         Drop(room, "DMID_E08", 58, 11);
         Drop(room, "DMID_A02", 82, 11);
         Den(room, 102, 13, 0, -1);
-        Spear(room, 36, 38);
+        Spear(room, 36, 41);
         Spear(room, 104, 14);
         Gear(room, "TetherSpool", 106, 14);
         room.Fruit((99, 15), (105, 15), (66, 19), (70, 19), (25, 43));

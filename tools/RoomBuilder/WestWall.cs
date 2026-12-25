@@ -255,6 +255,8 @@ internal static class WestWall
         // Up the outside: past the end of the first shelf by one rope, and past the end of the second by another.
         room.Ledge(44, 27, 65, 28).Ledge(50, 45, 70, 46);
         room.Block(46, 64, 70, 75);
+        // The end of the ledge above, which stops over nothing.
+        room.Block(4, 66, 25, 75).Block(8, 61, 19, 65).Block(12, 58, 16, 60).Block(26, 71, 34, 75);
         Chute(room, "DWWL_C02", 58, 64, 47);
         // Behind the panels.
         room.Carve(71, 8, 123, 13).Block(88, 8, 92, 9).Block(108, 12, 112, 13);
@@ -401,6 +403,9 @@ internal static class WestWall
         // The gantry, with what it was hung from, and the tower at its far end.
         room.Block(0, 66, 11, 92).Block(12, 77, 80, 78).Block(26, 74, 33, 76).Block(48, 75, 53, 76);
         room.Carve(4, 79, 11, 84);
+        // Its tower goes all the way down.
+        room.Block(0, 0, 7, 65).Block(8, 44, 10, 65).Block(8, 14, 9, 22);
+        EastWall.Remains(room, 18, 29, 30);
         room.Block(68, 90, 80, 113).Block(56, 97, 67, 113).Block(46, 105, 55, 113);
         Pole(room, 30, 79, 91);
         Pole(room, 50, 79, 89);
@@ -561,6 +566,9 @@ internal static class WestWall
         foreach ((int bottom, int top) in new[] { (8, 22), (27, 38), (43, 61) }) Panel(room, 54, bottom, 64, top);
         room.Ledge(32, 25, 57, 26).Ledge(44, 41, 64, 42);
         room.Block(36, 62, 64, 75);
+        // The underside of the cloud ledges, and one block still held by its cables.
+        room.Block(0, 64, 17, 75).Block(0, 58, 9, 63).Block(18, 70, 26, 75);
+        EastWall.Remains(room, 20, 31, 34);
         Chute(room, "DWWL_D02", 51, 62, 43);
         room.Carve(65, 8, 108, 13).Block(76, 12, 80, 13).Block(84, 8, 87, 8);
         room.Way(5, (102, 9), (112, 17), (100, 27), (86, 34), (76, 43), (90, 50), (110, 51), (129, 54)).Carve(65, 43, 78, 47);
@@ -672,6 +680,9 @@ internal static class WestWall
         Open(room, 45, 0, 62, 3);
         // What still hangs from above, and one pillar under it.
         room.Block(38, 50, 66, 75).Block(44, 46, 58, 49).Block(47, 20, 57, 33);
+        room.Block(0, 66, 16, 75).Block(0, 60, 8, 65).Block(17, 71, 23, 75);
+        EastWall.Remains(room, 4, 15, 40);
+        EastWall.Remains(room, 20, 26, 27);
         room.Ledge(86, 29, 100, 30).Ledge(90, 47, 100, 48).Block(94, 62, 100, 64);
         Pole(room, 45, 16, 35);
         Pole(room, 59, 16, 35);

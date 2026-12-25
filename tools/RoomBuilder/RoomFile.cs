@@ -32,7 +32,7 @@ internal static class RoomFile
             room.Name.ToUpperInvariant(),
             size,
             "-4.0000*8.0000|0|0",
-            string.Join("|", room.Cameras.Select(c => $"{c.X},{c.Y}")),
+            string.Join("|", room.Views.Select(c => $"{c.X},{c.Y}")),
             room.OpenBorder ? "Border: Passable" : "Border: Solid",
             items,
             "", "", "",
@@ -56,7 +56,7 @@ internal static class RoomFile
             "RandomItemSpearChance: 0.2",
             $"Palette: {look.Palette}",
             // One amount for each screen.
-            room.Dusk is { } dusk ? $"FadePalette: 22{string.Concat(dusk.Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : look.Along is { } end ? $"FadePalette: {end}{string.Concat((look.Blend is { } blend ? room.Cameras.Select(_ => (double)blend) : room.Progress).Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : "",
+            room.Dusk is { } dusk ? $"FadePalette: 22{string.Concat(dusk.Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : look.Along is { } end ? $"FadePalette: {end}{string.Concat((look.Blend is { } blend ? room.Views.Select(_ => (double)blend) : room.Progress).Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : "",
             look.PlantColours is { } colours ? $"EffectColorA: {colours.A}\r\nEffectColorB: {colours.B}" : "",
             $"Effects: {look.Effects}",
             $"PlacedObjects: {string.Concat(Placed(room, look).Select(p => p + ", "))}",

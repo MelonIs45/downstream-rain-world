@@ -4,12 +4,12 @@ RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
-RandomItemDensity: 0.455
+RandomItemDensity: 0.498
 RandomItemSpearChance: 0.2
 Palette: 74102
 FadePalette: 74103, 0.53, 0.53, 0.525, 0.524
 EffectColorA: 13
 EffectColorB: 8
 Effects: Darkness-0.55-20-20, 
-PlacedObjects: DownstreamTetherSpool><490><430><, DownstreamClingResin><1930><490><, DangleFruit><1090><1250><0~0~2~3, DangleFruit><1610><1270><0~0~2~3, DangleFruit><330><1090><0~0~2~3, DangleFruit><570><1070><0~0~2~3, DangleFruit><2130><1090><0~0~2~3, DangleFruit><2410><1090><0~0~2~3, DangleFruit><1050><930><0~0~2~3, DangleFruit><2010><630><0~0~2~3, DangleFruit><490><570><0~0~2~3, DangleFruit><1090><310><0~0~2~3, DangleFruit><1690><310><0~0~2~3, DangleFruit><2530><350><0~0~2~3, 
+PlacedObjects: DownstreamTetherSpool><450><430><, DownstreamClingResin><1690><490><, DangleFruit><1010><1250><0~0~2~3, DangleFruit><1530><1270><0~0~2~3, DangleFruit><290><1090><0~0~2~3, DangleFruit><530><1070><0~0~2~3, DangleFruit><1850><1090><0~0~2~3, DangleFruit><2130><1090><0~0~2~3, DangleFruit><970><930><0~0~2~3, DangleFruit><1730><630><0~0~2~3, DangleFruit><450><570><0~0~2~3, DangleFruit><1010><310><0~0~2~3, DangleFruit><1610><310><0~0~2~3, DangleFruit><2250><350><0~0~2~3, 
 AmbientSounds: OMNI><AM_SUB-BlankState.ogg><830><650><0.42><1, OMNI><AM_SUB-MysticCave2.ogg><830><590><0.27><1, 

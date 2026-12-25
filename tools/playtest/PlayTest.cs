@@ -19,6 +19,7 @@ sealed class PlayTest : BaseUnityPlugin
 {
     const BindingFlags All = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     static string scene, output, startRoom;
+    static string[] rooms;
     static SlugcatStats.Name who;
     static Player.InputPackage keys;
     static IEnumerator script;
@@ -30,7 +31,8 @@ sealed class PlayTest : BaseUnityPlugin
         scene = Environment.GetEnvironmentVariable("PLAYTEST");
         output = Environment.GetEnvironmentVariable("PLAYTEST_OUT");
         if (string.IsNullOrEmpty(scene)) return;
-        startRoom = Environment.GetEnvironmentVariable("PLAYTEST_ROOM") ?? (scene == "forebear" ? "DGUT_A09" : "DMID_B01");
+        rooms = (Environment.GetEnvironmentVariable("PLAYTEST_ROOM") ?? (scene == "forebear" ? "DGUT_A09" : "DMID_B01")).Split('+');
+        startRoom = rooms[0];
         Application.runInBackground = true;
         On.RainWorld.Start += RainWorld_Start;
     }
@@ -492,32 +494,59 @@ sealed class PlayTest : BaseUnityPlugin
     {
         if (scene.StartsWith("old")) { var regions = (string[])T("Screens.ScreenSwitch").GetField("Regions", All).GetValue(null); for (int i = 0; i < regions.Length; i++) regions[i] = "-"; }
         foreach (int _ in Ready(game)) yield return null;
-        var p = (Player)game.Players[0].realizedCreature; Room room = p.room; RoomCamera camera = game.cameras[0];
+        var p = (Player)game.Players[0].realizedCreature; RoomCamera camera = game.cameras[0];
         void Hold(Vector2 at) { foreach (BodyChunk chunk in p.bodyChunks) { chunk.pos = chunk.lastPos = at; chunk.vel = default; } }
-        Say($"{room.abstractRoom.name}: {room.cameraPositions.Length} screens, picture {camera.sSize.x} wide");
-        for (int a = 0; a < room.cameraPositions.Length; a++)
-            for (int b = 0; b < room.cameraPositions.Length; b++)
+        foreach (string name in rooms)
+        {
+            // The first is where the game starts. The rest have to be loaded, and he is moved there by hand.
+            AbstractRoom next = game.world.GetAbstractRoom(name);
+            if (next == null) { Say($"LATE  {name} is not in {game.world.name}"); continue; }
+            game.world.ActivateRoom(next);
+            for (int i = 0; i < 4000 && !next.realizedRoom.ReadyForPlayer; i++) yield return null;
+            Room room = next.realizedRoom;
+            if (!room.ReadyForPlayer) { Say($"LATE  {name} never loaded"); continue; }
+            if (p.room != room)
             {
-                Vector2 step = room.cameraPositions[b] - room.cameraPositions[a];
-                bool across = Mathf.Abs(step.x) > 700f && Mathf.Abs(step.y) < 100f, up = Mathf.Abs(step.y) > 500f && Mathf.Abs(step.x) < 100f;
-                if (!across && !up) continue;
-                Vector2 middle = room.cameraPositions[a] + new Vector2(700f, 402f), way = across ? new Vector2(Mathf.Sign(step.x), 0f) : new Vector2(0f, Mathf.Sign(step.y));
-                float edge = across ? camera.sSize.x / 2f : 384f;
-                foreach (float past in new[] { -30f, 12f })
-                {
-                    keys = Keys();
-                    int settle = 0; for (; settle < 900 && (settle < 60 || camera.currentCameraPosition != a); settle++) { Hold(middle); camera.followCreatureInputForward = default; yield return null; }
-                    camera.followCreatureInputForward = -way * 20f; keys = Keys((int)-way.x, (int)-way.y);
-                    int followed = -1, changes = 0, last = a;
-                    for (int i = 0; i < 400; i++)
-                    {
-                        Hold(middle + way * (edge + past)); yield return null;
-                        if (camera.currentCameraPosition != last) { changes++; last = camera.currentCameraPosition; if (last == b && followed < 0) followed = i; }
-                    }
-                    Say($"{(past < 0 ? "ok " : followed >= 0 && followed < 20 && changes == 1 ? "ok " : "LATE")} screen {a + 1} to {b + 1}, {Mathf.Abs(past)} px {(past < 0 ? "before" : "past")} the edge: {(followed < 0 ? "never followed" : $"followed after {followed} ticks")}, {changes} changes");
-                    if (past < 0 && changes > 0) Say("LATE  it changed while the player was still on screen");
-                }
+                p.room?.RemoveObject(p);
+                p.abstractCreature.Move(new WorldCoordinate(next.index, 15, 25, -1));
+                p.PlaceInRoom(room);
+                camera.MoveCamera(room, 0);
+                for (int i = 0; i < 2000 && camera.room != room; i++) { Hold(room.cameraPositions[0] + new Vector2(700f, 402f)); yield return null; }
+                if (camera.room != room) { Say($"LATE  the picture never reached {name}"); continue; }
             }
+            Say($"{room.abstractRoom.name}: {room.cameraPositions.Length} screens, picture {camera.sSize.x} wide"); for (int i = 0; i < 60; i++) { Hold(room.cameraPositions[0] + new Vector2(700f, 402f)); yield return null; }
+            for (int a = 0; a < room.cameraPositions.Length; a++)
+                for (int b = 0; b < room.cameraPositions.Length; b++)
+                {
+                    // The next screen each way, and whichever one of the next row is over or under the middle of this one.
+                    Vector2 step = room.cameraPositions[b] - room.cameraPositions[a];
+                    bool row = Mathf.Abs(step.y) < 100f, floor = Mathf.Abs(step.y) is > 500f and < 1000f;
+                    bool across = row && step.x != 0f && !room.cameraPositions.Any(c => Mathf.Abs(c.y - room.cameraPositions[a].y) < 100f && (c.x - room.cameraPositions[a].x) * step.x > 0f && Mathf.Abs(c.x - room.cameraPositions[a].x) < Mathf.Abs(step.x));
+                    bool up = floor && Mathf.Abs(step.x) < 512f && !room.cameraPositions.Any(c => Mathf.Abs(c.y - room.cameraPositions[b].y) < 100f && Mathf.Abs(c.x - room.cameraPositions[a].x) < Mathf.Abs(step.x));
+                    if (!across && !up) continue;
+                    Vector2 middle = room.cameraPositions[a] + new Vector2(700f, 402f), way = across ? new Vector2(Mathf.Sign(step.x), 0f) : new Vector2(0f, Mathf.Sign(step.y));
+                    // Sideways the game counts only the middle 1024 pixels as on screen.
+                    float edge = across ? (Mathf.Abs(step.x) > 1024f ? camera.sSize.x / 2f : 512f) : 384f;
+                    foreach (float past in new[] { -30f, 12f })
+                    {
+                        keys = Keys();
+                        // Not the exact middle: the game passes over a screen that is no distance away. And it stays on an overlapping one for as long as it shows him, so start on the right one.
+                        if (camera.currentCameraPosition != a) camera.MoveCamera(a);
+                        int settle = 0; for (; settle < 900 && (settle < 20 || camera.currentCameraPosition != a); settle++) { Hold(middle + new Vector2(3f, 3f)); camera.followCreatureInputForward = default; yield return null; }
+                        if (camera.currentCameraPosition != a) Say($"LOST  never settled on screen {a + 1}");
+                        int push = across ? 1 : -1; camera.followCreatureInputForward = way * 20f * push; keys = Keys((int)way.x * push, (int)way.y * push);
+                        int followed = -1, changes = 0, last = a;
+                        for (int i = 0; i < 60; i++)
+                        {
+                            Hold(middle + way * (edge + past)); yield return null;
+                            if (camera.currentCameraPosition != last) { changes++; last = camera.currentCameraPosition; if (last == b && followed < 0) followed = i; }
+                        }
+                        Say($"{(past < 0 ? "ok " : followed >= 0 && followed < 20 && changes == 1 ? "ok " : "LATE")} screen {a + 1} to {b + 1}, {Mathf.Abs(past)} px {(past < 0 ? "before" : "past")} the {(across ? "place, " + (camera.sSize.x / 2f - edge) + " px from the edge" : "edge")}: {(followed < 0 ? "never followed" : $"followed after {followed} ticks")}, {changes} changes");
+                        if (past < 0 && changes > 0) Say("EARLY  it changed too soon");
+                        if (past > 0 && Mathf.Abs((middle + way * (edge + past)).x - room.cameraPositions[b].x - 700f) > camera.sSize.x / 2f - 100f) Say("HIDDEN  he is off the new screen, or nearly");
+                    }
+                }
+        }
     }
 
     // How the cycle timer is drawn in this room.

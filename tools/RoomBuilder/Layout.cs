@@ -21,25 +21,52 @@ internal sealed class Pipe
 internal sealed class Layout
 {
     public readonly string Name;
-    public readonly int Width;
+    public int Width { get; private set; }
     public readonly int Height;
-    public readonly bool[,] Solid;
-    public readonly bool[,] VerticalPole;
-    public readonly bool[,] HorizontalPole;
+    public bool[,] Solid { get; private set; }
+    public bool[,] VerticalPole { get; private set; }
+    public bool[,] HorizontalPole { get; private set; }
     /// <summary>Thin floors that can be jumped up through, and dropped through by holding down.</summary>
-    public readonly bool[,] Thin;
+    public bool[,] Thin { get; private set; }
     /// <summary>Open tiles cut in half by a ramp. The game works out which way each one faces from the solid tiles beside it.</summary>
-    public readonly bool[,] Slope;
+    public bool[,] Slope { get; private set; }
     /// <summary>A back wall behind open tiles, which slugcats can't use but which shows in the art.</summary>
-    public readonly bool[,] Backing;
+    public bool[,] Backing { get; private set; }
     /// <summary>Solid tiles that are part of a cable, and so are drawn as one.</summary>
-    public readonly bool[,] Cable;
+    public bool[,] Cable { get; private set; }
     /// <summary>What can be seen far off through open sky. Only for looks.</summary>
-    public readonly bool[,] Distant;
+    public bool[,] Distant { get; private set; }
     /// <summary>Where running water starts. It falls from there to whatever is below.</summary>
     public readonly HashSet<(int X, int Y)> Falls = new();
     public readonly List<Pipe> Pipes = new();
+    /// <summary>One for each whole picture's width of the room, side by side. Lights and loose things are shared out between these.</summary>
     public readonly List<(int X, int Y)> Cameras = new();
+    /// <summary>
+    /// The screens the game really gets. It moves on 171 pixels before the side of a screen, so neighbours have to overlap by twice that or more, as its own do.
+    /// Each row keeps its ends, and the ones between are spread evenly.
+    /// </summary>
+    public List<(int X, int Y)> Views
+    {
+        get
+        {
+            // Its own rooms have them 1020 apart, and it looks for the player in the middle 1024 pixels.
+            const int Apart = 1020, Tile = 20;
+            var views = new List<(int X, int Y)>();
+            int[][]? framed = Framing.Of(Name);
+            int number = 0;
+            foreach (var row in Cameras.GroupBy(c => c.Y).OrderBy(r => r.Key))
+            {
+                if (framed != null)
+                {
+                    foreach (int x in framed[number++]) views.Add((x, row.Key));
+                    continue;
+                }
+                int left = row.Min(c => c.X), width = row.Max(c => c.X) - left, steps = (width + Apart - 1) / Apart;
+                for (int i = 0; i <= steps; i++) views.Add((left + (steps == 0 ? 0 : (int)Math.Round(width * i / (double)(steps * Tile)) * Tile), row.Key));
+            }
+            return views;
+        }
+    }
     /// <summary>How far each screen is from the start of the journey (0) to the foot of the wall (1). Journey works these out.</summary>
     public readonly List<double> Progress = new();
     public readonly List<(int X, int Y)> Spears = new();
@@ -227,15 +254,17 @@ internal sealed class Layout
     {
         foreach (int up in new[] { 1, -1 })
             for (int x = 1; x < Width - 1; x++)
-                for (int y = 1; y < Height - 1; y++)
-                {
-                    if (!IsOpen(x, y) || !Solid[x, y - up] || Solid[x, y + up] || VerticalPole[x, y] || HorizontalPole[x, y] || Used.Contains((x, y))) continue;
-                    bool left = Solid[x - 1, y], right = Solid[x + 1, y];
-                    int side = left ? -1 : 1;
-                    if (left == right || Solid[x + side, y + up]) continue;
-                    if (TouchesPipe(x, y)) continue;
-                    Slope[x, y] = true;
-                }
+                for (int y = 1; y < Height - 1; y++) TrySmooth(x, y, up);
+    }
+
+    private void TrySmooth(int x, int y, int up)
+    {
+        if (!IsOpen(x, y) || !Solid[x, y - up] || Solid[x, y + up] || VerticalPole[x, y] || HorizontalPole[x, y] || Used.Contains((x, y))) return;
+        bool left = Solid[x - 1, y], right = Solid[x + 1, y];
+        int side = left ? -1 : 1;
+        if (left == right || Solid[x + side, y + up]) return;
+        if (TouchesPipe(x, y)) return;
+        Slope[x, y] = true;
     }
 
     /// <summary>For passages cut after the ground was finished: drops slopes that lost what they leaned on, then smooths the new steps.</summary>
@@ -381,6 +410,117 @@ internal sealed class Layout
         Used.UnionWith(used);
         foreach (List<string> things in new[] { Placed, PlacedLater })
             for (int i = 0; i < things.Count; i++) things[i] = Turned(things[i]);
+    }
+
+    /// <summary>Repeats columns, to make a room a whole number of screens wide. Each is the column to repeat and how many times. It has to be one where nothing stands.</summary>
+    public void Widen(params (int At, int Times)[] places)
+    {
+        int[] from = Enumerable.Range(0, Width).SelectMany(x => Enumerable.Repeat(x, 1 + places.Where(p => p.At == x).Sum(p => p.Times))).ToArray();
+        // The last of each set of repeats is the column itself, so what is to the right of it all moves along together.
+        int Now(int x) => Array.LastIndexOf(from, x);
+        Pipe? through = Pipes.FirstOrDefault(p => p.Path.Any(t => places.Any(w => w.At == t.X)));
+        if (through != null) throw new InvalidOperationException($"{Name}: the pipe to {through.Target} would be repeated");
+        foreach (Pipe pipe in Pipes) pipe.Path = pipe.Path.Select(t => (Now(t.X), t.Y)).ToList();
+        bool[,] Wider(bool[,] layer)
+        {
+            var wider = new bool[from.Length, Height];
+            for (int x = 0; x < from.Length; x++)
+                for (int y = 0; y < Height; y++) wider[x, y] = layer[from[x], y];
+            return wider;
+        }
+        (Solid, VerticalPole, HorizontalPole, Thin, Slope, Backing, Cable, Distant) = (Wider(Solid), Wider(VerticalPole), Wider(HorizontalPole), Wider(Thin), Wider(Slope), Wider(Backing), Wider(Cable), Wider(Distant));
+        List<(int X, int Y)> falls = Falls.Select(t => (Now(t.X), t.Y)).ToList(), used = Used.Select(t => (Now(t.X), t.Y)).ToList();
+        Falls.Clear();
+        Falls.UnionWith(falls);
+        Used.Clear();
+        Used.UnionWith(used);
+        for (int i = 0; i < Spears.Count; i++) Spears[i] = (Now(Spears[i].X), Spears[i].Y);
+        foreach (List<string> things in new[] { Placed, PlacedLater })
+            for (int i = 0; i < things.Count; i++)
+            {
+                string[] parts = things[i].Split(new[] { "><" }, StringSplitOptions.None);
+                if (parts[1] == "0" && parts[2] == "0") continue;
+                int at = int.Parse(parts[1]);
+                if (areas.Contains(parts[0]))
+                {
+                    string[] size = parts[3].Split('~');
+                    parts[3] = $"{int.Parse(size[0]) + (Now((at + int.Parse(size[0])) / 20) - (at + int.Parse(size[0])) / 20 - Now(at / 20) + at / 20) * 20}~{size[1]}";
+                }
+                parts[1] = (Now(at / 20) * 20 + at % 20).ToString();
+                things[i] = string.Join("><", parts);
+            }
+        Width = from.Length;
+        SpreadScreens();
+    }
+
+    /// <summary>Puts the screens where the game's own rooms have them: 1020 pixels apart, from one side to the other.</summary>
+    private void SpreadScreens()
+    {
+        const int Apart = 1020;
+        List<int> rows = Cameras.Select(c => c.Y).Distinct().ToList();
+        Cameras.Clear();
+        foreach (int row in rows)
+            for (int x = -20; x <= Width * 20 - 1380; x += Apart) Cameras.Add((x, row));
+    }
+
+    /// <summary>
+    /// Takes out whole columns and closes the room up. Each cut is the first and last column to go.
+    /// Rooms were first drawn 136 tiles wide, which is one screen, two thirds of one, then another. Without 17 of those they are two whole ones, spaced as the game's own are.
+    /// </summary>
+    public void Cut(params (int From, int To)[] cuts)
+    {
+        var gone = new HashSet<int>(cuts.SelectMany(c => Enumerable.Range(c.From, c.To - c.From + 1)));
+        int[] kept = Enumerable.Range(0, Width).Where(x => !gone.Contains(x)).ToArray();
+        // Where each old column is now. One that went counts as the next that stayed.
+        int[] now = Enumerable.Range(0, Width + 1).Select(x => kept.Count(k => k < x)).ToArray();
+        foreach (Pipe pipe in Pipes)
+        {
+            if (pipe.Path.Any(t => gone.Contains(t.X))) throw new InvalidOperationException($"{Name}: a cut goes through the pipe to {pipe.Target}");
+            pipe.Path = pipe.Path.Select(t => (now[t.X], t.Y)).ToList();
+        }
+        bool[,] Closed(bool[,] layer)
+        {
+            var closed = new bool[kept.Length, Height];
+            for (int x = 0; x < kept.Length; x++)
+                for (int y = 0; y < Height; y++) closed[x, y] = layer[kept[x], y];
+            return closed;
+        }
+        (Solid, VerticalPole, HorizontalPole, Thin, Slope, Backing, Cable, Distant) = (Closed(Solid), Closed(VerticalPole), Closed(HorizontalPole), Closed(Thin), Closed(Slope), Closed(Backing), Closed(Cable), Closed(Distant));
+        List<(int X, int Y)> falls = Falls.Where(t => !gone.Contains(t.X)).Select(t => (now[t.X], t.Y)).ToList(), used = Used.Where(t => !gone.Contains(t.X)).Select(t => (now[t.X], t.Y)).ToList();
+        Falls.Clear();
+        Falls.UnionWith(falls);
+        Used.Clear();
+        Used.UnionWith(used);
+        for (int i = 0; i < Spears.Count; i++) Spears[i] = (now[Spears[i].X], Spears[i].Y);
+        foreach (List<string> things in new[] { Placed, PlacedLater })
+            for (int i = 0; i < things.Count; i++)
+            {
+                string[] parts = things[i].Split(new[] { "><" }, StringSplitOptions.None);
+                if (parts[1] == "0" && parts[2] == "0") continue;
+                int at = int.Parse(parts[1]), tile = at / 20;
+                if (areas.Contains(parts[0]))
+                {
+                    string[] size = parts[3].Split('~');
+                    int last = (at + int.Parse(size[0])) / 20;
+                    parts[3] = $"{(now[last + 1] - now[tile]) * 20 - 2}~{size[1]}";
+                }
+                else if (gone.Contains(tile)) throw new InvalidOperationException($"{Name}: a cut goes through the {parts[0]} at {tile}");
+                parts[1] = (now[tile] * 20 + at % 20).ToString();
+                things[i] = string.Join("><", parts);
+            }
+        Width = kept.Length;
+        SpreadScreens();
+
+        // Where two parts now meet, slopes can have lost what they leaned on, and a step of one tile can be smoothed.
+        foreach (int seam in cuts.Select(c => now[c.To + 1]).Where(x => x > 1 && x < Width - 1).Distinct())
+        {
+            for (int x = seam - 1; x <= seam; x++)
+                for (int y = 1; y < Height - 1; y++)
+                    if (Slope[x, y] && (Solid[x - 1, y] == Solid[x + 1, y] || Solid[x, y - 1] == Solid[x, y + 1])) Slope[x, y] = false;
+            foreach (int up in new[] { 1, -1 })
+                for (int x = Math.Max(1, seam - 1); x <= seam; x++)
+                    for (int y = 1; y < Height - 1; y++) TrySmooth(x, y, up);
+        }
     }
 
     private string Turned(string thing)

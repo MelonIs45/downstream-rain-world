@@ -11,5 +11,5 @@ FadePalette: 29, 0.548, 0.537, 0.541, 0.515
 EffectColorA: 13
 EffectColorB: 8
 Effects: Flies-0.15-20-20, 
-PlacedObjects: DownstreamTetherSpool><590><270><, DangleFruit><730><310><0~0~2~3, DangleFruit><610><310><0~0~2~3, DangleFruit><1390><390><0~0~2~3, DangleFruit><1310><390><0~0~2~3, DangleFruit><2210><870><0~0~2~3, 
+PlacedObjects: DownstreamTetherSpool><450><270><, DangleFruit><590><310><0~0~2~3, DangleFruit><470><310><0~0~2~3, DangleFruit><1250><390><0~0~2~3, DangleFruit><1170><390><0~0~2~3, DangleFruit><2070><870><0~0~2~3, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.42><1, OMNI><AM_ENV-LightWind.ogg><830><590><0.35><1, 

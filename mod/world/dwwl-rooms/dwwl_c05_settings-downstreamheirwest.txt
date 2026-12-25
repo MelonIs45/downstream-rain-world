@@ -8,5 +8,5 @@ RandomItemDensity: 0.5
 RandomItemSpearChance: 0.2
 Palette: 13
 Effects: Fog-0.4-20-20, Desaturation-0.2-20-20, 
-PlacedObjects: DownstreamUpdraft><1761><1><158~1418, DownstreamUpdraft><2261><1201><138~338, DownstreamSailSeed><1330><170><, DownstreamTetherSpool><1150><170><, DownstreamTetherSpool><1130><170><, DownstreamTetherSpool><1390><830><, DangleFruit><1390><730><0~0~2~3, DangleFruit><1230><690><0~0~2~3, DangleFruit><1250><1750><0~0~2~3, DangleFruit><910><230><0~0~2~3, DangleFruit><1470><1890><0~0~2~3, DangleFruit><630><1150><0~0~2~3, DangleFruit><2570><1650><0~0~2~3, DownstreamCold><0><0><0.35, 
+PlacedObjects: DownstreamUpdraft><1701><1><158~1418, DownstreamUpdraft><1921><1201><138~338, DownstreamSailSeed><1270><170><, DownstreamTetherSpool><1150><170><, DownstreamTetherSpool><1130><170><, DownstreamTetherSpool><1330><830><, DangleFruit><1330><730><0~0~2~3, DangleFruit><1230><690><0~0~2~3, DangleFruit><1250><1750><0~0~2~3, DangleFruit><910><230><0~0~2~3, DangleFruit><1410><1890><0~0~2~3, DangleFruit><630><1150><0~0~2~3, DangleFruit><2230><1650><0~0~2~3, DownstreamCold><0><0><0.35, 
 AmbientSounds: OMNI><AM_ENV-NatWind.ogg><830><650><0.45><1, OMNI><AM_ENV-WinterHum.ogg><830><590><0.36><1, 

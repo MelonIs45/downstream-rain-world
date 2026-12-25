@@ -27,6 +27,16 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ### What was being worked on
 
+**New sizes and new screens for all 120 wide rooms, December 25. Installed on this PC that morning, and pushed.** The user wanted screens to change where the game's do, each one framed around its middle, and every room a whole number of screens wide and high.
+
+- **Rooms are a whole number of screens now.** In the game 99% of neighbouring screens are exactly 1020 pixels (51 tiles) apart sideways, so ours are too. In tiles that is 68, 119, 170, 221 or 272 wide. The 17 rooms that are 204 wide have four screens 907 apart, which is 89% of a step, and the user is fine with about 90%. Upwards it is 38 tiles a screen, as before. **Keep new rooms to these widths.**
+- **The 99 rooms that were 136 wide had a second screen only two thirds of a step on.** 98 of them lost 17 columns and are 119 now. `Cuts` in `tools/RoomBuilder/Framing.cs` lists which columns, counted in the game's own positions, and `Layout.Cut` takes them out after a room is drawn, moves its pipes and everything in it, and mends the slopes at the seams. Columns only come out of rock, floor and empty air, never out of a real jump, so nothing got easier. `DEWL_C06` went the other way, to 170, with its ring in the middle (`Layout.Widen`).
+- **So the code for a room 136 wide still draws it 136 wide.** Take positions from the finished room file, not from the code, and look at `Cuts` again after changing the shape of such a room.
+- **Screens overlap, so the game itself moves on sideways,** 171 pixels before the side of the picture. `ScreenSwitch.cs` only helps up and down now.
+- **Rooms that stayed lopsided were changed:** `DEWL_B01`, `C01`, `C05` and `C06`, `DWWL_C01`, `C05`, `D01` and `D04`, `DSPR_E04` and `W04`, `DMID_E01`, `DROT_G02` and `DROT_H01`, which has a new hall over its last pillar. The rest have far-off towers in the empty sky, masonry hanging from above, or steeper banks. The eight outside climbs (`DWWL_B01`, `C02`, `D02`, `E01` and `DEWL_A02`, `C02`, `D02`, `E01`) may keep to one side, for the view.
+- **Tested by script in the real game:** `screens@` crossed all 552 joins of 114 rooms at the right place (the other six are Heir versions with the same screens). It takes several rooms of a region at once now, `screens@ROOM+ROOM`. Every creature route was worked out again and fits, all 15 outside tests pass, and `check_rooms.py` has only its two old complaints about `DEWL_A01`. **Nobody has played the new sizes.**
+- **The maps of the regions are redone, but the zoomable one in `map/` is from before.** Its session has to run again.
+
 **The sailback, last, on December 25.** It is written, lives on both walls, and is installed on this PC and pushed, but nobody has played with it. What it does is in `OUTLINE.md` under milestone 11, and session 16 of the checklist is for it.
 
 - **It has none of the game's own thinking or paths,** like batflies. `Sailback.cs` is the breed and `Soaring`, its numbers. `Airways.cs` reads the room once, for its updrafts, ledges and the way through the air, and knows nothing about the game, so it can be tested outside. `SailbackBody.cs` flies, and `SailbackGraphics.cs` draws it from points in three directions.

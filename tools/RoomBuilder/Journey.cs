@@ -15,7 +15,7 @@ internal static class Journey
         double At(Layout room) => fromStart[room] / (double)(fromStart[room] + fromEnd[room]);
 
         foreach (Layout room in rooms)
-            foreach ((int cameraX, int cameraY) in room.Cameras)
+            foreach ((int cameraX, int cameraY) in room.Views)
             {
                 // Screens near a way out lean towards the room on the other side. Cameras count down from the top, in pixels.
                 double middleX = cameraX / 20.0 + 35, middleY = room.Height - cameraY / 20.0 - 20;

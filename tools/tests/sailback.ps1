@@ -49,7 +49,7 @@ foreach($r in $rooms){
     ok "${r}: a den, and $($reach.Count) ledges it can pass, none cut off" ($text.Contains(',5') -and $reach.Count -ge 5 -and $cut -eq 0)
 }
 # The shaft in DEWL_C06 is two tiles wide. It got stuck there once, so it must not try that ledge from any height.
-$file=@(Get-ChildItem "$world\*-rooms\DEWL_C06.txt")[0].FullName; $read=[Rooms]::Read([IO.File]::ReadAllText($file)); $sky=made $read[0] $read[1] @([pscustomobject]@{v=1} | ForEach-Object { ,@(71,0,79,101) })
-$way=$T.GetMethod('Way').Invoke($sky,@((at 89 38))); $tries=@(foreach($y in 40,60,80,93){ $T.GetMethod('Easy').Invoke($sky,@($way,(at 75 $y),(at 89 38))) })
+$file=@(Get-ChildItem "$world\*-rooms\DEWL_C06.txt")[0].FullName; $read=[Rooms]::Read([IO.File]::ReadAllText($file)); $sky=made $read[0] $read[1] @([pscustomobject]@{v=1} | ForEach-Object { ,@(98,0,106,101) })
+$way=$T.GetMethod('Way').Invoke($sky,@((at 116 38))); $tries=@(foreach($y in 40,60,80,93){ $T.GetMethod('Easy').Invoke($sky,@($way,(at 102 $y),(at 116 38))) })
 ok 'it leaves the narrow shaft in DEWL_C06 alone' ($tries -notcontains $true)
 "failures: $bad"

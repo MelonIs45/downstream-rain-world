@@ -4,11 +4,11 @@ RainIntensity: 0.7
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
-RandomItemDensity: 0.452
+RandomItemDensity: 0.496
 RandomItemSpearChance: 0.2
 Palette: 74104
 EffectColorA: 13
 EffectColorB: 8
 Effects: Desaturation-0.2-20-20, Darkness-0.55-20-20, 
-PlacedObjects: DangleFruit><450><450><0~0~2~3, DangleFruit><690><490><0~0~2~3, DangleFruit><970><430><0~0~2~3, DangleFruit><1650><470><0~0~2~3, DangleFruit><1930><510><0~0~2~3, DangleFruit><2450><430><0~0~2~3, 
+PlacedObjects: DangleFruit><350><450><0~0~2~3, DangleFruit><590><490><0~0~2~3, DangleFruit><870><430><0~0~2~3, DangleFruit><1430><470><0~0~2~3, DangleFruit><1710><510><0~0~2~3, DangleFruit><2230><430><0~0~2~3, 
 AmbientSounds: OMNI><AM_SUB-BlankState.ogg><830><650><0.42><1, OMNI><AM_SUB-MysticCave2.ogg><830><590><0.27><1, 

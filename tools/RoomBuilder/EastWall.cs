@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using static Downstream.RoomBuilder.Parts;
 using static Downstream.RoomBuilder.Slice;
@@ -268,6 +269,9 @@ internal static class EastWall
         room.Tunnel(62, 10, 74, 10).Tunnel(74, 10, 74, 19).Platform(74, 74, 19);
         room.Tunnel(86, 22, 98, 22).Tunnel(98, 22, 98, 37).Platform(98, 98, 37);
         room.Tunnel(112, 42, 112, 56).Platform(112, 112, 56);
+        // And the cistern they all emptied into, behind the second step.
+        room.Tunnel(99, 22, 101, 22).Carve(102, 22, 128, 31).Block(104, 30, 107, 31).Block(110, 22, 112, 23).Block(119, 22, 121, 24).Block(122, 22, 122, 22);
+        Pole(room, 115, 25, 31);
         Pole(room, 112, 38, 43);
         return room;
     }
@@ -289,6 +293,16 @@ internal static class EastWall
     /// <summary>Something to hook a rope on, just above a step and in the gap between it and the wall, so it can be climbed past.</summary>
     private static void Bracket(Layout room, int wall, int step) => room.Block(wall - 1, step + 5, wall, step + 6);
 
+    /// <summary>A stump of the same wall a long way off, with its top broken. Only to look at.</summary>
+    internal static void Remains(Layout room, int left, int right, int top)
+    {
+        for (int x = Math.Max(0, left); x <= Math.Min(room.Width - 1, right); x++)
+        {
+            int edge = Math.Min(x - left, right - x), high = top - Math.Max(0, 3 - edge) * 3 - Scenery.Hash(x / 2, top, 5) % 4;
+            for (int y = 0; y <= Math.Min(room.Height - 1, high); y++) if (y % 13 != 9 || (x - left) % 5 == 1) room.Distant[x, y] = true;
+        }
+    }
+
     /// <summary>Weir: one long channel out from the wall, spilling off the end.</summary>
     private static Layout C01()
     {
@@ -302,6 +316,9 @@ internal static class EastWall
         Pole(room, 47, 11, 22);
         Pole(room, 59, 11, 22);
         room.Block(68, 28, 88, 37);
+        // What is left of the next channel up, broken off over the drop.
+        room.Block(0, 27, 15, 37).Block(0, 24, 10, 26).Block(0, 20, 5, 23).Block(16, 32, 22, 37);
+        Remains(room, 4, 15, 13);
         Panel(room, 80, 11, 88, 27);
         room.Carve(89, 11, 131, 17).Block(106, 17, 113, 17);
         Chute(room, "DEWL_C02", 76, 28, 11);
@@ -433,6 +450,8 @@ internal static class EastWall
         room.Block(58, 49, 84, 51).Block(58, 52, 59, 52);
         Falls(room, 55, 57, 50);
         Pole(room, 54, 30, 55);
+        // More of it overhead, and nothing under that either.
+        room.Block(0, 64, 22, 75).Block(0, 60, 14, 63).Block(23, 69, 34, 75).Block(4, 57, 9, 59);
         // The far end, where the ring's own walkway starts.
         room.Block(0, 18, 12, 50).Block(0, 14, 7, 17).Carve(4, 30, 12, 36);
         // Three halls behind the wall, straight over one another.
@@ -503,6 +522,17 @@ internal static class EastWall
         Open(room, X - 1, 84, X + 1, 90);
         // What it hangs from.
         room.Block(38, 102, 68, 113).Block(44, 99, 50, 101);
+        // Nothing but sky was at the far sides, above and below. A pier carries the end of the cable, the wall comes out to meet the piece that stuck, and both lean in overhead.
+        for (int y = 0; y < 53; y++)
+            for (int x = 0; x <= (y > 26 ? 24 : 25 - y / 9 % 2); x++)
+                if (y < 52 + x / 6 - 4) room.Block(x, y, x, y);
+        for (int x = 90; x <= 107; x++)
+            for (int y = x < 92 ? 6 * (92 - x) : 0; y < 44 && !room.Solid[x, y]; y++) room.Block(x, y, x, y);
+        for (int y = 76; y <= 113; y++)
+        {
+            int step = Math.Min(3, (y - 76) / 8);
+            room.Block(0, y, 23 + step, y).Block(94 - step, y, 107, y);
+        }
         Pole(room, 47, 88, 98);
         Chute(room, "DEWL_D01", X, 102, 65);
         room.Carve(108, 57, 131, 63);
@@ -517,6 +547,8 @@ internal static class EastWall
         Spear(room, 97, 42);
         room.Fruit((57, 50), (50, 82), (42, 78), (112, 60), (64, 98));
         room.Soften(2);
+        // Three screens across, with the ring in the middle of the one between.
+        room.Widen((14, 27), (112, 7));
         return room;
     }
 

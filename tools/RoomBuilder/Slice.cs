@@ -92,6 +92,8 @@ internal static class Slice
             CableCanopy.Region(canopyGate, middensCanopyGate, westCanopyGate, eastCanopyGate),
         };
         foreach (RegionPlan region in regions.Where(r => r.TurnedRound)) TurnRound(region);
+        foreach (Layout room in regions.SelectMany(r => r.Rooms.Select(p => p.Room).Concat(r.Changed.Select(c => c.Instead))).Distinct())
+            if (Framing.CutsIn(room.Name) is { } cuts) room.Cut(cuts);
         foreach (RegionPlan region in regions) FaceShelters(region);
         Journey.Measure(regions, "dgut_a01", "dwwl_a01", "dewl_a01");
         foreach (RegionPlan region in regions)

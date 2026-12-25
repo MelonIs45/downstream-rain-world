@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using Downstream.History;
 using UnityEngine;
 
@@ -76,9 +77,11 @@ internal static class ColdWeather
         // For a blizzard this is how hard it blows.
         room.roomSettings.RainIntensity = deep ? 1f : 0.6f;
 
-        // One wide patch over each screen. They go at the end, because the game remembers what was eaten by its place in this list.
-        foreach (Vector2 camera in room.cameraPositions)
+        // One wide patch to each picture's width, however far the screens overlap. They go at the end, because the game remembers what was eaten by its place in this list.
+        foreach (IGrouping<float, Vector2> row in room.cameraPositions.GroupBy(c => c.y))
+        for (float x = row.Min(c => c.x); x <= row.Max(c => c.x) + 1f; x += 1360f)
         {
+            var camera = new Vector2(x, row.Key);
             var snow = new PlacedObject(PlacedObject.Type.SnowSource, null) { pos = camera + new Vector2(700f, 400f), save = false };
             if (snow.data is not PlacedObject.SnowSourceData data) continue;
             data.handlePos = new Vector2(1000f, 0f);

@@ -4,11 +4,11 @@ RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
-RandomItemDensity: 0.426
+RandomItemDensity: 0.449
 RandomItemSpearChance: 0.2
 Palette: 14
 EffectColorA: 13
 EffectColorB: 8
 Effects: Fog-0.35-20-20, 
-PlacedObjects: ScavengerOutpost><710><270><0~220~-300~250~0.55~31~64, DangleFruit><1910><550><0~0~2~3, DangleFruit><1750><550><0~0~2~3, DangleFruit><930><150><0~0~2~3, DownstreamScavengerPainting><270><220><2, DownstreamHearth><830><295><1, DownstreamCold><0><0><0.6, 
+PlacedObjects: ScavengerOutpost><610><270><0~220~-300~250~0.55~31~64, DangleFruit><1570><550><0~0~2~3, DangleFruit><1410><550><0~0~2~3, DangleFruit><830><150><0~0~2~3, DownstreamScavengerPainting><170><220><2, DownstreamHearth><730><295><1, DownstreamCold><0><0><0.6, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.5><1, OMNI><AM_WIN-HowlingWnd.ogg><830><590><0.3><1, 

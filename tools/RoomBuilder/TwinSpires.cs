@@ -237,6 +237,11 @@ internal static class TwinSpires
         Pole(room, 32, 13, 62);
         Pole(room, 98, 28, 62);
         Rail(room, 26, 38, 62);
+        // Lower masts, a long way off, whose bells have gone.
+        EastWall.Remains(room, 8, 16, 14);
+        EastWall.Remains(room, 88, 99, 25);
+        EastWall.Remains(room, 106, 112, 15);
+        EastWall.Remains(room, 120, 131, 30);
         // The way in, and the walk out to the first rope.
         room.Block(44, 0, 59, 9).Block(44, 10, 45, 10);
         room.Carve(60, 10, 72, 16);
@@ -516,6 +521,12 @@ internal static class TwinSpires
         Chute(room, "DSPR_E06", 122, 65, 58);
         Exit(room, "DSPR_S02", 131, 58, 1, 0);
         Den(room, 114, 58, 0, -1);
+        // The other dishes, or their masts, a long way down.
+        EastWall.Remains(room, 4, 15, 19);
+        EastWall.Remains(room, 24, 30, 11);
+        EastWall.Remains(room, 88, 95, 13);
+        EastWall.Remains(room, 104, 117, 28);
+        EastWall.Remains(room, 124, 131, 17);
         room.PlaceUpdraft(100, 0, 105, 24);
         room.PlaceUpdraft(X - 12, 28, X - 7, 62);
         Gear(room, "SailSeed", 52, 8);

@@ -1,6 +1,6 @@
 """Plays short scripted scenes in the real game, with all saving blocked, and writes down what happens.
 Usage, from the project folder with the game closed: python tools/playtest/run.py <steamapps folder> <output folder> <scene> ...
-Scenes: forebear (cling resin), heir and heireast (rimecoat), look@ROOM (resin lying in that room), view@ROOM, heirview@ROOM, heireastview@ROOM or heirruinview@ROOM (after a Forebear the scavengers hated) (a picture of each screen of that room, and of a Miros bird if it is meant to have them), hear@ROOM or heirhear@ROOM (background sounds and danger music, muted), paths and heirpaths (loads every room at every water level and checks the creatures' routes fit), screens@ROOM (how soon the picture follows the player from screen to screen, or oldscreens@ROOM without our fix for that), and swim@ROOM or heirswim@ROOM (a leech and a lizard in that room with the sluice open). Each takes about a minute.
+Scenes: forebear (cling resin), heir and heireast (rimecoat), look@ROOM (resin lying in that room), view@ROOM, heirview@ROOM, heireastview@ROOM or heirruinview@ROOM (after a Forebear the scavengers hated) (a picture of each screen of that room, and of a Miros bird if it is meant to have them), hear@ROOM or heirhear@ROOM (background sounds and danger music, muted), paths and heirpaths (loads every room at every water level and checks the creatures' routes fit), screens@ROOM (how soon the picture follows the player from screen to screen, or oldscreens@ROOM without our fix for that; screens@ROOM+ROOM+ROOM does several rooms of one region in one go), and swim@ROOM or heirswim@ROOM (a leech and a lizard in that room with the sluice open). Each takes about a minute.
 walker@ROOM or heirwalker@ROOM watches the linewalker that lives in that room, and gets on its line and its rope.
 sail@ROOM or heirsail@ROOM watches the sailback that lives in that room, and rides it. sailhit@ROOM hits it, and sends it home for the rain.
 timer@ROOM or heirtimer@ROOM shows how the cycle timer is drawn there.
@@ -55,5 +55,5 @@ if __name__=="__main__":
     for scene in sys.argv[3:]:
         f=os.path.join(out,scene.split("@")[0]+".txt")
         if os.path.exists(f): os.remove(f)
-        t=time.time(); play(scene,out); print(f"-- {scene}: {time.time()-t:.0f} s")
+        t=time.time(); play(scene,out,300*(1+scene.count("+"))); print(f"-- {scene}: {time.time()-t:.0f} s")
     b=prints(); print("save files changed:",[os.path.relpath(p,saves) for p in set(a)|set(b) if a.get(p)!=b.get(p)] or "none")

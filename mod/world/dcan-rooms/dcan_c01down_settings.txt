@@ -7,7 +7,7 @@ Grime: 0.4
 RandomItemDensity: 0.378
 RandomItemSpearChance: 0.2
 Palette: 74101
-FadePalette: 29, 0.542, 0.518, 0.518
+FadePalette: 29, 0.542, 0.542, 0.518, 0.518
 EffectColorA: 5
 EffectColorB: 8
 Effects: Fog-0.2-20-20, Flies-0.1-20-20, 

@@ -21,14 +21,19 @@ for room in "$@"; do
     cp "$work/scene/$room.light.png" "$work/levels/$room.png"
     levels+=("$work/levels/$room.txt")
 done
-"$rained/Rained.Console.exe" --no-autoloads --threads 6 --render "${levels[@]}" > "$work/render.txt" 2>&1 || true
+"$rained/Rained.Console.exe" --no-autoloads --threads ${THREADS:-6} --render "${levels[@]}" > "$work/render.txt" 2>&1 || true
 # One room ends with "Render finished", several with a count.
 grep -q "^0 failed\|^Render finished" "$work/render.txt" || { tail -20 "$work/render.txt" >&2; exit 1; }
 
 # Only the pictures are used. The tiles come from RoomBuilder, and check_rooms.py makes sure the two agree.
 for room in "$@"; do
     case "$room" in gate_*) folder=mod/world/gates ;; *) folder="mod/world/${room%%_*}-rooms" ;; esac
-    cp "$rained/Data/Levels/$room"_[0-9].png "$folder/"
+    # A room can have ten screens or more. Clear the old ones first, in case it has fewer now.
+    for screen in "$folder/$room"_*.png; do [[ "$screen" =~ _[0-9]+\.png$ ]] && rm -f "$screen"; done
+    for screen in "$rained/Data/Levels/$room"_*.png; do
+        number="${screen##*_}"
+        [[ "$screen" -nt "$work/rooms.txt" && "${number%.png}" =~ ^[0-9]+$ ]] && cp "$screen" "$folder/"
+    done
     cp "$rained/Data/Levels/$room.txt" "$work/$room.rendered.txt"
 done
 # Rust and growth on the sides of the poles, which Rained can only put on by eating into them.

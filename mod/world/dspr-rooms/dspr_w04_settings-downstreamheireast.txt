@@ -8,5 +8,5 @@ RandomItemDensity: 0.5
 RandomItemSpearChance: 0.2
 Palette: 14
 Effects: Fog-0.15-20-20, AboveCloudsView-1-20-20, 
-PlacedObjects: DownstreamTetherSpool><1570><1130><, DownstreamTetherSpool><1590><1130><, DownstreamClingResin><2210><1130><, DownstreamSailSeed><2450><1130><, DangleFruit><450><970><0~0~2~3, DangleFruit><850><970><0~0~2~3, DangleFruit><1830><970><0~0~2~3, DangleFruit><1330><270><0~0~2~3, DangleFruit><2490><1170><0~0~2~3, DownstreamCold><0><0><0.6, 
+PlacedObjects: DownstreamTetherSpool><1450><1130><, DownstreamTetherSpool><1470><1130><, DownstreamClingResin><2090><1130><, DownstreamSailSeed><2230><1130><, DangleFruit><330><970><0~0~2~3, DangleFruit><730><970><0~0~2~3, DangleFruit><1710><970><0~0~2~3, DangleFruit><1210><270><0~0~2~3, DangleFruit><2270><1170><0~0~2~3, DownstreamCold><0><0><0.6, 
 AmbientSounds: OMNI><AM_ENV-NatWind.ogg><830><650><0.48><1, OMNI><AM_WIN-HowlingWnd.ogg><830><590><0.3><1, 

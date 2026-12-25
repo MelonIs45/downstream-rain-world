@@ -4,10 +4,10 @@ RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
-RandomItemDensity: 0.459
+RandomItemDensity: 0.444
 RandomItemSpearChance: 0.2
 Palette: 74102
-FadePalette: 74103, 0.549, 0.536, 0.541, 0.543, 0.536, 0.541
+FadePalette: 74103, 0.549, 0.536, 0.536, 0.541, 0.543, 0.536, 0.536, 0.541
 EffectColorA: 13
 EffectColorB: 8
 Effects: Darkness-0.65-20-20, 

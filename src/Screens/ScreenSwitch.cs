@@ -4,10 +4,10 @@ using UnityEngine;
 namespace Downstream.Screens;
 
 /// <summary>
-/// Makes the camera change screens on time in this mod's regions.
-/// The game looks ahead of the player, up to 40 pixels the way they have been pushing, and stays put for as long as that point is still on the screen they left.
-/// Its own rooms hide that, because their screens overlap by about 340 pixels sideways. Ours are a whole screen apart.
-/// So here a screen lasts to the edge of the picture, and once the player has gone past it the looking ahead stops.
+/// Makes the camera change floors on time in this mod's regions.
+/// Sideways the game does it by itself: it moves on 171 pixels before the edge of the picture, and RoomBuilder makes our screens overlap enough for that, as the game's own do.
+/// Up and down there is hardly any overlap. The game looks up to 40 pixels ahead, the way the player has been pushing, and stays put for as long as that point is still on the screen they left.
+/// So once the player has gone past the top or bottom of the picture, the looking ahead stops.
 /// </summary>
 internal static class ScreenSwitch
 {
@@ -15,16 +15,7 @@ internal static class ScreenSwitch
 
     public static void Apply()
     {
-        On.RoomCamera.CameraPositionDist += RoomCamera_CameraPositionDist;
         On.RoomCamera.GetCameraBestIndex += RoomCamera_GetCameraBestIndex;
-    }
-
-    /// <summary>The game counts only the middle 1024 pixels as on screen, however wide the picture is. Here it is the whole width.</summary>
-    private static float RoomCamera_CameraPositionDist(On.RoomCamera.orig_CameraPositionDist orig, RoomCamera self, int camPos, Vector2 testPos, bool onlyInScreen, bool widescreen)
-    {
-        float distance = orig(self, camPos, testPos, onlyInScreen, widescreen);
-        if (distance >= 0f || widescreen || !Ours(self) || !Shows(self, camPos, testPos)) return distance;
-        return orig(self, camPos, testPos, false, false);
     }
 
     private static void RoomCamera_GetCameraBestIndex(On.RoomCamera.orig_GetCameraBestIndex orig, RoomCamera self)

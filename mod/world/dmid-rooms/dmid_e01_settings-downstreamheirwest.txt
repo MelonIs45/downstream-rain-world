@@ -10,5 +10,5 @@ Palette: 13
 EffectColorA: 13
 EffectColorB: 8
 Effects: Fog-0.3-20-20, Desaturation-0.2-20-20, 
-PlacedObjects: DownstreamTetherSpool><590><270><, DangleFruit><730><310><0~0~2~3, DangleFruit><610><310><0~0~2~3, DangleFruit><1390><390><0~0~2~3, DangleFruit><1310><390><0~0~2~3, DangleFruit><2210><870><0~0~2~3, DownstreamHearth><1510><275><2, DownstreamCold><0><0><0.35, 
+PlacedObjects: DownstreamTetherSpool><450><270><, DangleFruit><590><310><0~0~2~3, DangleFruit><470><310><0~0~2~3, DangleFruit><1250><390><0~0~2~3, DangleFruit><1170><390><0~0~2~3, DangleFruit><2070><870><0~0~2~3, DownstreamHearth><1370><275><2, DownstreamCold><0><0><0.35, 
 AmbientSounds: OMNI><AM_ENV-Outside.ogg><830><650><0.42><1, OMNI><AM_ENV-WinterHum.ogg><830><590><0.36><1, 

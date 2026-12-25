@@ -664,7 +664,7 @@ internal static class Scenery
         text.Append($"materials = {{{string.Join(", ", names.Select(n => $"\"{n}\""))}}},\n");
         for (int layer = 0; layer < 3; layer++)
             text.Append($"{{geometry = [[\n{geometry[layer]}]], material = [[\n{materials[layer]}]]}},\n");
-        text.Append($"cameras = {{{string.Join(", ", room.Cameras.Select(c => $"{{{c.X / 20.0 + Left}, {c.Y / 20.0 + Top}}}"))}}},\n");
+        text.Append($"cameras = {{{string.Join(", ", room.Views.Select(c => $"{{{c.X / 20.0 + Left}, {c.Y / 20.0 + Top}}}"))}}},\n");
         text.Append("objects = {");
         for (int x = 0; x < room.Width; x++)
             for (int y = 0; y < room.Height; y++)

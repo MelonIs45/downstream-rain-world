@@ -69,7 +69,7 @@ internal static class Program
 
             Scenery.Write(room, style, Path.Combine(args[1], room.Name + ".lua"));
         });
-        foreach ((Layout room, _, _) in rooms) Console.WriteLine($"{room.Name}: {room.Width} x {room.Height} tiles, {room.Cameras.Count} screens");
+        foreach ((Layout room, _, _) in rooms) Console.WriteLine($"{room.Name}: {room.Width} x {room.Height} tiles, {room.Views.Count} screens");
         return 0;
     }
 
@@ -92,16 +92,16 @@ internal static class Program
         Layout? known = Slice.Build().SelectMany(r => r.Rooms.Select(p => p.Room).Concat(r.Changed.Select(c => c.Instead))).Append(WestWallTest.Build()).FirstOrDefault(r => r.Name == name);
         // For rooms from anywhere else, just show the first screen.
         var room = known ?? new Layout(name, 1, 1) { Cameras = { (0, 0) } };
-        int left = room.Cameras.Min(c => c.X), top = room.Cameras.Min(c => c.Y);
-        using var sheet = new Bitmap((room.Cameras.Max(c => c.X) - left + ImageWidth) / Step, (room.Cameras.Max(c => c.Y) - top + ImageHeight) / Step);
+        int left = room.Views.Min(c => c.X), top = room.Views.Min(c => c.Y);
+        using var sheet = new Bitmap((room.Views.Max(c => c.X) - left + ImageWidth) / Step, (room.Views.Max(c => c.Y) - top + ImageHeight) / Step);
         using var graphics = Graphics.FromImage(sheet);
-        for (int i = 0; i < room.Cameras.Count; i++)
+        for (int i = 0; i < room.Views.Count; i++)
         {
             using var screen = new Bitmap(Path.Combine(folder, $"{name}_{i + 1}.png"));
             using var colours = new Bitmap(palette);
             if (end != null) Fade(colours, end, (float)room.Progress[i]);
             using Bitmap coloured = Preview.Colour(screen, colours, Step);
-            graphics.DrawImage(coloured, (room.Cameras[i].X - left) / Step, (room.Cameras[i].Y - top) / Step, coloured.Width, coloured.Height);
+            graphics.DrawImage(coloured, (room.Views[i].X - left) / Step, (room.Views[i].Y - top) / Step, coloured.Width, coloured.Height);
         }
         sheet.Save(outputPath, ImageFormat.Png);
     }

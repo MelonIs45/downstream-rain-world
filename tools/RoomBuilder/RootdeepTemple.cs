@@ -28,6 +28,10 @@ internal static partial class Rootdeep
         // Someone sat here to be looked at. The head went a long time ago.
         room.Block(114, 41, 128, 43).Block(116, 44, 126, 48).Block(118, 49, 126, 55).Block(116, 53, 117, 55);
         Through(room, 112, 41, 129, 42);
+        // Over the last pillar the steps go down to another seat, but nobody sits there.
+        for (int i = 0; i < 5; i++) room.Carve(150 + i * 6, 65 - i * 3, 155 + i * 6, 70);
+        room.Carve(180, 53, 196, 69).Block(178, 53, 182, 56).Block(178, 64, 182, 70).Block(176, 64, 184, 65);
+        room.Block(188, 53, 196, 55).Block(193, 56, 196, 63);
         // The steps go on, under a lower roof.
         for (int i = 0; i < 6; i++) room.Carve(150 + i * 6, 38 - i * 3, 155 + i * 6, 46 - i * 3);
         room.Carve(186, 20, 194, 31);
