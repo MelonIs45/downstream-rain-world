@@ -439,6 +439,8 @@ To test:
 
 **Pass:** the Forebear can climb from the Gutterlands to the spire, with the wall taking about four cycles.
 
+**The cycle timer above the clouds** turns to empty circles for the Forebear, as it does at the top of the original wall: in all of the Twin Spires, the two gates into them, and rooms `E01` to `E03` on both walls. No rain falls in any of them. It follows the game's own setting, which comes with Remix ("Hide rain timer in safe areas"). The Heir always keeps his timer, because the weather up there can kill him.
+
 ### 7. The way down and the ending
 About 70 new screens, plus the Heir's versions of the west regions.
 
@@ -665,7 +667,7 @@ Each of these can be built and tested alone. Started in 0.11.0, before the rest 
 - [x] Cling resin
 - [ ] Drift cell, which waits for the Crown
 - [x] Rimecoat
-- [ ] Sailback
+- [x] Sailback
 - [x] Linewalker
 
 **Cling resin** is a lump of amber with three uses. Thrown while he is in the air against a wall, it sticks him there for five seconds. Jump leaps about four tiles straight up, jump and away kicks off, and down lets go. On the ground it is only tossed. Every grip leaves a mark, and for the Heir those marks have set hard into handholds he can hang from. The 30 newest in each region are kept. It lies in `DGUT_B04`, `DGUT_A09`, `DMID_B02`, `DEWL_A02`, `DEWL_B01` and `DSLU_A03`, always on solid ground near a bare wall, with another way round.
@@ -673,6 +675,8 @@ Each of these can be built and tested alone. Started in 0.11.0, before the rest 
 **The rimecoat** is a pale lizard, only in the Heir's cold rooms, and only with Downpour or The Watcher. It digs into flat snow until only its breath shows. Walking within about five tiles sets it off: the snow shakes for a third of a second, then it lunges. Creeping past, standing still or jumping over it is safe. After a chase it finds somewhere new to lie. One lives in `DMID_B01`, or two after an east ending.
 
 **The linewalker** is a small body on six long legs, in both eras of the Cable Canopy. It lives in one room and eats the lines there, one at a time, for 25 seconds each. It takes no notice of a slugcat beside it. If he gets on the line it is eating, it stiffens for two thirds of a second, with a rustle and wide bright eyes, and then runs along it at him. If it catches him it holds on for half a second, long enough to stab it, and throws him off, which is deadly over a drop. Letting go in time is always enough. A rope he has hung comes before anything else. It reels the rope in and the rope is gone for good, so the Heir won't have it either. With him on the rope, the whole of it shudders, and he is hauled up faster than he can climb down. A rope the Forebear left is too tough for it. Two spears kill it, and a hit from one makes it come for whoever threw it. One lives in each of `DCAN_A02`, `B04`, `C02` and `D03`, or `A02`, `B02` and `D03` for the Heir, none of which needs a rope to get through.
+
+**The sailback** is a broad glider, like a ray made of dry leaf, which lives where the air rises. It circles up an updraft, glides down past a ledge, and goes on to the next updraft. It never touches anyone, and nothing hunts it. Press up as it passes to get on its back, the same as any vine, and jump to get off. It turns if he leans, and leaves an updraft early for a ledge on that side. With him on it, it rises at less than half the speed of a sail seed, and away from an updraft it sinks. After eight and a half seconds it shudders for nearly two more, and then rolls over. It won't take anyone again for 22 seconds, or after being hit. The most one ride could ever lift him is 62 tiles, if it never left the updraft. Two live in `DEWL_A02` and two in `DEWL_C06`, with one each in `DWWL_B01` and `DWWL_D02`. The Heir has one each in the first two. All of them can be climbed without one.
 
 To test:
 
@@ -683,6 +687,7 @@ To test:
 - [x] A rimecoat can be crept past, and one hit with a rock comes out
 - [ ] The linewalker is seen to be harmless until he touches its line, and why it turned on him is clear
 - [ ] Losing a rope to one is annoying but never leaves anyone stuck
+- [ ] Someone finds out by themselves that a sailback can be ridden, and the shudder is understood in time
 
 **Pass:** testers use or notice each one without being told what it does. Drop any that don't earn their place.
 
@@ -945,6 +950,19 @@ Added on December 25, 2026. Use a spare slot, go up from `DGUT_B02` as the Foreb
 - [ ] **169.** It sits in the way in `B04`, `C02` and `D03` often enough to matter, but waiting it out or going round always works *(M9, M11)*
 - [ ] **170.** As the Heir, the ropes the Forebear left are not eaten *(M11)*
 - [ ] **171.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
+### Session 16: The sailback
+Added on December 25, 2026. Use a spare slot, go up the East Wall as the Forebear and look in `DEWL_A02`, which has a long floor for one to pass over.
+
+- [ ] **173.** It goes round and round up the updraft, and passes close over ledges often enough to be worth waiting for *(M11)*
+- [ ] **174.** Get on one from a ledge, by jumping and pressing up. It is hard to time, but fair *(M11)*
+- [ ] **175.** Lean left and right on its back. It turns, and which way it will go can be judged *(M11)*
+- [ ] **176.** Jump off onto a ledge *(M11)*
+- [ ] **177.** Stay on. The shudder is seen and heard, with time to get off before it rolls *(M11)*
+- [ ] **178.** Hit one. It flees, and won't let anyone on for a while *(M11)*
+- [ ] **179.** Riding one is a help now and then, and never the easy way up a wall *(M9, M11)*
+- [ ] **180.** As the Forebear, with Remix on, hold the map button in either Twin Spire and at the top of a wall. The cycle timer is a ring of empty circles, and it is normal again lower down *(extra)*
+- [ ] **181.** `exceptionLog.txt` has no errors from Downstream *(extra)*
 
 ## Project layout
 

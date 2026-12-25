@@ -20,6 +20,12 @@ internal static class Newcomers
 
     public static string[] Linewalkers(bool heir) => heir ? FallenCableDens : CableDens;
 
+    // Sailbacks live where the air rises, mostly in the east. All of these can be climbed without one.
+    // The first has a long floor for one to pass over, so that is where to find out that it can be ridden. Centuries on there are fewer, and none in the cold west.
+    private static readonly (string Room, int Amount)[] AiryDens = { ("DEWL_A02", 2), ("DEWL_C06", 2), ("DWWL_B01", 1), ("DWWL_D02", 1) }, LaterAiryDens = { ("DEWL_A02", 1), ("DEWL_C06", 1) };
+
+    public static (string Room, int Amount)[] Sailbacks(bool heir) => heir ? LaterAiryDens : AiryDens;
+
     public static int Rimecoats(Tower tower) => tower == Tower.East ? 2 : 1;
 
     public static void Apply() => On.WorldLoader.GeneratePopulation += WorldLoader_GeneratePopulation;
@@ -47,6 +53,7 @@ internal static class Newcomers
         {
             int before = self.spawners.Count;
             foreach (string room in Linewalkers(self.game.StoryCharacter == Slugcats.Heir)) AddTo(self, room, Linewalker.Type, 1);
+            foreach ((string room, int amount) in Sailbacks(self.game.StoryCharacter == Slugcats.Heir)) AddTo(self, room, Sailback.Type, amount);
             if (self.spawners.Count > before) self.world.spawners = self.spawners.ToArray();
         }
         orig(self, fresh);

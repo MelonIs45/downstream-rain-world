@@ -75,11 +75,13 @@ public sealed class Plugin : BaseUnityPlugin
             Settlement.Apply();
             Rimecoat.Apply();
             Linewalker.Apply();
+            Sailback.Apply();
             MirosTunnels.Apply();
             Newcomers.Apply();
             // After Newcomers, so that it runs before them and never mistakes one for a lizard the Forebear killed.
             LizardDens.Apply();
             ScreenSwitch.Apply();
+            HighTimer.Apply();
             TestWall.Apply();
             if (Chainloader.PluginInfos.ContainsKey(DevConsoleId)) DebugCommands.Register();
             Log.LogInfo($"Downstream {Version} ready");

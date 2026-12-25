@@ -2,6 +2,8 @@
 Usage, from the project folder with the game closed: python tools/playtest/run.py <steamapps folder> <output folder> <scene> ...
 Scenes: forebear (cling resin), heir and heireast (rimecoat), look@ROOM (resin lying in that room), view@ROOM, heirview@ROOM, heireastview@ROOM or heirruinview@ROOM (after a Forebear the scavengers hated) (a picture of each screen of that room, and of a Miros bird if it is meant to have them), hear@ROOM or heirhear@ROOM (background sounds and danger music, muted), paths and heirpaths (loads every room at every water level and checks the creatures' routes fit), screens@ROOM (how soon the picture follows the player from screen to screen, or oldscreens@ROOM without our fix for that), and swim@ROOM or heirswim@ROOM (a leech and a lizard in that room with the sluice open). Each takes about a minute.
 walker@ROOM or heirwalker@ROOM watches the linewalker that lives in that room, and gets on its line and its rope.
+sail@ROOM or heirsail@ROOM watches the sailback that lives in that room, and rides it. sailhit@ROOM hits it, and sends it home for the rain.
+timer@ROOM or heirtimer@ROOM shows how the cycle timer is drawn there.
 heirending@DROT_E01 falls down the last room and meets the Forebear.
 bake is for tools/bake_rooms.py.
 Build first: dotnet build tools/playtest -p:SteamApps=<steamapps folder>

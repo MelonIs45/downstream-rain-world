@@ -103,7 +103,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 
     Type T(string name) => mod.GetType("Downstream." + name, true);
@@ -303,6 +303,8 @@ sealed class PlayTest : BaseUnityPlugin
     {
         try { orig(self); } catch (Exception e) { Say("GAME ERROR " + e); }
         if (script == null) return;
+        // Someone pressed something, or clicked away. Nothing moves while it is paused, so the scene waits too.
+        if (self.pauseMenu != null) { self.ContinuePaused(); return; }
         try { if (script.MoveNext()) return; Say("DONE"); }
         catch (Exception e) { Say("TEST ERROR " + e); }
         script = null;
@@ -352,7 +354,7 @@ sealed class PlayTest : BaseUnityPlugin
         var first = (Player)game.Players[0].realizedCreature; Vector2 start = first.mainBodyChunk.pos;
         for (int i = 0; i < 60; i++)
         {
-            if (scene.EndsWith("view") || scene.Contains("walker")) foreach (BodyChunk chunk in first.bodyChunks) { chunk.pos = chunk.lastPos = start; chunk.vel = default; }
+            if (scene.EndsWith("view") || scene.Contains("walker") || scene.Contains("sail") || scene.EndsWith("timer")) foreach (BodyChunk chunk in first.bodyChunks) { chunk.pos = chunk.lastPos = start; chunk.vel = default; }
             yield return 0;
         }
     }
@@ -516,6 +518,18 @@ sealed class PlayTest : BaseUnityPlugin
                     if (past < 0 && changes > 0) Say("LATE  it changed while the player was still on screen");
                 }
             }
+    }
+
+    // How the cycle timer is drawn in this room.
+    IEnumerator Timer(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; HUD.RainMeter meter = game.cameras[0].hud.rainMeter;
+        // Half way through, so that some of the ordinary ones would be gone.
+        game.world.rainCycle.timer = game.world.rainCycle.cycleLength * 2 / 5; Vector2 at = p.mainBodyChunk.pos;
+        // The caption at the start of a day hides everything else.
+        for (int i = 0, seen = 0; i < 1500 && seen < 100; i++) { seen = meter.fade >= 1f ? seen + 1 : 0; p.showKarmaFoodRainTime = 80; meter.remainVisibleCounter = 60; game.cameras[0].hud.karmaMeter.forceVisibleCounter = 60; foreach (BodyChunk c in p.bodyChunks) { c.pos = c.lastPos = at; c.vel = default; } yield return null; }
+        Say($"{p.room.abstractRoom.name}: danger {p.room.roomSettings.DangerType}, hidden {game.world.rainCycle.RegionHidesTimer}, {meter.circles.Length} circles, {meter.circles.Count(c => c.rad > 0.5f && c.snapGraphic == HUD.HUDCircle.SnapToGraphic.smallEmptyCircle)} empty, {meter.circles.Count(c => c.rad > 0.5f && c.snapGraphic == HUD.HUDCircle.SnapToGraphic.Circle4)} full, {game.world.rainCycle.AmountLeft:0.00} of the day left"); Shot("timer");
     }
 
     IEnumerator View(RainWorldGame game)
@@ -859,6 +873,112 @@ sealed class PlayTest : BaseUnityPlugin
         for (int i = 0; i < 200; i++) { p.stun = 0; yield return null; }
         game.world.rainCycle.timer = game.world.rainCycle.cycleLength - 900; Put(p, safe.x, safe.y); int took = 0;
         for (; took < 2400 && !real.InDen; took++) { yield return null; if (took % 400 == 0 && w.room != null) Say($"  {took / 40} s: {State(w)}"); }
+        Say($"rain: in den {real.InDen} at {real.Room.name} after {took / 40} s");
+    }
+
+    string Flight(Creature s) => $"at {s.mainBodyChunk.pos} tile {s.abstractCreature.pos.Tile}, {Get2(s, "leg")} to {Get2(s, "goal")}, speed {s.mainBodyChunk.vel.magnitude:0.0}, heading {(float)Get(s, "Heading") * Mathf.Rad2Deg:0}, tired {Get(s, "Tired")}, rolling {Get(s, "Rolling")}, grudge {Get2(s, "grudge")}, scared {Get2(s, "scared")}, flying {Get(s, "Flying")}, health {((HealthState)s.State).health:0.00}, stun {s.stun}";
+    static readonly CreatureTemplate.Type SailbackType = new CreatureTemplate.Type("DownstreamSailback");
+    AbstractCreature[] Sailbacks(Room room) => room.abstractRoom.creatures.Concat(room.abstractRoom.entitiesInDens.OfType<AbstractCreature>()).Where(c => c.creatureTemplate.type == SailbackType).ToArray();
+    // Everything else stays home.
+    void Alone(Room room, params AbstractCreature[] keep) { foreach (AbstractCreature c in room.abstractRoom.creatures.Concat(room.abstractRoom.entitiesInDens.OfType<AbstractCreature>()).ToArray()) if (!keep.Contains(c)) { c.remainInDenCounter = 100000; if (c.realizedCreature != null && !c.realizedCreature.dead) c.realizedCreature.Die(); } }
+
+    // A sailback: it makes its rounds, he gets on it by himself from a ledge, it tires of him, it turns when he leans, and he can jump off.
+    IEnumerator Sail(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room; IntVector2 safe = default;
+        for (int x = 5; x < room.TileWidth - 5 && safe.x == 0; x++) for (int y = 2; y < room.TileHeight - 8; y++) if (room.GetTile(x, y - 1).Solid && Enumerable.Range(0, 4).All(i => !room.GetTile(x, y + i).Solid) && room.GetTile(x + 1, y - 1).Solid && room.GetTile(x - 1, y - 1).Solid) { safe = new IntVector2(x, y); break; }
+        AbstractCreature[] all = Sailbacks(room); Say($"{all.Length} here, homes {string.Join(", ", game.world.spawners.OfType<World.SimpleSpawner>().Where(d => d.creatureType == SailbackType).Select(d => game.world.GetAbstractRoom(d.den).name + " x" + d.amount).ToArray())}");
+        AbstractCreature real = all[0]; real.remainInDenCounter = 5; Put(p, safe.x, safe.y);
+        for (int i = 0; i < 400 && real.realizedCreature?.room == null; i++) { Alone(room, real, p.abstractCreature); yield return null; }
+        Creature s = real.realizedCreature; if (s?.room == null) { Say("NEVER CAME OUT"); yield break; }
+        game.cameras[0].followAbstractCreature = real; Say("out: " + Flight(s));
+
+        // Its rounds.
+        string leg = ""; int passes = 0, rises = 0, slow = 0, hit = 0; float low = 9999f, high = 0f, fast = 0f;
+        for (int i = 0; i < 4800; i++)
+        {
+            Alone(room, real, p.abstractCreature); p.stun = 0; yield return null;
+            if (s.room != room) { Say($"LEFT THE ROOM after {i}"); yield break; }
+            string now = Get2(s, "leg") + " " + Get2(s, "goal"); if (now != leg) { if (now.StartsWith("Pass")) passes++; if (now.StartsWith("Rise")) rises++; Say($"  {i / 40f:0.0} s: {Flight(s)}"); leg = now; }
+            if (s.mainBodyChunk.vel.magnitude < 0.5f) slow++; if (s.mainBodyChunk.ContactPoint != default(IntVector2)) hit++;
+            low = Mathf.Min(low, s.mainBodyChunk.pos.y); high = Mathf.Max(high, s.mainBodyChunk.pos.y); fast = Mathf.Max(fast, s.mainBodyChunk.vel.magnitude);
+            if (i % 330 == 200) Shot("round" + i);
+        }
+        Say($"two minutes: {passes} passes, {rises} rises, still for {slow} steps, touching a wall for {hit}, between {low:0} and {high:0}, fastest {fast:0.0}");
+
+        // He waits on the ledge it is coming to, and jumps when it is close. Real buttons only.
+        bool On() => p.animation == Player.AnimationIndex.VineGrab && p.vinePos?.vine == s;
+        int tries = 0; bool got = false; game.cameras[0].followAbstractCreature = p.abstractCreature;
+        for (; tries < 8 && !got; tries++)
+        {
+            for (int i = 0; i < 4000 && Get2(s, "leg").ToString() != "Pass"; i++) yield return null;
+            var goal = (IntVector2)Get2(s, "goal"); Put(p, goal.x, goal.y - 1); int waited = 0; keys = Keys();
+            for (; waited < 1500 && Get2(s, "leg").ToString() == "Pass" && Mathf.Abs(s.mainBodyChunk.pos.x - p.mainBodyChunk.pos.x) > 45f; waited++) yield return null;
+            Vector2 gap = s.mainBodyChunk.pos - p.mainBodyChunk.pos;
+            for (int i = 0; i < 40 && !got; i++) { keys = Keys(0, i > 5 ? 1 : 0, jmp: i < 12); yield return null; got = On(); }
+            Say($"try {tries + 1} at {goal}: waited {waited}, gap {gap}, on it {got}, he is {p.mainBodyChunk.pos} {p.bodyMode} {p.animation}, {Flight(s)}");
+        }
+        keys = Keys(); if (!got) { Say("NEVER GOT ON"); yield break; }
+        float start = p.mainBodyChunk.pos.y, top = start; int rode = 0; bool shaken = false;
+        for (; rode < 900 && On(); rode++)
+        {
+            yield return null; top = Mathf.Max(top, p.mainBodyChunk.pos.y); if (rode == 60 || rode == 200) Shot("ride" + rode);
+            if (rode % 60 == 0) Say($"  {rode}: he is {p.mainBodyChunk.pos - s.mainBodyChunk.pos} and {p.bodyChunks[1].pos - s.mainBodyChunk.pos} from it, {Flight(s)}");
+            if ((bool)Get(s, "Shuddering") && !shaken) { shaken = true; Shot("shudder"); Say($"  shudders after {rode}"); }
+        }
+        Shot("rolled"); Say($"off after {rode} steps, {(top - start) / 20f:0.0} tiles up at most, {Flight(s)}");
+        for (int i = 0; i < 12; i++) yield return null; Shot("rolling");
+        // Not again for a while.
+        for (int i = 0; i < 40; i++) { foreach (BodyChunk c in p.bodyChunks) { c.HardSetPosition(s.mainBodyChunk.pos + new Vector2(0f, 14f)); c.vel = default; } keys = Keys(0, 1); yield return null; } Say($"straight back on: {On()}"); keys = Keys();
+
+        void Mount() { foreach (BodyChunk c in p.bodyChunks) { c.HardSetPosition(s.mainBodyChunk.pos + new Vector2(0f, 12f)); c.vel = s.mainBodyChunk.vel; } }
+        void Calm() { s.GetType().GetField("grudge", All).SetValue(s, 0); s.GetType().GetProperty("Tired", All).SetValue(s, 0, null); p.stun = 0; p.vineGrabDelay = 0; }
+        foreach (int side in new[] { -1, 1 })
+        {
+            for (int i = 0; i < 6000 && !(Get2(s, "leg").ToString() == "Rise" && s.mainBodyChunk.pos.y > 700f); i++) { Alone(room, real, p.abstractCreature); if (i % 100 == 0) Put(p, safe.x, safe.y); yield return null; }
+            Calm(); for (int i = 0; i < 30 && !On(); i++) { Mount(); keys = Keys(0, 1); yield return null; } keys = Keys();
+            for (int i = 0; i < 25; i++) yield return null;
+            string before = Flight(s); int took = 0; for (; took < 60 && On() && Get2(s, "leg").ToString() == "Rise"; took++) { keys = Keys(side); yield return null; } keys = Keys();
+            float x0 = s.mainBodyChunk.pos.x; for (int i = 0; i < 50 && On(); i++) yield return null;
+            Say($"leant {side} for {took}: on {On()}, went {s.mainBodyChunk.pos.x - x0:0} px\n    from {before}\n    to   {Flight(s)}");
+            // And off, the ordinary way.
+            keys = Keys(side, 0, jmp: true); yield return null; yield return null; Vector2 v = p.mainBodyChunk.vel; float y0 = p.mainBodyChunk.pos.y, up = y0; if (side == 1) Shot("jump"); for (int i = 0; i < 25; i++) { keys = Keys(side, 0, jmp: true); yield return null; up = Mathf.Max(up, p.mainBodyChunk.pos.y); } keys = Keys();
+            Say($"jumped off: on {On()}, speed {v}, {(up - y0) / 20f:0.0} tiles up"); Put(p, safe.x, safe.y);
+        }
+
+        // From the ground, where it has to carry him to the bottom of the updraft first.
+        if (startRoom.ToUpper() != "DEWL_A02") yield break;
+        for (int turn = 0; turn < 2; turn++)
+        {
+            for (int i = 0; i < 9000 && !(Get2(s, "leg").ToString() == "Pass" && ((IntVector2)Get2(s, "goal")).y < 10 && s.mainBodyChunk.pos.y < 230f); i++) { Alone(room, real, p.abstractCreature); if (i % 100 == 0) Put(p, safe.x, safe.y); yield return null; }
+            Calm(); for (int i = 0; i < 30 && !On(); i++) { Mount(); keys = Keys(0, 1); yield return null; } keys = Keys(); string from = Flight(s); float y1 = p.mainBodyChunk.pos.y, best = y1; int ticks = 0;
+            for (; ticks < 500 && On(); ticks++) { yield return null; best = Mathf.Max(best, p.mainBodyChunk.pos.y); } Say($"from the ground: {ticks} steps, {(best - y1) / 20f:0.0} tiles up, he is {(p.dead ? "dead" : "alive")} {p.animation} {p.bodyMode} at {p.mainBodyChunk.pos}, stun {p.stun}, delay {p.vineGrabDelay}\n    from {from}\n    to   {Flight(s)}");
+        }
+    }
+
+    // What the other scene leaves out: rocks, spears, the rain, and two of them at once.
+    IEnumerator SailHit(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room; AbstractCreature[] all = Sailbacks(room); foreach (AbstractCreature a in all) a.remainInDenCounter = 5;
+        void Hush() { p.stun = 0; Alone(room, all.Concat(new[] { p.abstractCreature }).ToArray()); }
+        for (int i = 0; i < 800 && all.Any(a => a.realizedCreature?.room == null); i++) { Hush(); yield return null; }
+        AbstractCreature real = all[0]; Creature s = real.realizedCreature; game.cameras[0].followAbstractCreature = real; Say($"{all.Count(a => a.realizedCreature?.room != null)} out of {all.Length}");
+        for (int i = 0; i < 500; i++) { Hush(); yield return null; }
+
+        // A thrown spear, from the side.
+        PhysicalObject spear = Arm(p); int side = room.GetTile(s.mainBodyChunk.pos + new Vector2(90f, 0f)).Solid ? -1 : 1;
+        for (int i = 0; i < 14; i++) { p.bodyChunks[0].HardSetPosition(s.mainBodyChunk.pos + new Vector2(side * 90f, 0f)); p.bodyChunks[1].HardSetPosition(p.bodyChunks[0].pos - new Vector2(0f, 16f)); foreach (var c in p.bodyChunks) c.vel = default; keys = Keys(-side, 0, thrw: i > 8); yield return null; }
+        keys = Keys(); for (int i = 0; i < 8; i++) yield return null; Say($"spear {((Weapon)spear).mode}: {Flight(s)}"); Shot("hit");
+        for (int i = 0; i < 160; i++) { Hush(); yield return null; if (i % 40 == 0) Say($"  {i}: {Flight(s)}"); }
+        // Badly hurt ones go home by themselves, as the game's own do.
+        ((HealthState)real.state).health = 1f; s.stun = 0; s.Violence(null, new Vector2(3f, 0f), s.mainBodyChunk, null, Creature.DamageType.Blunt, 0.01f, 45f); yield return null; Say("rock: " + Flight(s)); for (int i = 0; i < 120; i++) { Hush(); yield return null; } Say("then: " + Flight(s));
+
+        if (all.Length > 1) { Creature other = all[1].realizedCreature; game.cameras[0].followAbstractCreature = all[1]; int hits = 0; while (!other.dead && hits < 6) { hits++; other.Violence(null, new Vector2(4f, 0f), other.mainBodyChunk, null, Creature.DamageType.Stab, 1f, 20f); yield return null; } Say($"the other died after {hits} stabs"); for (int i = 0; i < 25; i++) yield return null; Shot("falling"); for (int i = 0; i < 260; i++) { Hush(); yield return null; } Shot("dead"); Say($"it lies at {other.mainBodyChunk.pos}, room {other.room?.abstractRoom.name ?? "none"}, {Flight(other)}"); }
+
+        game.cameras[0].followAbstractCreature = real; game.world.rainCycle.timer = game.world.rainCycle.cycleLength - 2300; int took = 0;
+        for (; took < 2400 && !real.InDen; took++) { p.stun = 0; yield return null; if (took % 200 == 0 && s.room != null) Say($"  {took / 40} s: {Flight(s)}"); }
         Say($"rain: in den {real.InDen} at {real.Room.name} after {took / 40} s");
     }
 

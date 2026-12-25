@@ -7,6 +7,10 @@ namespace Downstream.Gear;
 internal sealed class Updraft : UpdatableAndDeletable, IDrawable
 {
     private readonly float left, bottom, right, top;
+
+    /// <summary>All four edges are included.</summary>
+    public IntRect Tiles { get; }
+
     private readonly Vector2[] pos;
     private readonly Vector2[] lastPos;
     private readonly float[] speed;
@@ -15,6 +19,7 @@ internal sealed class Updraft : UpdatableAndDeletable, IDrawable
     public Updraft(Room room, IntRect tiles)
     {
         this.room = room;
+        Tiles = tiles;
         left = tiles.left * 20f;
         bottom = tiles.bottom * 20f;
         right = (tiles.right + 1) * 20f;

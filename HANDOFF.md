@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated on December 24, 2026, for a fresh session. It covers where things stand and what isn't obvious from the code or the outline, plus how to set up another PC.
+Last updated on December 25, 2026, for a fresh session. It covers where things stand and what isn't obvious from the code or the outline, plus how to set up another PC.
 
 - [Game plan](Downstream%20a%20Rain%20World%20successor%20game%20plan.md): the original design
 - [OUTLINE.md](OUTLINE.md): the living plan, with milestones, region sizes, gate karma, and what is built and tested
@@ -27,7 +27,19 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ### What was being worked on
 
-**The linewalker, last, on December 25.** It is written, in the Canopy, installed on this PC and pushed, but nobody has played with it. What it does is in `OUTLINE.md` under milestone 11, and session 15 of the checklist is for it.
+**The sailback, last, on December 25.** It is written, lives on both walls, and is installed on this PC and pushed, but nobody has played with it. What it does is in `OUTLINE.md` under milestone 11, and session 16 of the checklist is for it.
+
+- **It has none of the game's own thinking or paths,** like batflies. `Sailback.cs` is the breed and `Soaring`, its numbers. `Airways.cs` reads the room once, for its updrafts, ledges and the way through the air, and knows nothing about the game, so it can be tested outside. `SailbackBody.cs` flies, and `SailbackGraphics.cs` draws it from points in three directions.
+- **Its back is one of the game's climbable vines,** as hung ropes are, so getting on and holding on are the game's own. The jump off is ours (`Launch`), because the game's own jump from a vine is only a push.
+- **It never shoves anyone** (`CollideWithObjects` is off while it lives). With that on, it would knock away anyone trying to land on it. Weapons don't look at that setting, so they still hit.
+- **`Newcomers.cs` puts it in its rooms.** A new home needs a den, updrafts and ledges beside them, which `tools/tests/sailback.ps1` checks.
+- **`sail@ROOM` in the playtest** watches its rounds, gets on from a ledge with real buttons, rides until it rolls over, leans both ways and jumps off. `sailhit@ROOM` does a spear, a rock, dying and the rain.
+- **It has been through all of that in the game** in each of its four rooms, and as the Heir in `DEWL_C06`. It once got stuck in the two-tile shaft there, so `Easy` in `Airways.cs` turns down ledges it could only squeeze to. All 15 outside tests pass.
+- **The playtest now unpauses itself.** A key press or click in its window used to pause the game, and the scene ran on with nothing moving.
+
+**The empty timer, also on December 25** and also installed and pushed. `Screens/HighTimer.cs` tells the game which rooms are above the clouds, and the game draws the rest. The outline has it under milestone 6. `timer@ROOM` in the playtest shows how it is drawn.
+
+**The linewalker, earlier on December 25.** It is written, in the Canopy, installed on this PC and pushed, but nobody has played with it. What it does is in `OUTLINE.md` under milestone 11, and session 15 of the checklist is for it.
 
 - **It is a creature of our own,** not a changed lizard. `Linewalker.cs` is the breed, how the game makes one, and `Dinner`, its numbers. `LinewalkerBody.cs` moves, `LinewalkerAI.cs` decides, `LinewalkerGraphics.cs` draws and `Line.cs` is anything it can eat. It borrows the blue lizard's costs and so its routes, and nothing had to be baked again.
 - **World files can't name a new creature,** so `Futures/Newcomers.cs` puts it in its rooms: `A02`, `B04`, `C02` and `D03`, or `A02`, `B02` and `D03` for the Heir.
@@ -242,7 +254,7 @@ In the game, Dev Console has:
 
 ## How it fits together
 
-- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat, the linewalker and letting Miros birds into the Middens, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Screens/` is when the camera moves to the next screen, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
+- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat, the linewalker, the sailback and letting Miros birds into the Middens, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Screens/` is when the camera moves to the next screen and where the cycle timer is empty, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
 - `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, by RoomBuilder or `tools/bake_rooms.py`, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
 - `tools/RoomBuilder/`: `Gutterlands.cs` and `Middens.cs` with the four files beside each, `CableCanopy.cs`, `TwinSpires.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs`, `WestWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
 
