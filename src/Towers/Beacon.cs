@@ -130,7 +130,7 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
         HeirUnlock.OpenOnHeir = true;
         RainWorldGame.BeatGameMode(game, true);
         game.manager.musicPlayer?.FadeOutAllSongs(100f);
-        game.manager.RequestMainProcessSwitch(ProcessManager.ProcessID.SlugcatSelect, FadeSeconds);
+        game.manager.RequestMainProcessSwitch(LampScene.Next(game.manager, TowerRooms.At(room.abstractRoom.name)), FadeSeconds);
     }
 
     private void Light()

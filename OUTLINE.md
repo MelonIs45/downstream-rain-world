@@ -724,15 +724,47 @@ Started in 0.12.0 with sound, for the regions that exist so far. A script checke
 - [ ] Songs that play on reaching a new region
 - [ ] Opening, tower and ending scenes
 
-**The tower scene** plays when the Forebear lights the lamp, between the fade and the menu. The user paints it. Each picture is 16:9 and at least 1366 x 768, with the character, the foreground and the background clearly apart, so it can be cut into layers. The lamp is a small diamond on a thin post, warm yellow when lit. He is slate blue, with a scarf of old rope, dark hands and a tail that darkens to the tip.
+**The pictures for the scenes,** 19 in all, are painted with code at the user's request, straight into layers. `tools/story_art/lamp.py` has the tower scene, and the tools it shares are in `paint.py`. The user can replace any of them with one of their own. `scene.py` turns them into slideshows for SlugBase, in `mod/slugbase/slideshows`. For every one:
+
+- 16:9, at least 1366 x 768, with no text.
+- The character, the foreground and the background clearly apart, so it can be cut into layers.
+- The user's two menu pictures show how both slugcats look, and are the ones to match. The Forebear is slate blue, with a scarf of pale old rope, dark hands and a tail that darkens to the tip. The Heir is orange, with longer fur that fades to black at the tail.
+- **Never draw the key's symbols so they can be read.** They are different in every history. Leave five plain round patches instead.
+- Nothing that is only true of one tower, such as which of the two iterators has fallen. One set does for both endings.
+
+Order to make them in: the tower, the Heir's ending, the Forebear's opening, the Heir's opening. A scene still works without the ones marked *spare*.
+
+**The Forebear's opening,** when his campaign starts:
+
+1. **Home.** Green water gardens under an open sky, with great stone bowls spilling into each other. He sits in the mouth of his burrow. He has no scarf yet.
+2. **The flood.** Dark, in heavy rain. Brown water comes down over the terraces, and he clings to a fraying rope.
+3. **Under.** *Spare.* Blue-black water. He tumbles through it, small, among broken things, with the rope still in his hand and pale light far above.
+4. **The heaps.** Grey morning. He lies on a hill of rubbish below the pipe that threw him out, with the rope wound round his neck. That is where the scarf comes from.
+5. **Up.** From low down behind him. He looks up between two walls so tall that their tops are lost in cloud, one on each side.
+
+**The tower scene,** built on December 25, 2026. It plays when the Forebear lights the lamp, between the fade and the menu, and takes about 47 seconds. The pause button skips it. The lamp is a small diamond on a thin post, warm yellow when lit:
 
 1. **Arrival.** Wide, cold and blue. He stands small at the top of the tower, seen from behind, beside the dark lamp. Clouds lie below like a sea.
 2. **The light.** Close. The lamp has just caught, and warm light falls on his face.
-3. **The answer.** Very wide. The lamp shines on one side, and far off across the clouds a second light answers from the other tower.
-4. **Rest.** He lies curled up under the lit lamp, with the loose end of his scarf in the wind and a coil of rope and a spear beside him.
-5. **Centuries later.** The same view as the fourth. The lamp is out and leaning, there is snow or rust, and only a piece of his scarf is left on the post. The Heir stands there, small and orange, looking down.
+3. **The answer.** Very wide. The lamp shines on one side, and far off across the clouds a second light answers from the other tower. It is mirrored for the east.
+4. **Rest.** *Spare.* He lies curled up under the lit lamp, with the loose end of his scarf in the wind and a coil of rope and a spear beside him.
+5. **Centuries later.** The same view as the fourth. The lamp is out, there is frost on everything, and only a piece of his scarf is left on the post. The Heir stands there, small and orange, looking down.
 
-Text on none of them. The same five do for both towers, with the third one mirrored for the east.
+**The Heir's opening,** when his campaign starts:
+
+1. **The quarters.** A small room high in the tower, with two lanterns and rows of bunks. All of them are empty but his, and there is frost on the window. He is curled up asleep, his fur a dull rust, because he is hungry.
+2. **The painting.** He holds a lantern up to a wall. On it, in old paint, is a slate blue slugcat in a scarf, climbing, with five round patches beside him too dark to make out.
+3. **The edge.** *Spare.* He stands at the end of a broken beam in the wind, with nothing but cloud below him.
+4. **Down.** He slides down a long pole into pink cloud, going out of the picture at the bottom.
+
+**The Heir's ending,** after the two meet in `DROT_E01`, between the white and the credits:
+
+1. **Found.** Very dark, with one light. The two sit facing each other at the bottom of the shaft, small, with five dim round lights going up the wall above them.
+2. **The scarf.** Close and warm. The Forebear puts the loose end of his scarf round the Heir.
+3. **The way they came.** *Spare.* Very wide, the whole world from the side, from the clouds to the deep. Ropes, spears and small lights mark one line all the way through it.
+4. **Letting go.** Their outlines come apart into blue and orange sparks, which mix as they drift up into gold.
+5. **The lamp.** The top of the tower again, with nobody there and the scrap of scarf still on the post. The lamp is lit.
+
 - [x] Campaign menu art for both slugcats, supplied by the user on December 25, 2026, and the Heir ascended after his ending
 - [ ] Final balance pass, then the first public release, on the Steam Workshop. Nothing is uploaded before every milestone is done
 
@@ -887,7 +919,7 @@ Added on December 24, 2026. Carry on up from sessions 7 and 8, or go to either g
 - [ ] **95.** East spire: climb inside, by `E03` and `E06`, without gear. The coils are easy to see before they matter *(M9)*
 - [ ] **96.** Climb `E02` and `E05` on their updrafts. Missing one in `E05` kills, and that feels fair *(M9)*
 - [ ] **97.** The great dish, `E04`, can be crossed and climbed on foot, by the mast through the middle *(M9)*
-- [ ] **98.** Light the lamp in `T01`, and in another slot the one in `T02`. Each saves that side's history, flashes the key through twice, then ends his story and opens the menu on the Heir. Walking off ends it sooner, and dying beside it doesn't end it *(M6, M9, M12)*
+- [ ] **98.** Light the lamp in `T01`, and in another slot the one in `T02`. Each saves that side's history, flashes the key through twice, then ends his story, shows five pictures with music, and opens the menu on the Heir. Walking off ends it sooner, and dying beside it doesn't end it *(M6, M9, M12)*
 - [ ] **99.** The Heir wakes on the porch of the tower that was lit, under the painted key, with a lantern beside him *(M6, M9)*
 - [ ] **100.** He gets from the top down to the wall on foot, and through the gate at karma 1 *(M6, M9)*
 - [ ] **101.** The clouds are below in every open room, the two spires look nothing alike, and no rain falls *(M6, M9)*

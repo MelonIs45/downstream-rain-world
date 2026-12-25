@@ -1,0 +1,672 @@
+{
+	"id": "Downstream_Lamp_East",
+	"slideshow_folder": "scenes/story - lamp",
+	"next_process": "SlugcatSelect",
+	"scenes": [
+		{
+			"name": "Downstream_Lamp_East_1",
+			"fade_in_start": 0.4,
+			"fade_in_end": 1.6,
+			"fade_out_start": 7.9,
+			"camera_path": [
+				[
+					-160,
+					-90
+				],
+				[
+					140,
+					45
+				]
+			],
+			"images": [
+				{
+					"name": "arrival - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "arrival - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "arrival - far",
+					"pos": [
+						208,
+						-36
+					],
+					"depth": 7,
+					"shader": "Basic"
+				},
+				{
+					"name": "arrival - cloud0",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 5.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "arrival - cloud1",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3.8,
+					"shader": "Basic"
+				},
+				{
+					"name": "arrival - cloud2",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "arrival - ledge",
+					"pos": [
+						167,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "arrival - lamp",
+					"pos": [
+						744,
+						117
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "arrival - forebear",
+					"pos": [
+						459,
+						115
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "arrival - front",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.25,
+					"shader": "Basic"
+				},
+				{
+					"name": "arrival - motes",
+					"pos": [
+						-61,
+						-36
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Lamp_East_2",
+			"fade_in_start": 9.6,
+			"fade_in_end": 10.8,
+			"fade_out_start": 16.1,
+			"camera_path": [
+				[
+					-160,
+					-35
+				],
+				[
+					130,
+					45
+				]
+			],
+			"images": [
+				{
+					"name": "light - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "light - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "light - far",
+					"pos": [
+						208,
+						-36
+					],
+					"depth": 7,
+					"shader": "Basic"
+				},
+				{
+					"name": "light - cloud1",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3.8,
+					"shader": "Basic"
+				},
+				{
+					"name": "light - cloud2",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "light - glowback",
+					"pos": [
+						162,
+						-36
+					],
+					"depth": 2.5,
+					"shader": "Basic"
+				},
+				{
+					"name": "light - lamp",
+					"pos": [
+						876,
+						-36
+					],
+					"depth": 2.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "light - forebear",
+					"pos": [
+						249,
+						-36
+					],
+					"depth": 1.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "light - scarf",
+					"pos": [
+						-64,
+						111
+					],
+					"depth": 1.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "light - glow",
+					"pos": [
+						451,
+						-31
+					],
+					"depth": 2.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "light - motes",
+					"pos": [
+						230,
+						-17
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Lamp_East_3",
+			"fade_in_start": 17.8,
+			"fade_in_end": 19.0,
+			"fade_out_start": 25.8,
+			"camera_path": [
+				[
+					300,
+					15
+				],
+				[
+					-300,
+					45
+				]
+			],
+			"images": [
+				{
+					"name": "answer east - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "answer east - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - stars",
+					"pos": [
+						-64,
+						397
+					],
+					"depth": 8.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - glowfar",
+					"pos": [
+						11,
+						158
+					],
+					"depth": 8,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - tower far",
+					"pos": [
+						174,
+						-36
+					],
+					"depth": 6.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - spark",
+					"pos": [
+						107,
+						281
+					],
+					"depth": 6.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - cloud0",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 5.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - cloud1",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3.8,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - tower",
+					"pos": [
+						992,
+						-36
+					],
+					"depth": 4.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - forebear",
+					"pos": [
+						1066,
+						365
+					],
+					"depth": 4.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - tower",
+					"pos": [
+						992,
+						-36
+					],
+					"depth": 4.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - cloud1",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3.8,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - forebear",
+					"pos": [
+						1066,
+						365
+					],
+					"depth": 4.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - cloud2",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - glow",
+					"pos": [
+						613,
+						31
+					],
+					"depth": 4.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "answer east - motes",
+					"pos": [
+						-64,
+						-30
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Lamp_East_4",
+			"fade_in_start": 27.5,
+			"fade_in_end": 28.7,
+			"fade_out_start": 35.0,
+			"camera_path": [
+				[
+					120,
+					70
+				],
+				[
+					-90,
+					-70
+				]
+			],
+			"images": [
+				{
+					"name": "rest - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "rest - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - stars",
+					"pos": [
+						-64,
+						397
+					],
+					"depth": 8.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - far",
+					"pos": [
+						208,
+						-36
+					],
+					"depth": 7,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - cloud0",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 5.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - cloud1",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3.8,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - cloud2",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - ledge",
+					"pos": [
+						167,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - glowback",
+					"pos": [
+						241,
+						-36
+					],
+					"depth": 4.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - lamp",
+					"pos": [
+						744,
+						117
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - things",
+					"pos": [
+						828,
+						106
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - forebear",
+					"pos": [
+						409,
+						109
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - glow",
+					"pos": [
+						499,
+						68
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - front",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.25,
+					"shader": "Basic"
+				},
+				{
+					"name": "rest - motes",
+					"pos": [
+						-61,
+						-36
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Lamp_East_5",
+			"fade_in_start": 36.7,
+			"fade_in_end": 37.9,
+			"fade_out_start": 46.2,
+			"camera_path": [
+				[
+					140,
+					-80
+				],
+				[
+					-160,
+					85
+				]
+			],
+			"images": [
+				{
+					"name": "centuries later - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "centuries later - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "centuries later - far",
+					"pos": [
+						208,
+						-36
+					],
+					"depth": 7,
+					"shader": "Basic"
+				},
+				{
+					"name": "centuries later - cloud0",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 5.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "centuries later - cloud1",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3.8,
+					"shader": "Basic"
+				},
+				{
+					"name": "centuries later - cloud2",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "centuries later - ledge",
+					"pos": [
+						264,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "centuries later - lamp",
+					"pos": [
+						744,
+						117
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "centuries later - heir",
+					"pos": [
+						383,
+						101
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "centuries later - front",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.25,
+					"shader": "Basic"
+				},
+				{
+					"name": "centuries later - motes",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		}
+	],
+	"music": {
+		"name": "NA_19 - Halcyon Memories",
+		"fadein": 2
+	}
+}

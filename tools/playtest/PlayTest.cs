@@ -497,21 +497,40 @@ sealed class PlayTest : BaseUnityPlugin
             if (lit < 0 && (bool)lamp.GetType().GetField("lit", All).GetValue(lamp)) { lit = ticks; Shot("lit"); if (scene == "lampdie") p.Die(); }
             int symbol = (int)lamp.GetType().GetMethod("Showing", All).Invoke(lamp, null); if (symbol != last && symbol >= 0) { shown += symbol + " "; if (shown.Length == 2) Shot("key"); } last = symbol;
             // Out by the way he came, or as good as.
-            if (scene == "lampleave" && lit >= 0 && ticks == lit + 40) { p.RemoveFromRoom(); p.room = null; }
+            if ((scene is "lampleave" or "lamphear" or "lampskip") && lit >= 0 && ticks == lit + 40) { p.RemoveFromRoom(); p.room = null; }
         }
         Say($"{room.abstractRoom.name}: lit after {lit / 40f:0.0} s, key {shown}, left for {game.manager.upcomingProcess?.value ?? "nowhere"} {(ticks - lit) / 40f:0.0} s later, finished {save.deathPersistentSaveData.ascended}, dead {p.dead}, Heir unlocked {SlugcatStats.SlugcatUnlocked(new SlugcatStats.Name("DownstreamHeir"), game.rainWorld)}");
         if (game.manager.upcomingProcess == null || scene == "lampdie") yield break;
-        for (int i = 0; i < 4000; i++) yield return null;
+        for (int i = 0; i < 9000; i++) yield return null;
         Say("THE MENU NEVER CAME");
     }
 
     void WatchAfterLamp()
     {
         On.Menu.SlugcatSelectMenu.MineForSaveData += (o, manager, name) => name.value != "DownstreamForebear" ? null : new Menu.SlugcatSelectMenu.SaveGameData { karmaCap = 4, karma = 2, food = 3, cycle = 12, hasGlow = true, hasMark = true, ascended = true, shelterName = "DSPR_S01" };
-        int ticks = 0;
+        int ticks = 0, shown = -1, faults = 0; float heard = 0f; bool half = false;
+        On.Menu.SlideShow.RawUpdate += (o, s, dt) =>
+        {
+            bool was = s.exitedSlideshow; o(s, dt); if (s.exitedSlideshow && !was) Say($"left picture {s.current + 1} at {s.inSceneTime:0.00} of it, pause pressed {RWInput.CheckPauseButton(0, inMenu: false)}, focused {Application.isFocused}"); if (s.exitedSlideshow) return;
+            var page = s.preloadedScenes[s.current];
+            if (s.current != shown)
+            {
+                shown = s.current; half = false; var missing = page.depthIllustrations.Where(d => d.texture == null || d.texture.width < 8).Select(d => d.fileName).ToArray(); faults += missing.Length;
+                Say($"{s.slideShowID} picture {shown + 1} of {s.playList.Count}: {page.depthIllustrations.Count} layers, {page.flatIllustrations.Count} flat, missing [{string.Join(", ", missing)}], camera {string.Join(" to ", page.cameraMovementPoints)}, song {s.manager.musicPlayer?.song?.name ?? "none"}");
+            }
+            // Edges show first at the ends of the camera's path, and on the nearest layers.
+            foreach (var d in page.depthIllustrations.Where(d => d.fileName.EndsWith("- sky") || (d.fileName.Contains("- cloud") && page.sceneID.value.EndsWith("4"))))
+            {
+                float x = d.pos.x - page.camPos.x * 80f / d.depth, y = d.pos.y - page.camPos.y * 80f / d.depth;
+                if (x > 0f || x + d.texture.width < 1366f || y > 0f || (d.fileName.EndsWith("- sky") && y + d.texture.height < 768f)) if (faults++ < 5) Say($"EDGE SHOWING on {d.fileName} at {x:0},{y:0}");
+            }
+            if (scene != "lamphear") { if (!half && s.inSceneTime > 0.55f) { half = true; Shot($"scene {shown + 1}"); } }
+            else if (Time.time - heard > 5f) { heard = Time.time; var song = s.manager.musicPlayer?.song; Say($"song {song?.name ?? "none"}, playing {song?.subTracks[0].source?.isPlaying}, volume {song?.volume:0.00}"); }
+            if (scene == "lampskip" && shown == 1 && s.inSceneTime > 0.3f) Menu.SlideShow.AutobotSkipSlideShow = true;
+        };
         On.Menu.SlugcatSelectMenu.Update += (o, s) =>
         {
-            o(s); ticks++;
+            o(s); ticks++; if (ticks == 1) Say($"pictures shown {shown + 1}, faults {faults}, song on arrival {s.manager.musicPlayer?.song?.name ?? "none"}");
             if (ticks == 80) { Say($"menu open on {s.slugcatPages[s.slugcatPageIndex].slugcatNumber}, unlocked {s.SlugcatUnlocked(new SlugcatStats.Name("DownstreamHeir"))}, button '{s.startButton.menuLabel.text}'"); Shot("menu"); s.slugcatPageIndex = s.slugcatPages.FindIndex(p => p.slugcatNumber.value == "DownstreamForebear"); }
             if (ticks == 90) { var page = s.slugcatPages[s.slugcatPageIndex]; Say($"his own page: scene {page.slugcatImage.sceneID}, {page.slugcatImage.depthIllustrations.Count} layers"); }
             if (ticks == 160) { Shot("his page"); Say("DONE"); script = null; Application.Quit(); }

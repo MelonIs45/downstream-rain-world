@@ -70,6 +70,7 @@ public sealed class Plugin : BaseUnityPlugin
             StashKeeper.Apply();
             ScavengerStanding.Apply();
             Beacon.Apply();
+            LampScene.Apply();
             GateTypes.Apply();
             HeirGates.Apply();
             SluiceWater.Apply();
