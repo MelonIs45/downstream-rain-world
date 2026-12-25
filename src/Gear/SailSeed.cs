@@ -101,9 +101,9 @@ internal sealed class SailSeed : PlayerCarryableItem, IDrawable
         float lift = Updraft.LiftAt(room, carrier.mainBodyChunk.pos);
         foreach (BodyChunk chunk in carrier.bodyChunks)
         {
-            chunk.vel.y = Glide.Vertical(chunk.vel.y, lift, input.y < 0, Tears);
+            chunk.vel.y = Glide.Vertical(chunk.vel.y, carrier.gravity, lift, input.y < 0, Tears);
             chunk.vel.x = Glide.Sideways(chunk.vel.x, input.x);
-            KeepInRoom(chunk);
+            KeepInRoom(room, chunk);
         }
 
         // Hang below the sail, not sideways.
@@ -111,7 +111,7 @@ internal sealed class SailSeed : PlayerCarryableItem, IDrawable
         carrier.bodyChunks[1].vel.y -= 0.4f;
     }
 
-    private void KeepInRoom(BodyChunk chunk)
+    internal static void KeepInRoom(Room room, BodyChunk chunk)
     {
         if (chunk.pos.x < 30f) chunk.vel.x = Mathf.Max(chunk.vel.x, 1f);
         else if (chunk.pos.x > room.PixelWidth - 30f) chunk.vel.x = Mathf.Min(chunk.vel.x, -1f);

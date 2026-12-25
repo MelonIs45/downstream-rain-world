@@ -8,6 +8,8 @@
 		"food_max": 8,
 		"throw_skill": 1,
 		"world_state": "DownstreamHeirWest",
-		"start_room": "DSPR_T01"
+		"start_room": "DSPR_T01",
+		"select_menu_scene": "Downstream_Slugcat_Heir",
+		"select_menu_scene_ascended": "Downstream_Ghost_Heir"
 	}
 }

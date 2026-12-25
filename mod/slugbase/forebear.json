@@ -8,6 +8,7 @@
 		"food_max": 7,
 		"throw_skill": 1,
 		"world_state": "DownstreamForebear",
-		"start_room": "DGUT_A01"
+		"start_room": "DGUT_A01",
+		"select_menu_scene": "Downstream_Slugcat_Forebear"
 	}
 }

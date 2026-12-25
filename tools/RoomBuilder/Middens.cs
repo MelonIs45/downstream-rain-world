@@ -338,7 +338,7 @@ internal static partial class Middens
         if (!down)
         {
             Scaffold(room, new[] { 24, 32, 41 }, 7, 12, 17, 22);
-            Scaffold(room, new[] { 30, 34 }, 33, 36, 41, 46, 51);
+            Scaffold(room, new[] { 30, 34 }, 33, 38, 42, 46, 51);
         }
         else
         {

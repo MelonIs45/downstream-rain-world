@@ -648,7 +648,7 @@ internal static class CableCanopy
         Strand(room, 0, 44, 54, 40, 3, 8);
         if (!down)
         {
-            Strand(room, 82, 37, 135, 42, 3, 8);
+            Strand(room, 82, 42, 135, 42, 2, 8);
             Strand(room, 0, 13, 60, 24, 4, 7);
         }
         else
@@ -670,7 +670,7 @@ internal static class CableCanopy
         // Its heart has split.
         if (down) for (int y = 30; y <= 46; y++) room.Carve(63 + (y - 30) / 2 + y / 4 % 2, y, 66 + (y - 30) / 2 + y / 4 % 2, y);
         // In from the cables.
-        room.Carve(47, 41, 57, 45).Carve(79, 38, 89, 42).Carve(50, 25, 62, 28);
+        room.Carve(47, 41, 57, 45).Carve(79, down ? 38 : 43, 89, down ? 42 : 46).Carve(50, 25, 62, 28);
         Pole(room, 57, 31, 47);
         Pole(room, 79, 30, 47);
         // Arms over it, to look out from.
@@ -689,7 +689,7 @@ internal static class CableCanopy
             // One arm has bent as far as it will go, and most of the other is lying on the cable.
             Slab(room, 33, 49, 57, 62, 4);
             room.Block(81, 64, 91, 66).Block(81, 61, 87, 63).Block(92, 65, 93, 66);
-            Slab(room, 92, 38, 108, 35, 4);
+            Slab(room, 92, 35, 108, 32, 4);
             Rope(room, 96, 40, 71);
             room.Block(56, 8, 57, 16).Block(83, 26, 86, 30).Block(127, 28, 128, 34).Block(53, 11, 57, 16).Block(87, 27, 87, 27).Block(120, 27, 128, 31);
             Rope(room, 52, 24, 32);
@@ -1137,7 +1137,7 @@ internal static class CableCanopy
         }
         Yard(37, 45, 28, 0, 7);
         if (!down) Yard(37, 56, 46, 5, 2);
-        Yard(30, 17, 36, -6);
+        Yard(30, 17, down ? 36 : 33, -6);
         if (!down) Yard(30, 10, 64, 6, 5);
         Yard(37, 58, 84, -7, 4);
         if (!down) Yard(30, 21, 76, 0, 9);
@@ -1152,7 +1152,7 @@ internal static class CableCanopy
         }
         // A rope still hangs from the roof on that side. It ends a long way up.
         else Pole(room, 18, 60, 106);
-        room.Carve(31, 9, 36, 13).Carve(31, down ? 31 : 37, 36, down ? 34 : 40);
+        room.Carve(31, 9, 36, 13).Carve(31, down ? 31 : 34, 36, down ? 34 : 38);
         if (!down) room.Carve(31, 56, 36, 59).Carve(31, 77, 36, 80);
         // The lookout, under a roof of its own.
         room.Block(28, 94, 67, 97).Block(37, 92, 60, 93).Block(64, 98, 67, 113);
@@ -1163,7 +1163,7 @@ internal static class CableCanopy
         room.PlaceUpdraft(61, 0, 66, 90);
         room.PlaceUpdraft(3, 24, 8, 111);
         foreach (int x in new[] { 39, 40, 41 }) Gear(room, "TetherSpool", x, 9);
-        foreach (int x in new[] { 20, 21 }) Gear(room, "TetherSpool", x, 37);
+        foreach (int x in new[] { 20, 21 }) Gear(room, "TetherSpool", x, down ? 37 : 34);
         foreach (int x in down ? new[] { 26, 27 } : new[] { 44, 45 }) Gear(room, "TetherSpool", x, down ? Foot(room, x, 72) : 56);
         Gear(room, "ClingResin", down ? 22 : 33, down ? Foot(room, 22, 88) : 77);
         Gear(room, "TetherSpool", 24, down ? Foot(room, 24, 88) : 77);

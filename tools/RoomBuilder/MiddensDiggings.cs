@@ -87,7 +87,7 @@ internal static partial class Middens
         room.Chimney(new[] { (8, 20), (16, 16), (26, 22), (40, 20), (54, 24), (62, 20), (70, 22) }, new[] { (8, 44), (14, 50), (26, 46), (40, 48), (54, 44), (70, 47) });
         room.Way(5, (44, 9), (61, 8)).Way(5, (44, 61), (61, 62)).Way(5, (10, 22), (20, 20)).Way(4, (8, 33), (10, 24)).Way(4, (8, 33), (22, 42));
         // The shaft is timbered where the screens meet.
-        room.Block(18, 31, 27, 32).Block(43, 34, 50, 36).Block(18, 29, 23, 30);
+        room.Block(18, 31, 27, 32).Block(43, 32, 50, 34).Block(18, 29, 23, 30);
         Iron(room, () =>
         {
             // For the Heir the chain has gone. It turned over as it dropped, and jammed a little lower down. The weight went up to the wheel.
@@ -235,7 +235,7 @@ internal static partial class Middens
         Pole(room, 54, 5, 20);
         WestWall.Chute(room, "DMID_E06", 108, 28, 17);
         Exit(room, "DMID_E07", 131, 18, 1, 0);
-        Drop(room, "DMID_E03", 10, 16);
+        Exit(room, "DMID_E03", 4, 16, -1, 0);
         Den(room, 48, 4, 0, -1);
         Spear(room, 74, 21);
         room.Fruit((73, 20), (112, 24), (105, 24));
@@ -247,7 +247,7 @@ internal static partial class Middens
     /// <summary>The digger: a wheel of buckets on an arm, and a cab behind it with more rooms in it than some camps. It ate its way to here and stopped.</summary>
     private static Layout E06()
     {
-        Layout room = Land("dmid_e06", 2, 2, (0, 66), (3, 66), (4, 52), (12, 52), (24, 40), (30, 35), (46, 35), (54, 38), (86, 37), (120, 37), (131, 39), (132, 54), (135, 54));
+        Layout room = Land("dmid_e06", 2, 2, (0, 66), (3, 66), (4, 52), (12, 52), (24, 40), (30, 32), (46, 32), (54, 33), (80, 34), (86, 37), (120, 37), (131, 39), (132, 54), (135, 54));
         Iron(room, () =>
         {
             const int X = 37, Y = 54;
@@ -285,9 +285,9 @@ internal static partial class Middens
         CableCanopy.Rope(room, 126, 39, 50);
         // The old workings it broke into, under the ground.
         room.Way(6, (18, 12), (34, 9), (48, 12)).Way(5, (48, 12), (62, 22), (76, 23)).Way(6, (76, 23), (96, 14), (112, 14)).Way(4, (18, 12), (12, 20), (18, 26)).Way(4, (18, 26), (34, 25)).Way(3, (112, 14), (122, 22), (116, 29));
-        room.Tunnel(33, 28, 33, 34).Platform(33, 33, 34);
+        room.Tunnel(33, 28, 33, 31).Platform(33, 33, 31);
         Pole(room, 33, 25, 37);
-        room.Tunnel(74, 28, 74, 36).Platform(74, 74, 36);
+        room.Tunnel(74, 28, 74, 33).Platform(74, 74, 33);
         Pole(room, 74, 23, 39);
         room.Block(66, 23, 68, 24).Block(38, 9, 42, 10).Block(90, 14, 93, 18);
         CableCanopy.Rope(room, 96, 15, 19);

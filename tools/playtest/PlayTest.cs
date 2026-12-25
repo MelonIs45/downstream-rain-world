@@ -31,7 +31,7 @@ sealed class PlayTest : BaseUnityPlugin
         scene = Environment.GetEnvironmentVariable("PLAYTEST");
         output = Environment.GetEnvironmentVariable("PLAYTEST_OUT");
         if (string.IsNullOrEmpty(scene)) return;
-        rooms = (Environment.GetEnvironmentVariable("PLAYTEST_ROOM") ?? (scene == "forebear" ? "DGUT_A09" : "DMID_B01")).Split('+');
+        rooms = (Environment.GetEnvironmentVariable("PLAYTEST_ROOM") ?? (scene == "forebear" ? "DWWL_D01" : "DMID_B01")).Split('+');
         startRoom = rooms[0];
         Application.runInBackground = true;
         On.RainWorld.Start += RainWorld_Start;
@@ -71,7 +71,7 @@ sealed class PlayTest : BaseUnityPlugin
         On.AssetManager.ResolveFilePath_string_bool_bool += (o, path, merged, console) =>
         {
             string mine = Path.Combine(project, path.Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar));
-            return new[] { "world", "decals", "palettes" }.Any(f => path.StartsWith(f, StringComparison.OrdinalIgnoreCase)) && File.Exists(mine) ? mine : o(path, merged, console);
+            return new[] { "world", "decals", "palettes", "scenes" }.Any(f => path.StartsWith(f, StringComparison.OrdinalIgnoreCase)) && File.Exists(mine) ? mine : o(path, merged, console);
         };
         // The slugcats too. SlugBase reads every file in these folders.
         On.AssetManager.ListDirectory_string_bool_bool_bool += (o, path, directories, all, modded) => o(path, directories, all, modded).Select(found =>
@@ -79,7 +79,14 @@ sealed class PlayTest : BaseUnityPlugin
             int at = found.IndexOf(@"\mods\downstream\slugbase\", StringComparison.OrdinalIgnoreCase);
             string mine = at < 0 ? "" : Path.Combine(project, found.Substring(at + @"\mods\downstream\".Length));
             return File.Exists(mine) ? mine : found;
-        }).ToArray();
+        }).Concat(New(path)).ToArray();
+        // And the ones that have never been installed.
+        IEnumerable<string> New(string path)
+        {
+            string mine = Path.Combine(project, path), installed = Path.Combine(Application.streamingAssetsPath, "mods", "downstream", path);
+            if (!path.StartsWith("slugbase", StringComparison.OrdinalIgnoreCase) || !Directory.Exists(mine)) return new string[0];
+            return Directory.GetFiles(mine).Where(f => !File.Exists(Path.Combine(installed, Path.GetFileName(f))));
+        }
         // Without this, the rooms of a region that has never been installed load one at a time, with no map or clouds.
         On.AssetManager.ResolveDirectory += (o, path) =>
         {
@@ -94,6 +101,7 @@ sealed class PlayTest : BaseUnityPlugin
         On.RainWorldGame.RawUpdate += (o, s, dt) => { s.myTimeStacker += 2f; o(s, dt); };
         if (scene.EndsWith("hear")) On.RainWorld.Update += (o, s) => { AudioListener.volume = 0f; o(s); };
         On.RWInput.PlayerInput_int += (o, n) => keys;
+        if (scene.EndsWith("menu")) WatchMenu();
         orig(self);
     }
 
@@ -105,7 +113,28 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.EndsWith("leap") ? Leap(self) : scene.EndsWith("gaps") ? Gaps(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene == "drift" ? DriftOff(self) : scene.EndsWith("portrait") ? Pose(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.EndsWith("leap") ? Leap(self) : scene.EndsWith("gaps") ? Gaps(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+    }
+
+    // The campaign menu, with each of our slugcats in front for a while.
+    void WatchMenu()
+    {
+        On.ProcessManager.RequestMainProcessSwitch_ProcessID += (o, s, id) => o(s, id == ProcessManager.ProcessID.Game ? ProcessManager.ProcessID.SlugcatSelect : id);
+        if (scene.StartsWith("flat")) On.Menu.SlugcatSelectMenu.ctor += (o, s, manager) => { manager.rainWorld.flatIllustrations = true; o(s, manager); };
+        // Never the player's own saves.
+        On.Menu.SlugcatSelectMenu.MineForSaveData += (o, manager, name) => !scene.Contains("heirmenu") ? null : new Menu.SlugcatSelectMenu.SaveGameData { karmaCap = 4, karma = 2, food = 3, cycle = 12, hasGlow = true, hasMark = true, ascended = scene.Contains("ascended"), shelterName = name.value == "DownstreamHeir" ? "DSPR_S01" : "DGUT_S01" };
+        On.Menu.SlugcatSelectMenu.Update += (o, s) => { o(s); script ??= Browse(s); try { if (!script.MoveNext()) { Say("DONE"); Application.Quit(); script = Enumerable.Repeat<object>(null, 100000).GetEnumerator(); } } catch (Exception e) { Say("TEST ERROR " + e); Application.Quit(); } };
+    }
+
+    IEnumerator Browse(Menu.SlugcatSelectMenu menu)
+    {
+        foreach (string name in scene.Contains("ascended") ? new[] { "DownstreamHeir", "Yellow" } : new[] { "DownstreamForebear", "DownstreamHeir" })
+        {
+            menu.slugcatPageIndex = menu.slugcatPages.FindIndex(p => p.slugcatNumber.value == name);
+            var page = menu.slugcatPages[menu.slugcatPageIndex];
+            Say($"{name}: page {menu.slugcatPageIndex}, {page.GetType().Name}, scene {page.slugcatImage.sceneID}, {page.slugcatImage.depthIllustrations.Count} layers, {page.slugcatImage.flatIllustrations.Count} flat, glow {page.glowSpriteA != null}, mark {page.markSquare != null}");
+            for (int shot = 0; shot < 3; shot++) { for (int i = 0; i < 100; i++) yield return null; Say($"SHOT {shots + 1} {name} camera {page.slugcatImage.CamPos(1f)}"); Shot(name); }
+        }
     }
 
     Type T(string name) => mod.GetType("Downstream." + name, true);
@@ -356,9 +385,26 @@ sealed class PlayTest : BaseUnityPlugin
         var first = (Player)game.Players[0].realizedCreature; Vector2 start = first.mainBodyChunk.pos;
         for (int i = 0; i < 60; i++)
         {
-            if (scene.EndsWith("view") || scene.EndsWith("screens") || scene.EndsWith("gaps") || scene.Contains("walker") || scene.Contains("sail") || scene.EndsWith("timer")) foreach (BodyChunk chunk in first.bodyChunks) { chunk.pos = chunk.lastPos = start; chunk.vel = default; }
+            if (scene.EndsWith("view") || scene.EndsWith("screens") || scene.EndsWith("gaps") || scene.Contains("walker") || scene.Contains("sail") || scene.EndsWith("timer") || scene == "drift") foreach (BodyChunk chunk in first.bodyChunks) { chunk.pos = chunk.lastPos = start; chunk.vel = default; }
             yield return 0;
         }
+    }
+
+    // A bare wall on the right of a flat, open floor, as near to 6 tiles high as there is. Looked for each time, because rooms change shape.
+    static IntVector2 Wall(Room room, out int tall)
+    {
+        IntVector2 best = default; tall = 0;
+        bool Clear(int x, int y) { Room.Tile t = room.GetTile(x, y); return t.Terrain == Room.Tile.TerrainType.Air && !t.AnyBeam; }
+        for (int x = 8; x < room.TileWidth - 4; x++) for (int y = 3; y < room.TileHeight - 14; y++)
+        {
+            bool open = true;
+            // There can be a small slope at the foot of it.
+            for (int i = 0; i < 5 && open; i++) { open = room.GetTile(x - i, y - 1).Solid; for (int j = 0; j < 9 && open; j++) open = Clear(x - i, y + j) || (i < 2 && j < 2 && room.GetTile(x - i, y + j).Terrain == Room.Tile.TerrainType.Slope); }
+            if (!open) continue;
+            int high = 0; while (high < 40 && room.GetTile(x + 1, y + high).Solid) high++;
+            if (high >= 6 && (tall == 0 || high < tall)) { tall = high; best = new IntVector2(x, y); }
+        }
+        return best;
     }
 
     IEnumerator Forebear(RainWorldGame game)
@@ -366,7 +412,9 @@ sealed class PlayTest : BaseUnityPlugin
         foreach (int _ in Ready(game)) yield return null;
         var p = (Player)game.Players[0].realizedCreature;
         Say($"in {p.room.abstractRoom.name}, gravity {p.gravity}");
-        Put(p, 57, 40);
+        IntVector2 spot = Wall(p.room, out int tall); if (tall == 0) { Say("NO WALL to try it on here"); yield break; }
+        Say($"at a wall {tall} tiles high, from {spot.x}, {spot.y}");
+        Put(p, spot.x, spot.y);
         for (int i = 0; i < 40; i++) yield return null;
         PhysicalObject resin = Give(p, "DownstreamClingResin");
         Say($"holding {p.grasps[0]?.grabbed}, feet at {p.bodyChunks[1].pos}, mode {p.bodyMode}");
@@ -380,7 +428,7 @@ sealed class PlayTest : BaseUnityPlugin
         string[] plans = { "wait", "leap", "kick" };
         foreach (string plan in plans)
         {
-            Put(p, 57, 40); keys = Keys();
+            Put(p, spot.x, spot.y); keys = Keys();
             for (int i = 0; i < 30; i++) yield return null;
             float floor = p.mainBodyChunk.pos.y, top = floor;
             keys = Keys(1, 0, true);
@@ -417,8 +465,8 @@ sealed class PlayTest : BaseUnityPlugin
             }
         }
 
-        // Climbing: grip, then leap while pushing at the wall, to get over the 6 tile wall into the opening at 45.
-        Put(p, 57, 40); keys = Keys(); PhysicalObject second = Give(p, "DownstreamClingResin");
+        // Climbing: grip, then leap while pushing at the wall, to get over the wall.
+        Put(p, spot.x, spot.y); keys = Keys(); PhysicalObject second = Give(p, "DownstreamClingResin");
         for (int i = 0; i < 30; i++) yield return null;
         keys = Keys(1, 0, true);
         for (int i = 0; i < 60; i++) { yield return null; if (i > 8 && p.mainBodyChunk.vel.y <= 1f) break; }
@@ -432,6 +480,99 @@ sealed class PlayTest : BaseUnityPlugin
         foreach (object r in list) Say("recorded " + string.Join(" ", r.GetType().GetFields().Select(f => f.Name + "=" + f.GetValue(r)).ToArray()));
         Say("saved text: " + p.room.game.GetStorySession.saveState.miscWorldSaveData.ToString().Length);
         Shot("end");
+    }
+
+    // The drift cell: the one lying in the room if there is one, then what it does lit, spent, in the sun and in the shade.
+    IEnumerator DriftOff(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room; SaveState save = game.GetStorySession.saveState;
+        Type kind = T("Gear.DriftCell");
+        float Charge(PhysicalObject o) => (float)kind.GetField("charge", All).GetValue(o);
+        bool Lit(PhysicalObject o) => (bool)kind.GetField("lit", All).GetValue(o);
+        bool Sunny(int x, int y) => (bool)kind.GetMethod("InSun", All).Invoke(null, new object[] { room, new IntVector2(x, y) });
+        int placed = room.roomSettings.placedObjects.FindIndex(o => o.type.value == "DownstreamDriftCell");
+        PhysicalObject cell = room.physicalObjects.SelectMany(o => o).FirstOrDefault(o => o.GetType() == kind);
+        Say($"{room.abstractRoom.name}: placed as {placed}, found {cell != null}");
+        if (cell != null)
+        {
+            Vector2 at = room.roomSettings.placedObjects[placed].pos; Put(p, (int)(at.x / 20f) + 1, (int)(at.y / 20f) + 1);
+            for (int i = 0; i < 60; i++) yield return null;
+            Say($"placed at {at}, resting at {cell.firstChunk.pos}, still {cell.firstChunk.vel.magnitude < 0.5f}, saved as '{string.Join(" ", cell.abstractPhysicalObject.unrecognizedAttributes)}', taken {save.ItemConsumed(room.world, false, room.abstractRoom.index, placed)}");
+            Put(p, (int)(cell.firstChunk.pos.x / 20f) + 1, (int)(cell.firstChunk.pos.y / 20f) + 1);
+            foreach (object _ in Hold(20, Keys())) yield return null; Shot("lying");
+            for (int i = 0; i < 40 && p.grasps[0]?.grabbed != cell; i++) { keys = Keys(0, 0, false, false, i % 10 < 4); yield return null; }
+            keys = Keys(); Say($"picked up {p.grasps[0]?.grabbed == cell}, holding {p.grasps[0]?.grabbed} and {p.grasps[1]?.grabbed}, cell {Vector2.Distance(p.mainBodyChunk.pos, cell.firstChunk.pos):0} px away at {cell.firstChunk.pos}, saved as '{string.Join(" ", cell.abstractPhysicalObject.unrecognizedAttributes)}', taken {save.ItemConsumed(room.world, false, room.abstractRoom.index, placed)}");
+        }
+        // Flat ground with nothing over it for a long way, in the sun if there is any.
+        IntVector2 spot = default, shade = default; int best = 0;
+        for (int x = 5; x < room.TileWidth - 5; x++) for (int y = 2; y < room.TileHeight - 5; y++)
+        {
+            if (room.GetTile(x, y).Terrain != Room.Tile.TerrainType.Air || !Enumerable.Range(-1, 3).All(i => room.GetTile(x + i, y - 1).Solid)) continue;
+            int high = 0; while (high < 30 && y + high < room.TileHeight && Enumerable.Range(-1, 3).All(i => room.GetTile(x + i, y + high).Terrain == Room.Tile.TerrainType.Air && !room.GetTile(x + i, y + high).AnyBeam)) high++;
+            if (Sunny(x, y) && high >= 12) high += 100; else if (high >= 4) shade = new IntVector2(x, y);
+            if (high > best) { best = high; spot = new IntVector2(x, y); }
+        }
+        Say($"standing at {spot}, {best % 100} tiles clear above, in the sun {Sunny(spot.x, spot.y)}, shade at {shade}");
+        if (cell == null) cell = Give(p, "DownstreamDriftCell"); else if (p.grasps[0]?.grabbed != cell) p.SlugcatGrab(cell, 0);
+
+        float[] tops = new float[2];
+        for (int go = 0; go < 2; go++)
+        {
+            Put(p, spot.x, spot.y); foreach (object _ in Hold(30, Keys(0, 1))) yield return null; foreach (object _ in Hold(5, Keys())) yield return null;
+            float floor = p.mainBodyChunk.pos.y; int air = 0;
+            if (go == 1) { keys = Keys(0, 0, false, true); yield return null; keys = Keys(); yield return null; Say($"thrown: lit {Lit(cell)}, still held {p.grasps[0]?.grabbed == cell}, weight {p.gravity:0.00}"); }
+            for (int i = 0; i < 320; i++)
+            {
+                keys = Keys(0, 0, i < 30); yield return null; tops[go] = Mathf.Max(tops[go], (p.mainBodyChunk.pos.y - floor) / 20f);
+                if (go == 1 && (i == 5 || i == 50)) Shot("drifting");
+                if (p.bodyChunks[1].ContactPoint.y >= 0) air = i; else if (i > 10) break;
+            }
+            Say($"jumped {tops[go]:0.0} tiles, {air / 40f:0.0} s in the air, weight {p.gravity:0.00}, charge {Charge(cell):0}");
+        }
+        int left = 0; while (Lit(cell) && left < 400) { left++; yield return null; }
+        foreach (object _ in Hold(60, Keys())) yield return null;
+        Say($"burned on for {left / 40f:0.0} s more, lit {Lit(cell)}, charge {Charge(cell):0}, weight back to {p.gravity:0.00}"); Shot("spent");
+        AbstractPhysicalObject copy = SaveState.AbstractPhysicalObjectFromString(room.world, cell.abstractPhysicalObject.ToString());
+        Say($"saved and loaded: {copy.type}, '{string.Join(" ", copy.unrecognizedAttributes)}'");
+
+        // Filling up: in the shade, then where he stood.
+        foreach (IntVector2 where in new[] { shade, spot })
+        {
+            Put(p, where.x, where.y); foreach (object _ in Hold(40, Keys())) yield return null;
+            float from = Charge(cell); foreach (object _ in Hold(200, Keys())) yield return null;
+            Say($"in the sun {Sunny(where.x, where.y)}: {(Charge(cell) - from) / 5f:0.00} a second, held {cell.grabbedBy.Count > 0} at {cell.abstractPhysicalObject.pos.Tile}, so {(Charge(cell) > from ? $"full in {320f / ((Charge(cell) - from) / 5f):0} s" : "never full")}");
+        }
+        // Not full yet: it is only tossed.
+        keys = Keys(0, 0, false, true); yield return null; foreach (object _ in Hold(20, Keys())) yield return null;
+        Say($"thrown while empty: lit {Lit(cell)}, still held {p.grasps[0]?.grabbed == cell}");
+        // Full again, lit, then dropped. It should burn on, and he should weigh what he did.
+        kind.GetField("charge", All).SetValue(cell, 320f); cell.AllGraspsLetGoOfThisObject(true); cell.firstChunk.HardSetPosition(p.mainBodyChunk.pos); p.SlugcatGrab(cell, 0);
+        PhysicalObject rope = Give2(p, "DownstreamSailSeed");
+        foreach (object _ in Hold(20, Keys())) yield return null; keys = Keys(0, 0, false, true); yield return null; foreach (object _ in Hold(10, Keys())) yield return null;
+        Say($"lit again {Lit(cell)}, weight {p.gravity:0.00}");
+        // A sail opened while he drifts must not shake or carry him off.
+        Put(p, spot.x, spot.y + Math.Min(best % 100, 24) - 3); float fastest = 0f, slowest = 0f; keys = Keys(0, 0, true);
+        for (int i = 0; i < 90; i++) { yield return null; if (i > 40) { slowest = Mathf.Min(slowest, p.mainBodyChunk.vel.y); fastest = Mathf.Max(fastest, p.mainBodyChunk.vel.y); } }
+        Shot("sailing"); Say($"with a sail open: speeds {slowest:0.0} to {fastest:0.0}");
+        keys = Keys(); p.ReleaseGrasp(0); for (int i = 0; i < 20; i++) yield return null;
+        Say($"let go: lit {Lit(cell)}, charge {Charge(cell):0}, weight {p.gravity:0.00}");
+        for (int i = 0; i < 300 && Lit(cell); i++) yield return null;
+        Say($"left lying: lit {Lit(cell)}, charge {Charge(cell):0}"); Shot("end");
+
+        // The game only looks after his weight itself when Downpour or The Watcher is on, so try it without.
+        bool downpour = ModManager.MSC, watcher = ModManager.Watcher; ModManager.MSC = ModManager.Watcher = false;
+        kind.GetField("charge", All).SetValue(cell, 30f); kind.GetField("lit", All).SetValue(cell, true); cell.firstChunk.HardSetPosition(p.mainBodyChunk.pos); p.SlugcatGrab(cell, 0);
+        yield return null; yield return null; float light = p.gravity; foreach (object _ in Hold(40, Keys())) yield return null;
+        Say($"without the expansions: weight {light:0.00}, then {p.gravity:0.00}"); ModManager.MSC = downpour; ModManager.Watcher = watcher;
+    }
+
+    IEnumerable Hold(int ticks, Player.InputPackage pressed) { keys = pressed; for (int i = 0; i < ticks; i++) yield return null; }
+
+    PhysicalObject Give2(Player p, string type)
+    {
+        PhysicalObject first = p.grasps[0]?.grabbed; PhysicalObject made = Give(p, type);
+        p.ReleaseGrasp(0); p.SlugcatGrab(first, 0); p.SlugcatGrab(made, 1); return made;
     }
 
     // Whether the room's sounds load, and whether danger brings the region's music up.
@@ -495,7 +636,8 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("old")) { var regions = (string[])T("Screens.ScreenSwitch").GetField("Regions", All).GetValue(null); for (int i = 0; i < regions.Length; i++) regions[i] = "-"; }
         foreach (int _ in Ready(game)) yield return null;
         var p = (Player)game.Players[0].realizedCreature; RoomCamera camera = game.cameras[0];
-        void Hold(Vector2 at) { foreach (BodyChunk chunk in p.bodyChunks) { chunk.pos = chunk.lastPos = at; chunk.vel = default; } }
+        // Held still under water he would drown, and creatures would eat him.
+        void Hold(Vector2 at) { p.airInLungs = 1f; foreach (AbstractCreature other in p.room?.abstractRoom.creatures.ToArray() ?? new AbstractCreature[0]) if (other != p.abstractCreature) { other.realizedCreature?.Destroy(); other.Destroy(); } foreach (BodyChunk chunk in p.bodyChunks) { chunk.pos = chunk.lastPos = at; chunk.vel = default; } }
         foreach (string name in rooms)
         {
             // The first is where the game starts. The rest have to be loaded, and he is moved there by hand.
@@ -678,6 +820,42 @@ sealed class PlayTest : BaseUnityPlugin
             yield return null;
         }
         Say($"NO BIRD CAME. They are in {string.Join(", ", birds.Select(b => b.Room.name).ToArray())}");
+    }
+
+    // The Forebear in a few poses, for judging how the scarf looks, or with heirportrait the Heir at three amounts of food. Meant for DWWL_A01, and then DEWL_D04 for the water.
+    IEnumerator Pose(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature;
+        void Snap(string pose) { Vector2 at = p.mainBodyChunk.pos - game.cameras[0].pos; Say($"SHOT {shots + 1} look 0 {pose} at {at.x:0} {at.y:0}, {p.bodyMode}, {p.animation}, curled {p.sleepCurlUp:0.0}"); Shot(pose); }
+        foreach (AbstractCreature other in p.room.abstractRoom.creatures.ToArray()) if (other != p.abstractCreature) { other.realizedCreature?.Destroy(); other.Destroy(); }
+        if (scene.StartsWith("heir"))
+        {
+            // His colour follows his food, and takes 2 seconds to change.
+            foreach (int food in new[] { 0, p.MaxFoodInStomach / 2, p.MaxFoodInStomach })
+            {
+                p.playerState.foodInStomach = food; Put(p, 46, 7); foreach (object _ in Hold(100, Keys())) yield return null; foreach (object _ in Hold(30, Keys(0, 1))) yield return null; Snap($"food{food}standing");
+                foreach (object _ in Hold(26, Keys(1))) yield return null; Snap($"food{food}running");
+            }
+            yield break;
+        }
+        if (p.room.waterObject != null)
+        {
+            Put(p, 30, 14); foreach (object _ in Hold(50, Keys())) yield return null; Snap("floating");
+            foreach (object _ in Hold(40, Keys(1, -1))) yield return null; Snap("diving");
+            yield break;
+        }
+        Put(p, 46, 7); foreach (object _ in Hold(20, Keys())) yield return null; foreach (object _ in Hold(20, Keys(0, 1))) yield return null; foreach (object _ in Hold(4, Keys(1))) yield return null; foreach (object _ in Hold(40, Keys())) yield return null; Snap("standing");
+        foreach (object _ in Hold(26, Keys(1))) yield return null; Snap("running");
+        foreach (object _ in Hold(9, Keys(1, 0, true))) yield return null; Snap("jumping");
+        foreach (object _ in Hold(40, Keys())) yield return null;
+        foreach (object _ in Hold(3, Keys(-1))) yield return null; Snap("turning");
+        foreach (object _ in Hold(20, Keys(-1))) yield return null; Snap("left");
+        Put(p, 33, 9); foreach (object _ in Hold(24, Keys(0, 1))) yield return null; Snap("climbing");
+        Put(p, 50, 7); foreach (object _ in Hold(30, Keys())) yield return null; foreach (object _ in Hold(10, Keys(0, -1))) yield return null; foreach (object _ in Hold(18, Keys(1))) yield return null; Snap("crawling");
+        foreach (object _ in Hold(20, Keys())) yield return null;
+        for (int i = 0; i < 60; i++) { p.sleepCurlUp = 1f; yield return null; } Snap("asleep");
+        for (int i = 0; i < 20; i++) yield return null; p.Die(); for (int i = 0; i < 60; i++) yield return null; Snap("dead");
     }
 
     IEnumerator Look(RainWorldGame game)

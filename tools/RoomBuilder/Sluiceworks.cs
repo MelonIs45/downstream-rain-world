@@ -231,7 +231,7 @@ internal static partial class Sluiceworks
         Exit(room, "DSLU_S02", 63, 42, 1, 0);
         Exit(room, "DSLU_B01", 33, 71, 0, 1);
         room.Way(5, (46, 12), (61, 14));
-        Exit(room, "DSLU_G02", 63, 14, 1, 0);
+        Hatch(room, "DSLU_G02", 64, 14);
         Den(room, 34, 5, 0, -1);
         Spear(room, 22, 52);
         Gear(room, "SailSeed", 28, 15);

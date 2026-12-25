@@ -36,6 +36,13 @@ def check(path):
     if len(tiles) != width * height: problems.append(f"{name}: {len(tiles)} tiles, not {width * height}")
     at = lambda x, y: tiles[x * height + height - 1 - y] if 0 <= x < width and 0 <= y < height else ["1"]
 
+    # A floor level with the join between two rows of screens leaves whoever stands on it half out of the picture.
+    header = open(path, encoding="utf8").read().replace("\r\n", "\n").split("\n")[3]
+    bottoms = sorted({height * 20 - 800 - float(camera.split(",")[1]) for camera in header.split("|")})[1:]
+    for feet in {int(bottom // 20) for bottom in bottoms if bottom % 20 == 0}:
+        level = "".join("x" if at(x, feet - 1)[0] in ("1", "3") and at(x, feet)[0] not in ("1", "2") and at(x, feet + 1)[0] not in ("1", "2") else " " for x in range(1, width - 1))
+        for run in re.finditer("x{3,}", level): problems.append(f"{name}: the floor at x={run.start() + 1} to {run.end()}, y={feet - 1} is level with the join between two screens")
+
     rendered = os.path.join(work, name + ".rendered.txt")
     if not os.path.exists(rendered): problems.append(f"{name}: not rendered")
     else:
@@ -258,7 +265,7 @@ def check(path):
         x, y = int(float(px)) // 20, int(float(py)) // 20
         if kind == "DownstreamScavengerPainting": continue
         if kind not in ("ZapCoil", "DownstreamUpdraft", "DownstreamSluiceWater", "DownstreamCold") and (at(x, y)[0] == "1" or (x, y) not in seen): problems.append(f"{name}: {kind} at {x},{y} is stuck")
-        if kind.startswith("DownstreamS") or kind.startswith("DownstreamT") or kind in ("DownstreamBeacon", "DownstreamClingResin"):
+        if kind.startswith("DownstreamS") or kind.startswith("DownstreamT") or kind in ("DownstreamBeacon", "DownstreamClingResin", "DownstreamDriftCell"):
             if at(x, y-1)[0] not in "12": problems.append(f"{name}: {kind} at {x},{y} is floating")
         if kind == "DownstreamHearth" and at(x, y-3)[0] not in "12": problems.append(f"{name}: the lantern at {x},{y} has nothing to stand on")
         if kind == "DangleFruit" and not any(at(x, y+i)[0] != "0" for i in range(1, 30)): problems.append(f"{name}: fruit at {x},{y} hangs from nothing")
@@ -305,6 +312,11 @@ if __name__ == "__main__":
             problems.append(f"{name}: the map would show the karma for the wrong side")
         for other in exits:
             if other != "DISCONNECTED" and name not in links.get((region, other), []): problems.append(f"{name} leads to {other}, but not back")
+        # Go up into a pipe, and you should come up out of the floor of the next room. Gates and shelters have doors in their sides, so they can't always match.
+        for i, other in enumerate(exits):
+            if other == "DISCONNECTED" or name > other or {name, other} & shelters or "GATE_" in name + other or name not in links.get((region, other), []): continue
+            mine, theirs = rooms[name]["headings"][i], rooms[other]["headings"][links[(region, other)].index(name)]
+            if mine != (-theirs[0], -theirs[1]): problems.append(f"{name}: its pipe to {other} comes out facing another way than it went in")
         # Go into a pipe heading right, and you should come out of the shelter's pipe heading right too.
         if name in shelters and name in links.get((region, exits[0]), []):
             towards = rooms[exits[0]]["headings"][links[(region, exits[0])].index(name)]

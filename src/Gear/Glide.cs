@@ -12,11 +12,10 @@ internal static class Glide
     public const float HardLanding = 18f;
     public const int MaxTears = 3;
 
-    private const float Gravity = 0.9f;
-
     /// <summary>The vertical speed after one tick of holding the sail open. Positive is up.</summary>
+    /// <param name="gravity">How much the game is about to take off again.</param>
     /// <param name="lift">How strong the updraft is here, from 0 to 1.</param>
-    public static float Vertical(float speed, float lift, bool diving, int tears)
+    public static float Vertical(float speed, float gravity, float lift, bool diving, int tears)
     {
         // Each tear lets a little more air through.
         float fall = FallSpeed + 0.4f * tears;
@@ -25,7 +24,7 @@ internal static class Glide
         // Rising faster than the sail would carry him, such as mid-jump: leave him to it.
         if (speed > target && !diving) return speed;
         // Aim a little high, because the game takes gravity off afterwards.
-        return speed + (target + Gravity - speed) * 0.12f + Gravity * 0.88f;
+        return speed + (target + gravity - speed) * 0.12f + gravity * 0.88f;
     }
 
     public static float Sideways(float speed, int input) =>

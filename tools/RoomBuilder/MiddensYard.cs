@@ -212,7 +212,7 @@ internal static partial class Middens
         // Down past the first frame to the furnace, or out along the ground to the weigh house.
         room.Way(4, (26, 8), (16, 5), (6, 6));
         Exit(room, "DMID_H04", 4, 6, -1, 0);
-        Exit(room, "DMID_H08", 131, 10, 1, 0);
+        Hatch(room, "DMID_H08", 132, 10);
         Drop(room, "DMID_H06", 58, 6);
         Den(room, 82, 7, 0, -1);
         Spear(room, 42, 8);
@@ -232,22 +232,22 @@ internal static partial class Middens
         room.Carve(10, 8, 56, 32).Carve(16, 33, 52, 66).Way(5, (10, 9), (6, 9)).Way(6, (52, 46), (61, 46));
         room.Block(10, 26, 17, 32).Block(16, 33, 21, 40).Block(50, 28, 56, 32).Block(46, 60, 52, 66).Block(16, 58, 20, 66);
         // The furnace, with its mouth open and a way up the inside.
-        room.Block(34, 8, 50, 25).Carve(38, 10, 46, 25).Carve(34, 10, 37, 14).Block(36, 26, 38, 37).Block(47, 26, 49, 34).Block(39, 34, 42, 37).Block(44, 33, 49, 36).Block(27, 31, 35, 33);
+        room.Block(34, 8, 50, 25).Carve(38, 10, 46, 25).Carve(34, 10, 37, 14).Block(36, 26, 38, 34).Block(47, 26, 49, 34).Block(39, 32, 42, 34).Block(44, 32, 49, 33).Block(27, 31, 35, 33);
         Iron(room, () =>
         {
             // The ladle, tipped, on two chains.
             Slab(room, 22, 47, 34, 50, 2);
-            room.Block(21, 48, 22, 55).Block(34, 50, 35, 55).Block(24, 64, 40, 65).Block(28, 35, 31, 36);
+            room.Block(21, 48, 22, 55).Block(34, 50, 35, 55).Block(24, 64, 40, 65).Block(28, 34, 31, 34);
         });
-        Pole(room, 24, 9, 34);
+        Pole(room, 24, 9, 41);
         Pole(room, 43, 10, 41);
         Pole(room, 35, 56, 63);
         Pole(room, 22, 56, 63);
-        Pole(room, 45, 37, 57);
-        Pole(room, 30, 37, 46);
+        Pole(room, 45, 34, 57);
+        Pole(room, 30, 35, 46);
         Pole(room, 18, 41, 50);
         room.Ledge(20, 22, 27, 23);
-        room.Platform(22, 26, 37);
+        room.Platform(22, 26, 34);
         room.Ledge(39, 53, 46, 54);
         Rail(room, 36, 43, 59);
         Up(room, "DMID_H01", 32, 66, 66);

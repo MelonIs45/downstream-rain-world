@@ -10,5 +10,5 @@ Palette: 14
 EffectColorA: 5
 EffectColorB: 3
 Effects: Fog-0.4-20-20, 
-PlacedObjects: ZapCoil><101><121><78~38, ZapCoil><981><121><78~38, ZapCoil><1201><121><78~38, ZapCoil><1901><121><78~38, ZapCoil><1061><301><138~38, ZapCoil><621><301><38~118, ZapCoil><1561><301><38~118, ZapCoil><1061><381><78~38, DownstreamClingResin><870><430><, DangleFruit><1310><490><0~0~2~3, DangleFruit><270><250><0~0~2~3, 
+PlacedObjects: ZapCoil><981><121><78~38, ZapCoil><1201><121><78~38, ZapCoil><1901><121><78~38, ZapCoil><1061><301><138~38, ZapCoil><621><301><38~118, ZapCoil><1561><301><38~118, ZapCoil><1061><381><78~38, DownstreamClingResin><870><430><, DangleFruit><1310><490><0~0~2~3, DangleFruit><270><250><0~0~2~3, 
 AmbientSounds: OMNI><AM_ENV-WallHum.ogg><830><650><0.4><1, OMNI><AM_RAIN-QuietThunder.ogg><830><590><0.26><1, 

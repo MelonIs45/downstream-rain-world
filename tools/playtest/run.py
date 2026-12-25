@@ -1,11 +1,12 @@
 """Plays short scripted scenes in the real game, with all saving blocked, and writes down what happens.
 Usage, from the project folder with the game closed: python tools/playtest/run.py <steamapps folder> <output folder> <scene> ...
-Scenes: forebear (cling resin), heir and heireast (rimecoat), look@ROOM (resin lying in that room), view@ROOM, heirview@ROOM, heireastview@ROOM or heirruinview@ROOM (after a Forebear the scavengers hated) (a picture of each screen of that room, and of a Miros bird if it is meant to have them), hear@ROOM or heirhear@ROOM (background sounds and danger music, muted), paths and heirpaths (loads every room at every water level and checks the creatures' routes fit), screens@ROOM (how soon the picture follows the player from screen to screen, or oldscreens@ROOM without our fix for that; screens@ROOM+ROOM+ROOM does several rooms of one region in one go), and swim@ROOM or heirswim@ROOM (a leech and a lizard in that room with the sluice open). Each takes about a minute.
+Scenes: forebear (cling resin), drift@ROOM (the drift cell lying in that room, or a new one), heir and heireast (rimecoat), look@ROOM (resin lying in that room), view@ROOM, heirview@ROOM, heireastview@ROOM or heirruinview@ROOM (after a Forebear the scavengers hated) (a picture of each screen of that room, and of a Miros bird if it is meant to have them), hear@ROOM or heirhear@ROOM (background sounds and danger music, muted), paths and heirpaths (loads every room at every water level and checks the creatures' routes fit), screens@ROOM (how soon the picture follows the player from screen to screen, or oldscreens@ROOM without our fix for that; screens@ROOM+ROOM+ROOM does several rooms of one region in one go), and swim@ROOM or heirswim@ROOM (a leech and a lizard in that room with the sluice open). Each takes about a minute.
 walker@ROOM or heirwalker@ROOM watches the linewalker that lives in that room, and gets on its line and its rope.
 sail@ROOM or heirsail@ROOM watches the sailback that lives in that room, and rides it. sailhit@ROOM hits it, and sends it home for the rain.
 timer@ROOM or heirtimer@ROOM shows how the cycle timer is drawn there.
 heirleap@DCAN_C01 measures his running jump, hungry and full. heirgaps@DCAN_B01 tries the long jumps in the Canopy the same way.
 heirending@DROT_E01 falls down the last room and meets the Forebear.
+menu is the campaign menu with both slugcats as new campaigns, and heirmenu the same with saves that have the mark and the glow. flatmenu is the same as menu, with the game set to flat pictures. ascendedheirmenu and flatascendedheirmenu show the Heir and the Monk after their endings.
 bake is for tools/bake_rooms.py.
 Build first: dotnet build tools/playtest -p:SteamApps=<steamapps folder>
 """
@@ -28,7 +29,7 @@ def play(scene,out,limit=300):
         for n,dll in (("test",os.path.join(S,r"bin\Debug\PlayTest.dll")),("dev",os.path.join(mod,r"plugins\Downstream.dll"))):
             os.makedirs(os.path.join(t,n,"plugins")); shutil.copy(dll,os.path.join(t,n,"plugins"))
         # The game writes what it works out about each room back into the room's file, so give it a copy.
-        for folder in ("world","decals","palettes","slugbase"): shutil.copytree(os.path.join(mod,folder),os.path.join(t,"rooms",folder))
+        for folder in ("world","decals","palettes","slugbase","scenes"): shutil.copytree(os.path.join(mod,folder),os.path.join(t,"rooms",folder))
         # Without Steam running, the game can't see Workshop mods. It then rebuilds its merged files without them, and without our regions. So those are put back afterwards, and the regions are listed here.
         merged=os.path.join(game,r"RainWorld_Data\StreamingAssets\mergedmods"); kept=os.path.join(t,"merged")
         if os.path.isdir(merged): shutil.copytree(merged,kept)

@@ -85,7 +85,8 @@ internal static class RoomFile
     private static IEnumerable<string> Placed(Layout room, Look look)
     {
         IEnumerable<string> placed = room.Placed;
-        if (look.Suffix != "") placed = placed.Concat(room.PlacedLater);
+        // Drift cells burned out long before the Heir. They come after everything else in their rooms, so leaving them out moves nothing in the list.
+        if (look.Suffix != "") placed = placed.Where(p => !p.StartsWith("DownstreamDriftCell")).Concat(room.PlacedLater);
         if (look.Cold > 0 && !room.Shelter && !room.Gate && !room.Dry && !room.Underground) placed = placed.Append($"DownstreamCold><0><0><{look.Cold.ToString(CultureInfo.InvariantCulture)}");
         return placed;
     }

@@ -4,7 +4,7 @@ RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
-RandomItemDensity: 0.47
+RandomItemDensity: 0.468
 RandomItemSpearChance: 0.2
 Palette: 74101
 FadePalette: 29, 0.368, 0.364

@@ -140,7 +140,7 @@ internal static class WestWall
         room.OpenBorder = true;
         room.Fill(room.Solid, 4, 6, 45, 37, false);
         room.Fill(room.Backing, 38, 6, 45, 37);
-        room.Ledge(18, 14, 30, 15).Block(38, 13, 45, 14).Block(38, 21, 45, 22).Block(0, 22, 9, 37);
+        room.Ledge(18, 14, 30, 15).Block(38, 13, 45, 14).Block(38, 21, 45, 22).Block(0, 22, 9, 37).Block(37, 30, 45, 37);
         // The way in behind the panels.
         room.Carve(46, 6, 63, 10);
         Pole(room, 34, 6, 17);
@@ -154,7 +154,7 @@ internal static class WestWall
         Hang(room, (24, 11), (41, 18), (42, 10));
         room.PlaceSpear(27, 16);
         room.AddPipe(PipeKind.Exit, WallGate.ToUpperInvariant(), 3, 6, -1, 0, 4);
-        room.AddPipe(PipeKind.Exit, "DWWL_B01", 46, 23, 1, 0, 6);
+        Chute(room, "DWWL_B01", 43, 30, 23);
         room.AddPipe(PipeKind.Den, "", 46, 15, 1, 0, 5);
         Exit(room, "DWWL_A02", 63, 6, 1, 0);
         room.Soften(5);
@@ -166,7 +166,7 @@ internal static class WestWall
     {
         Layout room = WestWallTest.Build("dwwl_b01");
         room.Pipes.Clear();
-        room.AddPipe(PipeKind.Exit, "DWWL_A01", 46, 6, 1, 0, 7);
+        Drop(room, "DWWL_A01", 44, 6);
         room.AddPipe(PipeKind.Exit, "DWWL_S01", 57, 63, 1, 0, 6);
         room.AddPipe(PipeKind.Exit, "DWWL_C01", 46, 103, 1, 0, 7);
         room.AddPipe(PipeKind.Den, "", 46, 27, 1, 0, 6);
@@ -256,7 +256,7 @@ internal static class WestWall
         Layout room = Screens(down ? "dwwl_c01down" : "dwwl_c01", 2, 2);
         room.OpenBorder = true;
         Sky(room, 8, 70, 75);
-        room.Block(0, 8, 3, 36).Block(4, 14, 11, 27).Block(12, 14, 14, 21);
+        room.Block(0, 8, 3, 40).Block(4, 14, 11, 27).Block(12, 14, 14, 21);
         Panel(room, 4, 8, 11, 13);
         foreach ((int bottom, int top) in new[] { (8, 24), (29, 43), (47, 63) }) Panel(room, 58, bottom, 70, top);
         // Up the outside: past the end of the first shelf by one rope, and past the end of the second by another.
@@ -470,7 +470,8 @@ internal static class WestWall
         {
             // Its middle has gone. What is left of one half sags from the tower, and the way across is by the two cables between them.
             room.Block(0, 66, 11, 92).Block(62, 77, 80, 78).Block(62, 65, 63, 76).Block(64, 71, 64, 76);
-            Slab(room, 12, 78, 48, 73, 2);
+            Slab(room, 12, 78, 32, 77, 2);
+            Slab(room, 32, 77, 48, 70, 2);
             room.Block(44, 70, 47, 71).Block(46, 66, 47, 69);
             // A length of it landed on the shelf.
             Slab(room, 54, 45, 68, 41, 3);
@@ -965,7 +966,7 @@ internal static class WestWall
         else
         {
             // This one has only slipped, and split.
-            Slab(room, 17, 33, 34, 38, 12);
+            Slab(room, 17, 30, 34, 40, 12);
             Open(room, 22, 20, 23, 28);
         }
         room.Block(36, 46, 41, 50).Block(38, 51, 41, 58);
@@ -1020,6 +1021,8 @@ internal static class WestWall
         Gear(room, "ClingResin", 18, 36);
         Gear(room, "TetherSpool", 58, 15);
         room.Fruit((36, 11), (34, 47));
+        // In the corner past the way out, for anyone who came all the way up inside.
+        Gear(room, "DriftCell", 57, 57);
         Weathered(room, 3);
         room.Way(2, (32, 14), (28, 20), (32, 28)).Way(2, (40, 31), (44, 40), (42, 47));
         Pole(room, 32, 8, 16);

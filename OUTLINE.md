@@ -197,6 +197,7 @@ Milestones 1 to 5 follow the plan's first five steps. Its sixth, the whole map, 
 
 - [x] Mod project, installed to the game's mods folder
 - [x] Forebear: slate blue (sky blue until December 24, 2026), 4 pips to sleep, 7 max
+- [x] A scarf of old rope with a loose end, a tail that darkens to the tip and dark hands, chosen by the user on December 25, 2026
 - [x] Heir: rust, 3 to sleep, 8 max, locked until the Forebear finishes
 - [x] A debug command that marks the Forebear as finished
 
@@ -222,7 +223,8 @@ To test, with SlugBase, Dev Console and Downstream turned on in the Remix menu:
 To test, as the Heir. In Dev Console, `food 1` adds a pip, which saves hunting:
 
 - [x] Running, pole climbing and tunnel crawling all get faster with each pip
-- [x] He has the Saint's shaggy fur. It is on the head, as the Saint's is, and needs Downpour or The Watcher. Not seen in the game yet
+- [x] He has the Saint's shaggy fur. It is on the head, as the Saint's is, and needs Downpour or The Watcher. Seen in the game on December 25, 2026
+- [x] His tail darkens to the tip, like the Forebear's, whatever his colour is
 - [x] Fur fades from rust to amber over about two seconds, and matches when leaving a pipe
 - [x] After hibernating he wakes slower and duller than he went to sleep
 - [x] Starving greys his fur and holds him to 1.27× until the meter is full, then he jumps to 1.75×
@@ -650,7 +652,7 @@ What decides what:
 | Cable Canopy | `B01`: the nest tipped over when a cable slipped out from under it. `B02`: most of the net tore, and the carriage went nose down through the bottom. `B04`: the spool ran out and fell against the ledge. `B05`: the bottom pulley came off and rolled. `B06`: the hut hangs from one corner of its roof. `X01`: two of the three cables parted, and the knot's heart split. `C01`, `D01`: the long spans parted. `C02`: the cable car hangs by one arm. `C03`: three of the five strands snapped. `D02`: the first string of insulators came down on the third. `D03`: the pylon broke in the middle. `E01`: the mast snapped, and the piece between is caught slantwise |
 | East Wall, foot | `A02`: a downpipe burst and three gutters came down. `A03`: the lower hall has flooded and the floor over it gave way, so salamanders live there now. `A04`: the lift is jammed on its corner, over water. `B01`: a storm blew the signal mast over, and it lies against the steps |
 | East Wall, middle | `C06`, the ring: it lost its hanger and dropped twenty tiles, until it caught between the walkway and the cable to the Canopy. The way to the Canopy is over the top of it now, and its hub lies loose inside. `C05`: the aqueduct split in the middle. `C01`: the channel snapped and its roof slid along it. `C02`: the cistern came down on a gutter. `C03`: the switch room is under water with the coils still live |
-| East Wall, top | `D01`: the hood is in the basin under it. `D02`: the tank fell into the bowl below. `D03`: a cylinder dropped and the sump came up. `D04`: the reservoir leaks, and a baffle leans on the middle. `E01`: the biggest vent broke off. `E02`: one dish landed in the gap, which makes it easier to cross, and another tipped over |
+| East Wall, top | `D01`: the hood is in the basin under it. `D02`: the tank fell into the bowl below. `D03`: a cylinder dropped and the sump came up. `D04`: the reservoir leaks, its hopper is on the bottom, and a baffle leans on the island. `E01`: the biggest vent broke off. `E02`: one dish landed in the gap, which makes it easier to cross, and another tipped over |
 | East spire | `E04`, the great dish: it tipped until its rim caught under the cabin, and the horn is in the bottom of it. `E01`: two of the fins lean on their neighbours. `E02`: the top plate slid down the mast. `E05`: one side of the chimney is open. `E06`: one lens ring rolled off and one broke in half. `E07`: people have built lofts in the listening hall |
 
 **The two sides fail differently.** The west rusted and dropped what it was holding. The east was built to shed water, and water got into it: burst pipes, flooded halls, and masts and dishes blown over by storms. Lantern's tower still sends, so `E03` and the lamp in `T02` are as they were.
@@ -685,12 +687,14 @@ To test. `downstream_future` in Dev Console shows the weather, the failed gates 
 Each of these can be built and tested alone. Started in 0.11.0, before the rest of milestones 6 to 10. Both new things were tried in the real game by a script (`tools/playtest`), but nobody has played them yet.
 
 - [x] Cling resin
-- [ ] Drift cell, which waits for the Crown
+- [x] Drift cell
 - [x] Rimecoat
 - [x] Sailback
 - [x] Linewalker
 
 **Cling resin** is a lump of amber with three uses. Thrown while he is in the air against a wall, it sticks him there for five seconds. Jump leaps about four tiles straight up, jump and away kicks off, and down lets go. On the ground it is only tossed. Every grip leaves a mark, and for the Heir those marks have set hard into handholds he can hang from. The 30 newest in each region are kept. It lies in `DGUT_B04`, `DGUT_A09`, `DMID_B02`, `DEWL_A02`, `DEWL_B01` and `DSLU_A03`, always on solid ground near a bare wall, with another way round.
+
+**The drift cell** is a small lit cell out of the towers' machinery, for the Forebear only. Throw it when it is full to light it. For the next eight seconds, whoever holds it has about an eighth of his weight: a jump goes about four times as high, and he sinks slowly. Nothing puts it out early, not even dropping it, and for the last second and a half it flickers. There is a limit to how fast he floats, up or down. So a whole charge is worth two screens at the very most, by kicking off walls without a pause, and lighting it in the middle of a fall takes ten tiles or more to help. An empty one is only tossed. It fills up in a minute and a half, but only above the clouds, in the same rooms where the cycle timer is empty, and only with nothing but sky over it. How full it is lasts through sleep. There are four, and one that has been taken doesn't come back: `DWWL_E03`, `DEWL_E03`, and the cabins at the end of `DSPR_W04` and `DSPR_E04`. They burned out long before the Heir, so he finds none, not even in a stash.
 
 **The rimecoat** is a pale lizard, only in the Heir's cold rooms, and only with Downpour or The Watcher. It digs into flat snow until only its breath shows. Walking within about five tiles sets it off: the snow shakes for a third of a second, then it lunges. Creeping past, standing still or jumping over it is safe. After a chase it finds somewhere new to lie. One lives in `DMID_B01`, or two after an east ending.
 
@@ -708,6 +712,7 @@ To test:
 - [ ] The linewalker is seen to be harmless until he touches its line, and why it turned on him is clear
 - [ ] Losing a rope to one is annoying but never leaves anyone stuck
 - [ ] Someone finds out by themselves that a sailback can be ridden, and the shudder is understood in time
+- [ ] It is clear why a drift cell is dark, and what fills it, and it doesn't make ropes and sails pointless
 
 **Pass:** testers use or notice each one without being told what it does. Drop any that don't earn their place.
 
@@ -717,7 +722,8 @@ Started in 0.12.0 with sound, for the regions that exist so far. A script checke
 - [x] Background sounds and danger music for the first six regions, in both eras. The rules are in `tools/RoomBuilder/Sounds.cs`
 - [ ] Final art and palettes for each region, in both eras, and sound for the last one
 - [ ] Songs that play on reaching a new region
-- [ ] Opening, tower and ending scenes, plus campaign menu art
+- [ ] Opening, tower and ending scenes
+- [x] Campaign menu art for both slugcats, supplied by the user on December 25, 2026, and the Heir ascended after his ending
 - [ ] Final balance pass, then the first public release, on the Steam Workshop. Nothing is uploaded before every milestone is done
 
 Each kind of place has a voice that stays the same for the Heir, and a second sound over it that shows the future: winter hum and near silence in the west, howling wind and far thunder in the east. Danger music is borrowed from the game: Garbage Wastes for the Gutterlands, Farm Arrays for the Middens, Industrial Complex for the Sluiceworks, Five Pebbles for the Rootdeep, Sky Islands for the West Wall, Chimney Canopy for the East Wall and Outskirts for the Cable Canopy.
@@ -984,6 +990,16 @@ Added on December 25, 2026. Use a spare slot, go up the East Wall as the Forebea
 - [ ] **180.** As the Forebear, with Remix on, hold the map button in either Twin Spire and at the top of a wall. The cycle timer is a ring of empty circles, and it is normal again lower down *(extra)*
 - [ ] **181.** `exceptionLog.txt` has no errors from Downstream *(extra)*
 
+### Session 17: The drift cell
+Added on December 25, 2026. As the Forebear, look in the corner past the way out at the top of `DWWL_E03`, or use `downstream_give cell` in `DWWL_E02`, which has both sky and roof.
+
+- [ ] **182.** Throw it, then jump. He floats, and it feels good to steer *(M11)*
+- [ ] **183.** It flickers before it goes out, with just enough time to reach something *(M11)*
+- [ ] **184.** An empty one fills up under open sky, and not under a roof. That can be worked out by looking at it *(M11)*
+- [ ] **185.** Take one to a shelter while it is empty, and sleep. It is still empty, and the place it came from stays bare *(M11)*
+- [ ] **186.** Climb `DWWL_E01` or a spire with one. It saves a rope or two, but doesn't replace them *(M9, M11)*
+- [ ] **187.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
 ## Project layout
 
 ```text
@@ -997,8 +1013,10 @@ rw-mod/
     History/                record, lock, inherit
     Eras/                   timelines and what the Heir finds
     Debug/                  Dev Console commands
+    Forebear/               the rope scarf
+    Looks/                  the dark tail they share
     Heir/                   speed, fur and its colour
-    CampaignMenu/           campaign menu art placement
+    CampaignMenu/           the mark and the glow in the campaign menu
     Gate/                   key, deep gate and the Heir's gate karma
     Sluice/                 the great sluice and the water it changes
     Towers/                 the lamps, and where the Heir starts

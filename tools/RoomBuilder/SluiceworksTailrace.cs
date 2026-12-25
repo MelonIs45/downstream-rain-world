@@ -95,7 +95,7 @@ internal static partial class Sluiceworks
         CableCanopy.Rope(room, 14, 10, 22);
         CableCanopy.Rope(room, 24, 9, 18);
         Exit(room, "DSLU_H01", 36, 33, 0, 1);
-        Exit(room, "DSLU_H05", 63, 8, 1, 0);
+        Hatch(room, "DSLU_H05", 64, 8);
         Exit(room, "DSLU_S04", 4, 13, -1, 0);
         Den(room, 40, 5, 0, -1);
         Spear(room, 26, 21);

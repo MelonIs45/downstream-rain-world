@@ -131,7 +131,7 @@ internal static partial class Rootdeep
         Pole(room, 14, 22, 36);
         Exit(room, "DROT_F02", 68, 71, 0, 1);
         Drop(room, "DROT_G01", 60, 6);
-        Exit(room, "DROT_G02", 131, 12, 1, 0);
+        Hatch(room, "DROT_G02", 132, 12);
         Den(room, 57, 41, 0, -1);
         Den(room, 116, 47, 0, -1);
         Den(room, 27, 21, 0, -1);

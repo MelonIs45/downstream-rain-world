@@ -207,7 +207,7 @@ internal static partial class Gutterlands
         Slab(room, 14, 52, 32, 49, 2);
         room.Block(38, 47, 47, 48).Block(24, 43, 28, 44).Block(40, 39, 48, 40).Block(44, 58, 54, 60).Block(50, 33, 54, 34);
         // Where the wall was cut back for the wheel, and the cut left rough.
-        room.Block(21, 34, 25, 36).Block(24, 30, 25, 33).Block(41, 35, 50, 36);
+        room.Block(21, 34, 25, 39).Block(24, 30, 25, 33).Block(41, 33, 49, 34);
         Pole(room, 58, 33, 42);
         Pole(room, 34, 36, 64);
         Pole(room, 16, 9, 31);

@@ -70,33 +70,34 @@ internal static partial class Middens
         for (int x = 22; x <= 106; x++) room.Carve(x, 33 - (Arch(x, 20, 108, 0, 24)), x, 33);
         Iron(room, () =>
         {
-            Slab(room, 18, 38, 110, 32, 3);
+            // Thick enough to fill the join between the screens, so nobody drops through it blind.
+            Slab(room, 18, 45, 110, 39, 8);
             WestWall.Disc(room, room.Solid, 64, 20, 5);
-            room.Block(62, 25, 66, 34).Block(68, 17, 74, 19);
+            room.Block(62, 25, 66, 41).Block(68, 17, 74, 19);
             // The engine.
-            Slab(room, 34, 45, 78, 42, 5);
-            room.Block(34, 39, 52, 52).Block(68, 41, 71, 49);
+            Slab(room, 34, 52, 78, 49, 5);
+            room.Block(34, 46, 52, 59).Block(68, 48, 71, 56);
         });
-        room.Fill(room.Solid, 37, 42, 50, 49, false);
-        room.Fill(room.Solid, 51, 45, 54, 48, false);
-        room.Fill(room.Backing, 34, 39, 52, 52);
+        room.Fill(room.Solid, 37, 49, 50, 56, false);
+        room.Fill(room.Solid, 51, 52, 54, 55, false);
+        room.Fill(room.Backing, 34, 46, 52, 59);
         // Through the table, down either side of the engine.
-        room.Tunnel(28, 33, 28, 38).Platform(28, 28, 37);
-        room.Tunnel(98, 30, 98, 33).Platform(98, 98, 33);
-        Pole(room, 28, 17, 41);
-        Pole(room, 98, 15, 37);
-        Pole(room, 80, 13, 31);
-        Pole(room, 48, 14, 33);
+        room.Tunnel(28, 37, 28, 44).Platform(28, 28, 44);
+        room.Tunnel(98, 33, 98, 40).Platform(98, 98, 40);
+        Pole(room, 28, 17, 48);
+        Pole(room, 98, 15, 44);
+        Pole(room, 80, 13, 37);
+        Pole(room, 48, 14, 39);
         // Galleries round the wall, broken in different places.
         room.Block(6, 52, 18, 53).Block(26, 56, 32, 57).Block(84, 58, 104, 59).Block(110, 55, 118, 56);
         room.Tunnel(14, 52, 14, 53);
         Pole(room, 14, 34, 62);
-        Pole(room, 88, 36, 57);
+        Pole(room, 88, 42, 57);
         Pole(room, 30, 58, 63);
-        Pole(room, 114, 40, 63);
+        Pole(room, 114, 34, 63);
         Pole(room, 21, 54, 63);
-        Rail(room, 32, 84, 60);
-        Pole(room, 58, 47, 68);
+        Rail(room, 32, 84, 63);
+        Pole(room, 58, 53, 68);
         room.Carve(4, 34, 6, 38);
         Exit(room, "DMID_G01", 4, 34, -1, 0);
         room.Way(4, (62, 9), (44, 6), (6, 7));
@@ -105,11 +106,11 @@ internal static partial class Middens
         Up(room, "DMID_G03", 101, 67, 60);
         Den(room, 58, 11, 0, -1);
         Den(room, 8, 54, -1, 0);
-        Spear(room, 44, 42);
+        Spear(room, 44, 49);
         Spear(room, 72, 14);
         Gear(room, "TetherSpool", 92, 60);
         Gear(room, "SailSeed", 28, 58);
-        room.Fruit((44, 46), (36, 28), (90, 26), (100, 62), (20, 57), (70, 60), (18, 9));
+        room.Fruit((44, 53), (36, 28), (90, 26), (100, 62), (20, 57), (70, 60), (18, 9));
         Weathered(room, 3);
         return room;
     }

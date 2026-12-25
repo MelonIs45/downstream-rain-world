@@ -348,6 +348,7 @@ internal static class TwinSpires
         Gear(room, "SailSeed", 122, 56);
         Spear(room, 56, 56);
         room.Fruit((down ? 48 : 22, 48), (42, 48), (91, 44), (66, 13), (124, 58));
+        Gear(room, "DriftCell", 124, 56);
         if (down) room.SmoothSteps();
         room.Soften(2);
         return room;
@@ -371,7 +372,7 @@ internal static class TwinSpires
         Step(room, 30, 24, 27, 2);
         if (!down)
         {
-            Weight(room, 11, 26, 22, 34, 56);
+            Weight(room, 11, 23, 22, 31, 56);
             Weight(room, 42, 43, 56, 53, 78);
             Weight(room, 15, 68, 25, 80, 96);
         }
@@ -418,7 +419,7 @@ internal static class TwinSpires
         Disc(room, room.Solid, 27, 25, 7);
         Disc(room, room.Solid, 41, 36, 8);
         Disc(room, room.Solid, 26, 53, 6);
-        room.Block(16, 34, 24, 36).Block(46, 30, 51, 32).Block(46, 52, 51, 54);
+        room.Block(16, 38, 24, 40).Block(46, 30, 51, 32).Block(46, 52, 51, 54);
         foreach ((int x, int y) in new[] { (27, 25), (41, 36), (26, 53) }) Rail(room, x - 1, x + 1, y);
         Pole(room, 18, 8, 28);
         Pole(room, 38, 8, 24);
@@ -428,7 +429,7 @@ internal static class TwinSpires
         Drop(room, "DSPR_W04", 44, 8);
         Chute(room, "DSPR_W07", 36, 67, 47);
         Den(room, 51, 8, 1, 0);
-        Gear(room, "TetherSpool", 20, 37);
+        Gear(room, "TetherSpool", 20, 41);
         Spear(room, 49, 55);
         room.Fruit((40, 26), (20, 48));
         room.Soften(3);
@@ -657,11 +658,12 @@ internal static class TwinSpires
         else
         {
             // Or was. It is in the bottom of the bowl now.
-            Disc(room, room.Solid, 78, 30, 6);
-            Disc(room, room.Solid, 78, 30, 3, false);
-            Disc(room, room.Backing, 78, 30, 3);
-            room.Carve(70, 28, 86, 31);
-            Pole(room, 70, 23, 32);
+            room.Block(74, 23, 82, 27);
+            Disc(room, room.Solid, 78, 32, 6);
+            Disc(room, room.Solid, 78, 32, 3, false);
+            Disc(room, room.Backing, 78, 32, 3);
+            room.Carve(70, 30, 86, 33);
+            Pole(room, 70, 23, 34);
         }
         Open(room, X - 1, 20, X + 1, 25);
         room.Carve(X - 1, 14, X + 1, 22);
@@ -699,6 +701,7 @@ internal static class TwinSpires
         Gear(room, "TetherSpool", 68, 24);
         Spear(room, 72, 25);
         room.Fruit((66, 11), (126, 61), (58, 60), (70, 60));
+        Gear(room, "DriftCell", 121, 58);
         room.Soften(2);
         return room;
     }

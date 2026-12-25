@@ -55,8 +55,8 @@ internal static class DebugCommands
             .Register();
 
         new CommandBuilder("downstream_give")
-            .Help("downstream_give [rope|sail|resin]  Drops a tether spool, a sail seed or cling resin at your feet")
-            .AutoComplete(new[] { new[] { "rope", "sail", "resin" } })
+            .Help("downstream_give [rope|sail|resin|cell]  Drops a tether spool, a sail seed, cling resin or a drift cell at your feet")
+            .AutoComplete(new[] { new[] { "rope", "sail", "resin", "cell" } })
             .Run(Give)
             .Register();
     }
@@ -105,9 +105,9 @@ internal static class DebugCommands
     private static void Give(string[] args)
     {
         string choice = args.Length > 0 ? args[0] : "";
-        if (choice is not ("rope" or "sail" or "resin"))
+        if (choice is not ("rope" or "sail" or "resin" or "cell"))
         {
-            GameConsole.WriteLine("Use: downstream_give rope, downstream_give sail, or downstream_give resin");
+            GameConsole.WriteLine("Use: downstream_give rope, downstream_give sail, downstream_give resin, or downstream_give cell");
             return;
         }
         if (Custom.rainWorld.processManager.currentMainLoop is not RainWorldGame { Players: { Count: > 0 } players }
@@ -117,7 +117,7 @@ internal static class DebugCommands
             return;
         }
 
-        AbstractPhysicalObject gear = GearHooks.Create(room, choice switch { "rope" => GearTypes.TetherSpool, "sail" => GearTypes.SailSeed, _ => GearTypes.ClingResin }, player.mainBodyChunk.pos);
+        AbstractPhysicalObject gear = GearHooks.Create(room, choice switch { "rope" => GearTypes.TetherSpool, "sail" => GearTypes.SailSeed, "cell" => GearTypes.DriftCell, _ => GearTypes.ClingResin }, player.mainBodyChunk.pos);
         room.abstractRoom.AddEntity(gear);
         gear.RealizeInRoom();
     }

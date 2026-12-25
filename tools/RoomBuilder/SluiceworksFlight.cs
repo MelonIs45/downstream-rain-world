@@ -161,7 +161,7 @@ internal static partial class Sluiceworks
     private static Layout E04()
     {
         Layout room = Screens("dslu_e04", 1, 2);
-        room.Carve(14, 6, 54, 31).Carve(14, 35, 54, 66).Carve(4, 8, 13, 12).Carve(4, 37, 13, 42).Carve(55, 60, 63, 65).Carve(22, 67, 46, 69);
+        room.Carve(14, 6, 54, 31).Carve(14, 35, 54, 66).Carve(4, 8, 13, 12).Carve(4, 35, 13, 40).Carve(55, 60, 63, 65).Carve(22, 67, 46, 69);
         Iron(room, () =>
         {
             // The one that came down.
@@ -187,12 +187,12 @@ internal static partial class Sluiceworks
         Pole(room, 32, 7, 25);
         Rail(room, 24, 48, 63);
         Exit(room, "DSLU_E05", 4, 8, -1, 0);
-        Exit(room, "DSLU_E03", 4, 37, -1, 0);
+        Exit(room, "DSLU_E03", 4, 35, -1, 0);
         Exit(room, "DSLU_E06", 63, 60, 1, 0);
         Den(room, 16, 6, 0, -1);
         Spear(room, 28, 24);
         Gear(room, "TetherSpool", 28, 49);
-        room.Fruit((40, 28), (24, 28), (30, 44), (50, 47), (10, 40), (28, 66));
+        room.Fruit((40, 28), (24, 28), (30, 44), (50, 47), (10, 39), (28, 66));
         room.Falls.Add((33, 49));
         room.Sluice(-1, 17);
         Weathered(room, 2);
@@ -340,8 +340,6 @@ internal static partial class Sluiceworks
         room.Sluice(-1, 8);
         Weathered(room, 3);
         room.Way(2, (19, 12), (24, 13), (29, 16)).Way(2, (11, 11), (13, 9)).Way(2, (30, 30), (44, 31), (56, 27), (58, 22));
-        // It goes back towards the dam.
-        room.TurnRound();
         return room;
     }
 }

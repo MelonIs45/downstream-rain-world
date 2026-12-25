@@ -52,6 +52,16 @@ internal static class Parts
         Exit(room, target, x, 4, 0, -1);
     }
 
+    /// <summary>
+    /// The same, through a floor that is well above the bottom of the room, or at the end of an alcove.
+    /// Used where the room on the other end is left upward, so that a pipe comes out the way it went in.
+    /// </summary>
+    internal static void Hatch(Layout room, string target, int x, int floor)
+    {
+        room.Carve(x, floor - 4, x, floor + 2).Platform(x, x, floor - 1);
+        Exit(room, target, x, floor - 4, 0, -1);
+    }
+
     /// <summary>A crawlway from below up to whatever ground is overhead, with a hatch on top so nobody falls in.</summary>
     internal static void Burrow(Layout room, int x, int bottom)
     {

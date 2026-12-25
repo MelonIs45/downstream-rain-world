@@ -282,7 +282,7 @@ internal static partial class Gutterlands
         Exit(room, "DGUT_A05", 63, 6, 1, 0);
         Exit(room, "DGUT_B04", 4, 43, -1, 0);
         Exit(room, "DGUT_E01", 4, 14, -1, 0);
-        Exit(room, "DGUT_C01", 63, 64, 1, 0);
+        WestWall.Chute(room, "DGUT_C01", 62, 68, 64);
         Gear(room, "TetherSpool", 56, 24);
         room.Fruit((50, 8), (32, 30), (12, 45), (40, 65));
         Weathered(room, 3);

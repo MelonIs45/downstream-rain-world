@@ -170,7 +170,7 @@ internal static partial class Gutterlands
         CableCanopy.Rope(room, 97, 15, 26);
         CableCanopy.Rope(room, 21, 13, 29);
         Exit(room, "DGUT_D03", 4, 21, -1, 0);
-        Exit(room, "DGUT_D08", 131, 13, 1, 0);
+        Hatch(room, "DGUT_D08", 132, 13);
         Den(room, 78, 7, 0, -1);
         Spear(room, 54, 19);
         Gear(room, "SailSeed", 95, 16);
@@ -274,7 +274,7 @@ internal static partial class Gutterlands
         Pole(room, 43, 21, 30);
         Pole(room, 18, 18, 22);
         Exit(room, "DGUT_D05", 4, 20, -1, 0);
-        Exit(room, "DGUT_D04", 63, 25, 1, 0);
+        WestWall.Chute(room, "DGUT_D04", 61, 31, 25);
         Drop(room, "DGUT_B01", 30, 6);
         Den(room, 60, 9, 1, 0);
         Spear(room, 54, 9);

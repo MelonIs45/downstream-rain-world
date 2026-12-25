@@ -489,7 +489,8 @@ internal static class EastWall
         room.Carve(50, 15, 54, 20).Carve(90, 15, 94, 20);
         Pole(room, 52, 8, 24);
         Pole(room, 92, 8, 24);
-        foreach (int x in new[] { 22, 66, 77, 112 }) Coil(room, x, 6, x + 3, 7);
+        // None by the way in on the left: nobody could see it before it had them.
+        foreach (int x in new[] { 66, 77, 112 }) Coil(room, x, 6, x + 3, 7);
         Coil(room, 70, 15, 76, 16);
         Coil(room, 48, 15, 49, 20);
         Coil(room, 95, 15, 96, 20);
@@ -872,7 +873,8 @@ internal static class EastWall
     {
         Layout room = Screens(down ? "dewl_d03down" : "dewl_d03", 2, 2);
         room.Carve(6, 8, 129, 66).Carve(4, 8, 5, 13);
-        room.Block(20, 8, 34, 30).Block(46, 8, 60, 44).Block(100, 8, 114, 36);
+        room.Block(20, 8, 34, 30).Block(46, 8, 60, 44).Block(100, 8, 114, 40);
+        // None of the tops is level with the join between the two rows of screens, or whoever stands there is half out of the picture.
         // Oil ways, drilled right through them.
         room.Tunnel(20, 8, 34, 8).Tunnel(46, 8, 60, 8).Tunnel(100, 8, 114, 8);
         // The rods they ran on.
@@ -881,7 +883,7 @@ internal static class EastWall
         else
         {
             // One dropped off its rod and cracked the floor, and the sump came up through it.
-            room.Block(76, 8, 90, 38).Block(75, 54, 91, 57).Block(78, 58, 90, 66).Carve(110, 29, 114, 36);
+            room.Block(76, 8, 90, 32).Block(75, 54, 91, 57).Block(78, 58, 90, 66).Carve(110, 33, 114, 40);
             room.Tunnel(76, 8, 90, 8);
             room.WaterLevel = 18;
         }
@@ -889,11 +891,11 @@ internal static class EastWall
         Pole(room, 35, 8, 33);
         Pole(room, 45, 8, 47);
         Pole(room, 61, 8, 47);
-        Pole(room, 99, 8, 39);
-        Pole(room, 115, 8, 39);
+        Pole(room, 99, 8, 43);
+        Pole(room, 115, 8, 43);
         Rail(room, 57, 75, 50);
         Exit(room, "DEWL_D01", 4, 8, -1, 0);
-        Chute(room, "DEWL_D04", 107, 67, 37);
+        Chute(room, "DEWL_D04", 107, 67, 41);
         Den(room, 129, 8, 1, 0);
         Gear(room, "ClingResin", 122, 8);
         Spear(room, 68, 8);
@@ -905,36 +907,44 @@ internal static class EastWall
     /// <summary>Reservoir: all the water that hasn't gone over the side yet. The ways in are at opposite ends, and the way on is over the middle.</summary>
     private static Layout D04(bool down = false)
     {
-        Layout room = Screens(down ? "dewl_d04down" : "dewl_d04", 2, 2);
-        room.Carve(35, 8, 103, 60).Carve(4, 40, 34, 46).Carve(104, 40, 131, 46);
-        room.WaterLevel = down ? 31 : 36;
-        room.Block(66, 8, 72, 30).Block(62, 31, 76, 38);
-        for (int i = 0; i < 5; i++) room.Block(35, 56 + i, 39 - i, 56 + i).Block(99 + i, 56 + i, 103, 56 + i).Block(35, 8, 43 - i * 2, 8 + i).Block(95 + i * 2, 8, 103, 8 + i);
-        // Baffles, half under water.
-        room.Block(87, 20, 89, 34);
-        Pole(room, 36, 30, 44);
-        Pole(room, 102, 30, 44);
-        if (!down) room.Block(49, 20, 51, 34);
+        // One screen high, so that swimming and diving never change the picture. Both ways in come up through the floor, since both leave upward.
+        Layout room = Screens(down ? "dewl_d04down" : "dewl_d04", 2, 1);
+        room.Carve(3, 23, 20, 28).Carve(98, 23, 115, 28).Carve(19, 4, 102, 29).Carve(40, 30, 92, 30);
+        room.WaterLevel = down ? 14 : 18;
+        for (int i = 0; i < 4; i++) room.Block(19, 4 + i, 25 - i * 2, 4 + i).Block(96 + i * 2, 4 + i, 102, 4 + i);
+        // The island, with the way up over it, in the middle of the second screen.
+        room.Block(81, 4, 87, 13).Block(77, 14, 91, 20);
+        // Baffles. The ones that hang from the roof have to be dived under, from either end.
+        room.Block(94, 10, 96, 30);
+        room.Block(51, 4, 53, 12);
+        // The hopper that fed it, in the middle of the first screen.
+        for (int i = 0; i < 9; i++) room.Block(24 + i, 29 - i, 44 - i, 29 - i);
+        if (!down)
+        {
+            room.Block(69, 10, 71, 30);
+            Falls(room, 33, 35, 20);
+        }
         else
         {
-            // It leaks somewhere, so it never fills. One baffle leans on the middle, and part of the roof is on the bottom.
-            Slab(room, 45, 12, 62, 33, 4);
-            room.Carve(90, 61, 97, 64).Block(86, 8, 94, 12).Block(88, 13, 92, 15);
-            Falls(room, 92, 94, 64);
-            Pole(room, 61, 34, 42);
-            Pole(room, 77, 29, 42);
+            // It leaks somewhere, so it never fills. The hopper is on the bottom under the hole it left, and one baffle leans on the island.
+            Tip(room, 24, 21, 44, 29, 34, 25, 160, 1, -17);
+            room.Carve(27, 30, 41, 31).Carve(30, 32, 38, 32);
+            Falls(room, 33, 35, 32);
+            Slab(room, 58, 6, 78, 21, 4);
         }
-        Falls(room, 54, 56, 60);
-        Falls(room, 82, 84, 60);
-        Exit(room, "DEWL_D02", 4, 40, -1, 0);
-        Exit(room, "DEWL_D03", 131, 40, 1, 0);
-        Chute(room, "DEWL_E01", 69, 61, 39);
-        Den(room, 103, 16, 1, 0);
-        Gear(room, "TetherSpool", 64, 39);
-        Gear(room, "TetherSpool", 65, 39);
-        Gear(room, "SailSeed", 74, 39);
-        Spear(room, 16, 40);
-        room.Fruit((12, 44), (28, 44), (112, 44), (46, 54));
+        Pole(room, 20, down ? 9 : 13, 26);
+        Pole(room, 101, down ? 9 : 13, 26);
+        Pole(room, 75, down ? 21 : 13, 25);
+        Pole(room, 93, down ? 9 : 13, 25);
+        Hatch(room, "DEWL_D02", 3, 23);
+        Hatch(room, "DEWL_D03", 115, 23);
+        Chute(room, "DEWL_E01", 84, 31, 21);
+        Den(room, 102, 11, 1, 0);
+        Gear(room, "TetherSpool", 79, 21);
+        Gear(room, "TetherSpool", 80, 21);
+        Gear(room, "SailSeed", 88, 21);
+        Spear(room, 14, 23);
+        room.Fruit((12, 27), (56, 28), (106, 27), (64, 28));
         room.Soften(3);
         return room;
     }
@@ -997,6 +1007,8 @@ internal static class EastWall
         Pole(room, 42, 49, 62);
         Gear(room, "TetherSpool", 39, 49);
         room.Fruit((12, 11), (26, 22));
+        // Two steps from the live core.
+        Gear(room, "DriftCell", 29, 28);
         room.Soften(1);
         return room;
     }

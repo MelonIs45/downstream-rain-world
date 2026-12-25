@@ -137,13 +137,13 @@ internal static partial class Gutterlands
         // What went in with it. Every slab came to rest on the last one.
         Slab(room, 14, 51, 27, 47, 3);
         Slab(room, 37, 50, 53, 54, 3);
-        Slab(room, 24, 40, 40, 36, 4);
+        Slab(room, 24, 42, 40, 38, 4);
         Slab(room, 40, 30, 49, 34, 3);
         Slab(room, 16, 26, 31, 29, 3);
         Slab(room, 34, 20, 53, 16, 3);
-        room.Block(24, 6, 29, 12).Block(30, 6, 33, 9).Block(41, 33, 46, 36);
-        room.Block(28, 45, 29, 46).Block(19, 36, 25, 37);
-        Pole(room, 32, 37, 62);
+        room.Block(24, 6, 29, 12).Block(30, 6, 33, 9).Block(41, 33, 46, 38);
+        room.Block(28, 45, 29, 46).Block(19, 36, 27, 37);
+        Pole(room, 32, 40, 62);
         Pole(room, 39, 21, 33);
         Pole(room, 21, 13, 23);
         Pole(room, 28, 13, 26);
@@ -154,7 +154,7 @@ internal static partial class Gutterlands
         Exit(room, "DGUT_G06", 4, 9, -1, 0);
         Den(room, 14, 9, 0, -1);
         Pole(room, 11, 31, 42);
-        Spear(room, 44, 37);
+        Spear(room, 44, 39);
         Gear(room, "TetherSpool", 20, 28);
         room.Fruit((56, 60), (12, 58), (24, 62), (42, 62), (36, 28), (24, 32), (44, 24));
         for (int x = 34; x <= 36; x++) room.Falls.Add((x, 52));

@@ -17,6 +17,7 @@ internal static class GearHooks
         On.ItemSymbol.SpriteNameForItem += ItemSymbol_SpriteNameForItem;
         ResinGrip.Apply();
         ResinMark.Apply();
+        Drifting.Apply();
     }
 
     private static void AbstractPhysicalObject_Realize(On.AbstractPhysicalObject.orig_Realize orig, AbstractPhysicalObject self)
@@ -26,10 +27,11 @@ internal static class GearHooks
         if (self.type == GearTypes.TetherSpool) self.realizedObject = new TetherSpool(self);
         else if (self.type == GearTypes.SailSeed) self.realizedObject = new SailSeed(self);
         else if (self.type == GearTypes.ClingResin) self.realizedObject = new ClingResin(self);
+        else if (self.type == GearTypes.DriftCell) self.realizedObject = new DriftCell(self);
     }
 
     private static Player.ObjectGrabability Player_Grabability(On.Player.orig_Grabability orig, Player self, PhysicalObject obj) =>
-        obj is TetherSpool or SailSeed or ClingResin ? Player.ObjectGrabability.OneHand : orig(self, obj);
+        obj is TetherSpool or SailSeed or ClingResin or DriftCell ? Player.ObjectGrabability.OneHand : orig(self, obj);
 
     private static void Player_ThrowObject(On.Player.orig_ThrowObject orig, Player self, int grasp, bool eu)
     {
@@ -42,6 +44,7 @@ internal static class GearHooks
             return;
         }
         if (self.grasps[grasp]?.grabbed is ClingResin && ResinGrip.Use(self, grasp, eu)) return;
+        if (self.grasps[grasp]?.grabbed is DriftCell cell && self.room != null && cell.Use(self, grasp, eu)) return;
         orig(self, grasp, eu);
     }
 
@@ -58,21 +61,30 @@ internal static class GearHooks
         orig(self);
         if (self.game == null) return;
 
-        foreach (PlacedObject placed in self.roomSettings.placedObjects)
+        for (int i = 0; i < self.roomSettings.placedObjects.Count; i++)
         {
+            PlacedObject placed = self.roomSettings.placedObjects[i];
             if (!placed.active) continue;
             if (placed.type == GearTypes.Updraft)
                 self.AddObject(new Updraft(self, ((PlacedObject.GridRectObjectData)placed.data).Rect));
             else if (firstVisit && placed.type == GearTypes.PlacedTetherSpool) Place(self, GearTypes.TetherSpool, placed.pos);
             else if (firstVisit && placed.type == GearTypes.PlacedSailSeed) Place(self, GearTypes.SailSeed, placed.pos);
             else if (firstVisit && placed.type == GearTypes.PlacedClingResin) Place(self, GearTypes.ClingResin, placed.pos);
+            else if (firstVisit && placed.type == GearTypes.PlacedDriftCell && !Taken(self, i)) Place(self, GearTypes.DriftCell, placed.pos).unrecognizedAttributes = DriftCell.AsPlaced(i);
         }
         RopeStore.HangRopesIn(self);
     }
 
     // The room turns these into real objects once it finishes loading.
-    private static void Place(Room room, AbstractPhysicalObject.AbstractObjectType type, Vector2 pos) =>
-        room.abstractRoom.AddEntity(Create(room, type, pos));
+    private static AbstractPhysicalObject Place(Room room, AbstractPhysicalObject.AbstractObjectType type, Vector2 pos)
+    {
+        AbstractPhysicalObject made = Create(room, type, pos);
+        room.abstractRoom.AddEntity(made);
+        return made;
+    }
+
+    private static bool Taken(Room room, int index) =>
+        room.game.session is StoryGameSession story && story.saveState.ItemConsumed(room.world, false, room.abstractRoom.index, index);
 
     public static AbstractPhysicalObject Create(Room room, AbstractPhysicalObject.AbstractObjectType type, Vector2 pos) =>
         new(room.world, type, null, room.GetWorldCoordinate(pos), room.game.GetNewID());
@@ -82,6 +94,7 @@ internal static class GearHooks
         if (itemType == GearTypes.TetherSpool) return "Symbol_Rock";
         if (itemType == GearTypes.SailSeed) return "Symbol_DangleFruit";
         if (itemType == GearTypes.ClingResin) return "Symbol_SlimeMold";
+        if (itemType == GearTypes.DriftCell) return "Symbol_Pearl";
         return orig(itemType, intData);
     }
 }

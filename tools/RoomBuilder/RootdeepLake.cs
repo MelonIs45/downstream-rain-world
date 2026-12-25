@@ -73,7 +73,7 @@ internal static partial class Rootdeep
         Through(room, 158, 18, 174, 22);
         Through(room, 212, 26, 224, 29);
         // Somebody stood pillars here before there was a lake.
-        foreach (int x in new[] { 122, 144, 184 }) room.Block(x, 5, x + 3, 24 + x % 5 * 3).Block(x - 1, 22 + x % 5 * 3, x + 4, 24 + x % 5 * 3);
+        foreach (int x in new[] { 122, 144, 184 }) room.Block(x, 5, x + 3, 24 + x % 5 * 2).Block(x - 1, 22 + x % 5 * 2, x + 4, 24 + x % 5 * 2);
         Slab(room, 188, 9, 206, 14, 3);
         room.Block(70, 28, 82, 29).Block(66, 48, 72, 49).Block(124, 50, 131, 51).Block(190, 48, 196, 49);
         Rail(room, 24, 49, 51);
@@ -138,7 +138,7 @@ internal static partial class Rootdeep
         room.Carve(33, 62, 35, 71);
         Pole(room, 34, 43, 71);
         Exit(room, "DROT_G02", 34, 71, 0, 1);
-        Exit(room, "DROT_H02", 131, 45, 1, 0);
+        WestWall.Chute(room, "DROT_H02", 129, 50, 45);
         Den(room, 10, 46, -1, 0);
         Den(room, 66, 6, 0, -1);
         Den(room, 128, 20, 1, 0);

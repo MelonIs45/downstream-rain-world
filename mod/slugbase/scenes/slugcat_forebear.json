@@ -1,0 +1,68 @@
+{
+	"id": "Downstream_Slugcat_Forebear",
+	"scene_folder": "scenes/slugcat - forebear",
+	"images": [
+		{
+			"name": "flat",
+			"pos": [
+				0,
+				0
+			],
+			"flatmode": true
+		},
+		{
+			"name": "background",
+			"pos": [
+				442,
+				213
+			],
+			"depth": 3.6,
+			"shader": "Basic"
+		},
+		{
+			"name": "vines",
+			"pos": [
+				551,
+				455
+			],
+			"depth": 3.1,
+			"shader": "Basic"
+		},
+		{
+			"name": "forebear",
+			"pos": [
+				585,
+				293
+			],
+			"depth": 2.7,
+			"shader": "Basic"
+		},
+		{
+			"name": "grass",
+			"pos": [
+				474,
+				220
+			],
+			"depth": 2.1,
+			"shader": "Basic"
+		}
+	],
+	"idle_depths": [
+		3.6,
+		2.7,
+		2.1
+	],
+	"mark_pos": [
+		-50,
+		-86
+	],
+	"glow_pos": [
+		-40,
+		-71
+	],
+	"select_menu_pos": [
+		0,
+		0
+	],
+	"slugcat_depth": 2.7
+}

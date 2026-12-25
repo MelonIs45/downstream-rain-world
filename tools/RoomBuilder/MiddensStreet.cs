@@ -284,7 +284,7 @@ internal static partial class Middens
         Iron(room, () =>
         {
             Gearwheel(room, 26, 18, 6);
-            Gearwheel(room, 42, 29, 8);
+            Gearwheel(room, 42, 26, 8);
             Gearwheel(room, 24, 46, 5);
             Gearwheel(room, 41, 53, 7);
             Gearwheel(room, 25, 69, 7);
@@ -297,11 +297,12 @@ internal static partial class Middens
         // The pendulum hangs down the middle of it all.
         Pole(room, 34, 8, 90);
         Iron(room, () => WestWall.Disc(room, room.Solid, 34, 41, 2));
-        room.Block(18, 35, 20, 38).Block(22, 35, 33, 36).Block(35, 73, 39, 75).Block(47, 38, 50, 40).Block(18, 75, 22, 76).Block(46, 77, 58, 78).Block(10, 77, 20, 78);
+        room.Block(18, 35, 20, 38).Block(22, 33, 33, 34).Block(35, 73, 39, 75).Block(47, 38, 50, 40).Block(18, 75, 22, 76).Block(46, 77, 58, 78).Block(10, 77, 20, 78);
         room.Block(48, 8, 50, 10).Block(14, 24, 17, 25);
         Pole(room, 21, 8, 41);
         Pole(room, 16, 26, 34);
         Pole(room, 48, 41, 66);
+        Pole(room, 45, 35, 43);
         Pole(room, 20, 53, 74);
         Pole(room, 30, 77, 82);
         Pole(room, 54, 9, 32);
@@ -314,7 +315,7 @@ internal static partial class Middens
         Up(room, "DMID_C01", 48, 108, 98);
         Den(room, 60, 26, 1, 0);
         Den(room, 12, 58, 0, -1);
-        Spear(room, 42, 38);
+        Spear(room, 42, 35);
         Spear(room, 18, 79);
         Gear(room, "ClingResin", 56, 79);
         Gear(room, "TetherSpool", 27, 8);
@@ -332,7 +333,7 @@ internal static partial class Middens
         room.Carve(4, 12, 19, 18).Carve(9, 24, 17, 31).Carve(18, 25, 19, 28).Carve(47, 19, 60, 25).Carve(49, 31, 60, 36).Carve(47, 32, 48, 35).Carve(6, 41, 19, 47).Carve(47, 45, 56, 52).Carve(10, 54, 19, 60);
         room.Way(5, (47, 7), (61, 7));
         // Balconies.
-        room.Block(20, 10, 24, 11).Ledge(41, 17, 46, 18).Block(20, 22, 27, 23).Block(37, 29, 46, 30).Block(20, 34, 34, 36).Block(20, 39, 21, 40).Block(38, 43, 46, 44).Block(20, 52, 25, 53);
+        room.Block(20, 10, 24, 11).Ledge(41, 17, 46, 18).Block(20, 22, 27, 23).Block(37, 29, 46, 30).Block(20, 32, 34, 34).Block(20, 39, 21, 40).Block(38, 43, 46, 44).Block(20, 52, 25, 53);
         room.Block(36, 37, 46, 38);
         // What the people had.
         room.Block(8, 12, 10, 14).Block(54, 19, 57, 21).Block(12, 24, 14, 25).Block(56, 31, 60, 33).Block(6, 41, 8, 43).Block(52, 45, 53, 45);
@@ -343,7 +344,7 @@ internal static partial class Middens
         Rail(room, 20, 46, 58);
         Pole(room, 30, 6, 22);
         Pole(room, 43, 19, 28);
-        Pole(room, 24, 24, 33);
+        Pole(room, 24, 24, 31);
         Pole(room, 35, 26, 47);
         Pole(room, 41, 45, 57);
         Pole(room, 29, 49, 63);

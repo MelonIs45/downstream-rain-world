@@ -91,11 +91,11 @@ internal static partial class Sluiceworks
     private static Layout F03()
     {
         Layout room = Dark("dslu_f03", 1, 2);
-        room.Carve(10, 6, 56, 31).Carve(8, 36, 58, 66).Carve(4, 8, 9, 12).Carve(57, 8, 63, 12).Carve(4, 37, 7, 42).Carve(16, 67, 50, 69);
+        room.Carve(10, 6, 56, 31).Carve(8, 35, 58, 66).Carve(4, 8, 9, 12).Carve(57, 8, 63, 12).Carve(4, 35, 7, 40).Carve(16, 67, 50, 69);
         Iron(room, () =>
         {
             Slab(room, 13, 58, 53, 51, 3);
-            room.Block(32, 36, 35, 52);
+            room.Block(32, 35, 35, 52);
             WestWall.Disc(room, room.Solid, 33, 55, 2);
             // The cylinder, and the wheel it turned.
             Box(room, 17, 6, 30, 23, false, false);
@@ -106,20 +106,20 @@ internal static partial class Sluiceworks
         Through(room, 17, 7, 17, 9);
         Through(room, 30, 7, 30, 9);
         Through(room, 30, 17, 30, 19);
-        Through(room, 32, 36, 35, 38);
+        Through(room, 32, 35, 35, 37);
         room.Tunnel(26, 23, 26, 23);
         // Galleries.
         room.Block(8, 45, 13, 46).Block(48, 43, 58, 44).Block(20, 62, 30, 63).Block(10, 24, 12, 25);
-        room.Tunnel(14, 32, 14, 35).Tunnel(55, 32, 55, 35);
+        room.Tunnel(14, 32, 14, 34).Tunnel(55, 32, 55, 34);
         Pole(room, 14, 6, 48);
         room.Tunnel(55, 43, 55, 44);
         Pole(room, 55, 6, 46);
         // The rods, which still hang from either end.
-        Pole(room, 18, 36, 54);
-        Pole(room, 46, 36, 50);
+        Pole(room, 18, 35, 54);
+        Pole(room, 46, 35, 50);
         Pole(room, 26, 14, 29);
         Pole(room, 31, 56, 68);
-        Exit(room, "DSLU_F02", 4, 37, -1, 0);
+        Exit(room, "DSLU_F02", 4, 35, -1, 0);
         Exit(room, "DSLU_F05", 4, 8, -1, 0);
         Exit(room, "DSLU_F07", 63, 8, 1, 0);
         room.WaterLevel = 7;
@@ -274,7 +274,7 @@ internal static partial class Sluiceworks
         CableCanopy.Rope(room, 67, 7, 23);
         Pole(room, 34, 23, 28);
         Exit(room, "DSLU_F03", 4, 13, -1, 0);
-        Exit(room, "DSLU_G05", 131, 13, 1, 0);
+        Hatch(room, "DSLU_G05", 132, 13);
         Den(room, 50, 6, 0, -1);
         Den(room, 98, 6, 0, -1);
         Spear(room, 48, 23);
