@@ -15,6 +15,8 @@ internal static class GateTypes
     public static PlacedObject.Type Symbol = null!;
     /// <summary>Tiles that end the Heir's story when he reaches them.</summary>
     public static PlacedObject.Type Ending = null!;
+    /// <summary>Where a symbol of the key lights up in the last room. It needs five, counted from the top.</summary>
+    public static PlacedObject.Type LastSymbol = null!;
 
     public static void Apply()
     {
@@ -28,6 +30,7 @@ internal static class GateTypes
         DeepGate = new PlacedObject.Type("DownstreamDeepGate", true);
         Symbol = new PlacedObject.Type("DownstreamGateSymbol", true);
         Ending = new PlacedObject.Type("DownstreamEnding", true);
+        LastSymbol = new PlacedObject.Type("DownstreamLastSymbol", true);
         On.PlacedObject.GenerateEmptyData += PlacedObject_GenerateEmptyData;
         On.Room.Loaded += Room_Loaded;
     }

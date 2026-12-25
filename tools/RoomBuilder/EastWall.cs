@@ -27,6 +27,8 @@ internal static class EastWall
         {
             Code = "DEWL",
             Title = "East Wall",
+            // Nothing is shown until the first open air, whichever way they climb.
+            Quiet = new[] { "dewl_a01", "dewl_a03", "dewl_a04" },
             Style = Scenery.EastWall,
             CloudsFrom = 10500,
             CloudsTo = 22500,

@@ -2,33 +2,147 @@ ROOMS
 GATE_DGUT_DSLU : DISCONNECTED, DSLU_A01 : GATE
 DSLU_A01 : DSLU_A03, GATE_DGUT_DSLU, DSLU_A02
 DSLU_A02 : DSLU_A01, DSLU_B01, DSLU_C01
-DSLU_A03 : DSLU_S01, DSLU_B01, DSLU_A01
+DSLU_A03 : DSLU_E01, DSLU_S01, DSLU_B01, DSLU_A01
 DSLU_B01 : DSLU_A03, DSLU_A02, DSLU_D01, DSLU_C02
-DSLU_C01 : DSLU_A02, DSLU_C02
-DSLU_C02 : DSLU_B01, DSLU_C01, DSLU_S02
-DSLU_D01 : DSLU_B01, GATE_DSLU_DEWL
+DSLU_C01 : DSLU_A02, DSLU_C02, DSLU_G01
+DSLU_C02 : DSLU_B01, DSLU_C01, DSLU_S02, DSLU_G02
+DSLU_D01 : DSLU_E08, DSLU_B01, GATE_DSLU_DEWL, DSLU_F01
 GATE_DSLU_DEWL : DSLU_D01, DISCONNECTED : GATE
 DSLU_S01 : DSLU_A03 : SHELTER
 DSLU_S02 : DSLU_C02 : SHELTER
+DSLU_E01 : DSLU_E02, DSLU_E05, DSLU_A03
+DSLU_E02 : DSLU_E03, DSLU_E01
+DSLU_E03 : DSLU_E02, DSLU_E04, DSLU_S03
+DSLU_E04 : DSLU_E06, DSLU_E03, DSLU_E05
+DSLU_E05 : DSLU_E01, DSLU_E04
+DSLU_E06 : DSLU_E04, DSLU_E07
+DSLU_E07 : DSLU_E06, DSLU_E08
+DSLU_E08 : DSLU_E07, DSLU_D01
+DSLU_F01 : DSLU_D01, DSLU_F02, DSLU_F04
+DSLU_F02 : DSLU_F03, DSLU_F01
+DSLU_F03 : DSLU_F02, DSLU_F05, DSLU_F07
+DSLU_F04 : DSLU_F01, DSLU_F05
+DSLU_F05 : DSLU_F06, DSLU_F04, DSLU_F03
+DSLU_F06 : DSLU_F05
+DSLU_F07 : DSLU_F03, DSLU_G05
+DSLU_G01 : DSLU_C01, DSLU_G02, DSLU_G03
+DSLU_G02 : DSLU_C02, DSLU_G01, DSLU_G04, DSLU_G07
+DSLU_G03 : DSLU_G01, DSLU_G06
+DSLU_G04 : DSLU_G02, DSLU_G05, DSLU_G06
+DSLU_G05 : DSLU_F07, DSLU_G04, DSLU_H01
+DSLU_G06 : DSLU_G03, DSLU_G04, DSLU_G08
+DSLU_G07 : DSLU_G02, DSLU_G08
+DSLU_G08 : DSLU_G06, DSLU_G07, DSLU_H01
+DSLU_H01 : DSLU_G05, DSLU_G08, DSLU_H02, DSLU_H03
+DSLU_H02 : DSLU_H01, DSLU_H04
+DSLU_H03 : DSLU_H01, DSLU_S04, DSLU_H05
+DSLU_H04 : DSLU_H02, DSLU_H05
+DSLU_H05 : DSLU_H03, DSLU_H04, DSLU_H06
+DSLU_H06 : DSLU_H05, GATE_DSLU_DROT
+GATE_DSLU_DROT : DSLU_H06, DISCONNECTED : GATE
+DSLU_S03 : DSLU_E03 : SHELTER
+DSLU_S04 : DSLU_H03 : SHELTER
 END ROOMS
 
 CREATURES
 (DownstreamForebear)DSLU_A01 : 3-Green
 (DownstreamForebear)DSLU_A02 : 3-Leech-6
-(DownstreamForebear)DSLU_A03 : 3-CicadaA-2
+(DownstreamForebear)DSLU_A03 : 4-CicadaA-2
 (DownstreamForebear)DSLU_B01 : 4-JetFish-2
-(DownstreamForebear)DSLU_C01 : 2-Snail-2
-(DownstreamForebear)DSLU_C02 : 3-Salamander-2
+(DownstreamForebear)DSLU_C01 : 3-Snail-2
+(DownstreamForebear)DSLU_C02 : 4-Salamander-2
+(DownstreamForebear)DSLU_E01 : 3-Green
+(DownstreamForebear)DSLU_E02 : 2-CicadaA-3
+(DownstreamForebear)DSLU_E03 : 3-Pink-2
+(DownstreamForebear)DSLU_E04 : 3-Blue
+(DownstreamForebear)DSLU_E05 : 2-Leech-5
+(DownstreamForebear)DSLU_E06 : 2-JetFish-2
+(DownstreamForebear)DSLU_E07 : 2-CicadaB-2
+(DownstreamForebear)DSLU_E08 : 2-Snail-2
+(DownstreamForebear)DSLU_F01 : 3-Spider-5
+(DownstreamForebear)DSLU_F02 : 2-Black
+(DownstreamForebear)DSLU_F03 : 3-Centipede
+(DownstreamForebear)DSLU_F04 : 2-Small Centipede-3
+(DownstreamForebear)DSLU_F05 : 3-DropBug-2
+(DownstreamForebear)DSLU_F06 : 1-Blue
+(DownstreamForebear)DSLU_F07 : 2-Small Centipede-3
+(DownstreamForebear)DSLU_G01 : 3-Leech-5
+(DownstreamForebear)DSLU_G02 : 4-Salamander-2
+(DownstreamForebear)DSLU_G03 : 2-Snail-3
+(DownstreamForebear)DSLU_G04 : 3-Salamander-3
+(DownstreamForebear)DSLU_G05 : 3-JetFish-2
+(DownstreamForebear)DSLU_G06 : 3-Leech-6
+(DownstreamForebear)DSLU_G07 : 2-Small Centipede-2
+(DownstreamForebear)DSLU_G08 : 3-Centipede
+(DownstreamForebear)DSLU_H01 : 4-Salamander
+(DownstreamForebear)DSLU_H02 : 2-Black
+(DownstreamForebear)DSLU_H03 : 3-DropBug
+(DownstreamForebear)DSLU_H04 : 2-Leech-6
+(DownstreamForebear)DSLU_H05 : 3-Black-2
+(DownstreamForebear)DSLU_H06 : 2-Spider-6
 (DownstreamHeirWest)DSLU_A01 : 3-White
-(DownstreamHeirWest)DSLU_A03 : 3-Blue
-(DownstreamHeirWest)DSLU_C01 : 2-Snail
-(DownstreamHeirWest)DSLU_C02 : 3-Salamander
+(DownstreamHeirWest)DSLU_A03 : 4-Blue
+(DownstreamHeirWest)DSLU_C01 : 3-Snail
+(DownstreamHeirWest)DSLU_C02 : 4-Salamander
+(DownstreamHeirWest)DSLU_E01 : 3-White
+(DownstreamHeirWest)DSLU_E02 : 2-Blue
+(DownstreamHeirWest)DSLU_E03 : 3-White
+(DownstreamHeirWest)DSLU_E04 : 3-Blue
+(DownstreamHeirWest)DSLU_E05 : 2-Small Centipede
+(DownstreamHeirWest)DSLU_E07 : 2-White
+(DownstreamHeirWest)DSLU_E08 : 2-Snail
+(DownstreamHeirWest)DSLU_F01 : 3-Spider-6
+(DownstreamHeirWest)DSLU_F02 : 2-Black
+(DownstreamHeirWest)DSLU_F03 : 3-Centipede
+(DownstreamHeirWest)DSLU_F04 : 2-Small Centipede-2
+(DownstreamHeirWest)DSLU_F05 : 3-DropBug-2
+(DownstreamHeirWest)DSLU_F07 : 2-Centipede
+(DownstreamHeirWest)DSLU_G02 : 4-Salamander
+(DownstreamHeirWest)DSLU_G03 : 2-Snail
+(DownstreamHeirWest)DSLU_G04 : 3-Salamander-2
+(DownstreamHeirWest)DSLU_G05 : 3-Black
+(DownstreamHeirWest)DSLU_G07 : 2-Small Centipede-2
+(DownstreamHeirWest)DSLU_G08 : 3-Centipede-2
+(DownstreamHeirWest)DSLU_H01 : 4-Black
+(DownstreamHeirWest)DSLU_H02 : 2-Black
+(DownstreamHeirWest)DSLU_H03 : 3-DropBug-2
+(DownstreamHeirWest)DSLU_H05 : 3-Black-2
+(DownstreamHeirWest)DSLU_H06 : 2-Spider-8
 (DownstreamHeirEast)DSLU_A01 : 3-Green
 (DownstreamHeirEast)DSLU_A02 : 3-Leech-6
-(DownstreamHeirEast)DSLU_A03 : 3-CicadaA-2
+(DownstreamHeirEast)DSLU_A03 : 4-CicadaA-2
 (DownstreamHeirEast)DSLU_B01 : 4-JetFish
-(DownstreamHeirEast)DSLU_C01 : 2-Snail-3
-(DownstreamHeirEast)DSLU_C02 : 3-Salamander-2
+(DownstreamHeirEast)DSLU_C01 : 3-Snail-3
+(DownstreamHeirEast)DSLU_C02 : 4-Salamander-2
+(DownstreamHeirEast)DSLU_E01 : 3-Yellow-2
+(DownstreamHeirEast)DSLU_E02 : 2-CicadaA-2
+(DownstreamHeirEast)DSLU_E03 : 3-Pink-2
+(DownstreamHeirEast)DSLU_E04 : 3-Cyan
+(DownstreamHeirEast)DSLU_E05 : 2-Leech-7
+(DownstreamHeirEast)DSLU_E06 : 2-JetFish-3
+(DownstreamHeirEast)DSLU_E07 : 2-Yellow-2
+(DownstreamHeirEast)DSLU_E08 : 2-Snail-3
+(DownstreamHeirEast)DSLU_F01 : 3-Spider-6
+(DownstreamHeirEast)DSLU_F02 : 2-Black
+(DownstreamHeirEast)DSLU_F03 : 3-Centipede-2
+(DownstreamHeirEast)DSLU_F04 : 2-Small Centipede-3
+(DownstreamHeirEast)DSLU_F05 : 3-DropBug-2
+(DownstreamHeirEast)DSLU_F06 : 1-Blue-2
+(DownstreamHeirEast)DSLU_F07 : 2-Centipede
+(DownstreamHeirEast)DSLU_G01 : 3-Leech-6
+(DownstreamHeirEast)DSLU_G02 : 4-Salamander-3
+(DownstreamHeirEast)DSLU_G03 : 2-Snail-4
+(DownstreamHeirEast)DSLU_G04 : 3-Salamander-3
+(DownstreamHeirEast)DSLU_G05 : 3-JetFish-2
+(DownstreamHeirEast)DSLU_G06 : 3-Leech-8
+(DownstreamHeirEast)DSLU_G07 : 2-Small Centipede-3
+(DownstreamHeirEast)DSLU_G08 : 3-Centipede
+(DownstreamHeirEast)DSLU_H01 : 4-Salamander-2
+(DownstreamHeirEast)DSLU_H02 : 2-Black
+(DownstreamHeirEast)DSLU_H03 : 3-DropBug-2
+(DownstreamHeirEast)DSLU_H04 : 2-Leech-8
+(DownstreamHeirEast)DSLU_H05 : 3-Black-2
+(DownstreamHeirEast)DSLU_H06 : 2-Spider-8
 END CREATURES
 
 BAT MIGRATION BLOCKAGES

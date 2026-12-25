@@ -31,4 +31,6 @@ for room in "$@"; do
     cp "$rained/Data/Levels/$room"_[0-9].png "$folder/"
     cp "$rained/Data/Levels/$room.txt" "$work/$room.rendered.txt"
 done
+# Rust and growth on the sides of the poles, which Rained can only put on by eating into them.
+python tools/weather_poles.py "$@"
 echo "Rendered: $*"

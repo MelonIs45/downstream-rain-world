@@ -69,8 +69,15 @@ sealed class PlayTest : BaseUnityPlugin
         On.AssetManager.ResolveFilePath_string_bool_bool += (o, path, merged, console) =>
         {
             string mine = Path.Combine(project, path.Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar));
-            return path.StartsWith("world", StringComparison.OrdinalIgnoreCase) && File.Exists(mine) ? mine : o(path, merged, console);
+            return new[] { "world", "decals", "palettes" }.Any(f => path.StartsWith(f, StringComparison.OrdinalIgnoreCase)) && File.Exists(mine) ? mine : o(path, merged, console);
         };
+        // The slugcats too. SlugBase reads every file in these folders.
+        On.AssetManager.ListDirectory_string_bool_bool_bool += (o, path, directories, all, modded) => o(path, directories, all, modded).Select(found =>
+        {
+            int at = found.IndexOf(@"\mods\downstream\slugbase\", StringComparison.OrdinalIgnoreCase);
+            string mine = at < 0 ? "" : Path.Combine(project, found.Substring(at + @"\mods\downstream\".Length));
+            return File.Exists(mine) ? mine : found;
+        }).ToArray();
         // Without this, the rooms of a region that has never been installed load one at a time, with no map or clouds.
         On.AssetManager.ResolveDirectory += (o, path) =>
         {
@@ -96,7 +103,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 
     Type T(string name) => mod.GetType("Downstream." + name, true);
@@ -108,6 +115,13 @@ sealed class PlayTest : BaseUnityPlugin
         T("History.ForebearHistory").GetField("Tower", All).SetValue(history, Enum.ToObject(T("History.Tower"), scene.StartsWith("heireast") ? 1 : 0));
         T("History.ForebearHistory").GetField("SluiceOpen", All).SetValue(history, scene.EndsWith("swim"));
         T("History.ForebearHistory").GetMethod("AddResin", All).Invoke(history, new object[] { "DMID_B01", 4, 19, -1 });
+        if (scene.Contains("ruin"))
+        {
+            // Someone the scavengers hated, so the Middens are empty and painted.
+            object standing = Activator.CreateInstance(T("History.Standing"), true);
+            T("History.Standing").GetField("Region", All).SetValue(standing, "DMID"); T("History.Standing").GetField("Like", All).SetValue(standing, -1f);
+            ((System.Collections.IList)T("History.ForebearHistory").GetField("Scavengers", All).GetValue(history)).Add(standing);
+        }
         var data = SlugBase.SaveData.SaveDataExtension.GetSlugBaseData(rainWorld.progression.miscProgressionData);
         typeof(SlugBase.SaveData.SlugBaseSaveData).GetMethod("Set").MakeGenericMethod(history.GetType()).Invoke(data, new[] { (string)T("History.HistoryStore").GetField("LockedKey", All).GetRawConstantValue(), history });
     }
@@ -303,6 +317,8 @@ sealed class PlayTest : BaseUnityPlugin
         picture.ReadPixels(new Rect(0, 0, screen.width, screen.height), 0, 0);
         RenderTexture.active = before;
         File.WriteAllBytes(Path.Combine(output, $"{scene}_{startRoom.ToLower()}_{++shots:00}_{name}.png"), picture.EncodeToPNG());
+        // The game's own window, with the effects that only go on at the very end.
+        if (scene.EndsWith("ending")) Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule").GetMethod("CaptureScreenshot", new[] { typeof(string) }).Invoke(null, new object[] { Path.Combine(output, $"window_{shots:00}_{name}.png") });
     }
 
     static void Put(Player p, int x, int y)
@@ -439,13 +455,74 @@ sealed class PlayTest : BaseUnityPlugin
         Say($"with a lizard near: threat {threat:0.00}, music volume {loudest:0.00}, {most} tracks at once");
     }
 
+    // Steps off the balcony of the last room, falls all the way down, and walks to the one who waits there.
+    IEnumerator LastRoom(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room;
+        PlacedObject end = room.roomSettings.placedObjects.First(o => o.type.value == "DownstreamEnding");
+        Say($"{room.abstractRoom.name}: {room.updateList.Count(u => u.GetType().Name == "Ending")} ending, gravity {room.gravity:0.00}, sounds {string.Join(" ", room.roomSettings.ambientSounds.Select(s => $"{s.volume:0.00}").ToArray())}");
+        Put(p, 24, 169); keys = Keys(1);
+        // He was at the bottom until now, which lit everything.
+        object last = room.updateList.First(u => u.GetType().Name == "Ending"); foreach (string field in new[] { "passed", "glow", "lastGlow" }) Array.Clear((Array)T("Gate.Ending").GetField(field, All).GetValue(last), 0, 5);
+        int screen = -1, still = 0; bool met = false; float fastest = 0f;
+        for (int i = 0; i < 3000; i++)
+        {
+            if (game.manager.upcomingProcess != null) { Say($"tick {i}: going to {game.manager.upcomingProcess}, dead {p.dead}, fastest fall {fastest:0.0}"); Shot("over"); yield break; }
+            Vector2 at = p.mainBodyChunk.pos; bool bottom = at.y < 400f;
+            fastest = Mathf.Min(fastest, p.mainBodyChunk.vel.y);
+            // Over the edge, then let go of everything until the bottom, then across to him, hopping up the step.
+            still = Mathf.Abs(p.mainBodyChunk.vel.x) < 0.5f && Mathf.Abs(p.mainBodyChunk.vel.y) < 0.5f ? still + 1 : 0;
+            int way = bottom ? Math.Sign(end.pos.x + 60f - at.x) : at.y > 3330f ? 1 : 0;
+            keys = Keys(way, 0, still > 20 && still % 30 < 12);
+            if (i % 40 == 0 && i < 2000) Say($"tick {i}: tile {(int)(at.x / 20f)}, {(int)(at.y / 20f)}, falling {-p.mainBodyChunk.vel.y:0.0}, gravity {room.gravity:0.00}, first sound {room.roomSettings.ambientSounds.FirstOrDefault()?.volume ?? -1f:0.00}, {p.bodyMode}, dark {game.cameras[0].effect_darkness:0.00} of {string.Join(" ", room.roomSettings.effects.Select(e => e.type.value + " " + e.amount.ToString("0.00")).ToArray())}");
+            if (game.cameras[0].currentCameraPosition != screen) { screen = game.cameras[0].currentCameraPosition; for (int w = 0; w < 25; w++) yield return null; Shot("screen" + (screen + 1)); }
+            if (!met && p.controller != null) { met = true; Say($"tick {i}: they met at tile {(int)(at.x / 20f)}, {(int)(at.y / 20f)}"); for (int w = 0; w < 35; w++) yield return null; Shot("met"); for (int w = 0; w < 45; w++) yield return null; Shot("white"); }
+            yield return null;
+        }
+        Say($"IT NEVER ENDED. At {p.mainBodyChunk.pos / 20f}, dead {p.dead}"); Shot("stuck");
+    }
+
     // Where the room's own resin ends up, and what it looks like there.
     // Takes a picture of every screen of a room, holding the player in the middle of each.
+    // Crosses every line between two screens, stops just past it while pushing back the other way, and times how long the picture takes to follow.
+    IEnumerator Screens(RainWorldGame game)
+    {
+        if (scene.StartsWith("old")) { var regions = (string[])T("Screens.ScreenSwitch").GetField("Regions", All).GetValue(null); for (int i = 0; i < regions.Length; i++) regions[i] = "-"; }
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room; RoomCamera camera = game.cameras[0];
+        void Hold(Vector2 at) { foreach (BodyChunk chunk in p.bodyChunks) { chunk.pos = chunk.lastPos = at; chunk.vel = default; } }
+        Say($"{room.abstractRoom.name}: {room.cameraPositions.Length} screens, picture {camera.sSize.x} wide");
+        for (int a = 0; a < room.cameraPositions.Length; a++)
+            for (int b = 0; b < room.cameraPositions.Length; b++)
+            {
+                Vector2 step = room.cameraPositions[b] - room.cameraPositions[a];
+                bool across = Mathf.Abs(step.x) > 700f && Mathf.Abs(step.y) < 100f, up = Mathf.Abs(step.y) > 500f && Mathf.Abs(step.x) < 100f;
+                if (!across && !up) continue;
+                Vector2 middle = room.cameraPositions[a] + new Vector2(700f, 402f), way = across ? new Vector2(Mathf.Sign(step.x), 0f) : new Vector2(0f, Mathf.Sign(step.y));
+                float edge = across ? camera.sSize.x / 2f : 384f;
+                foreach (float past in new[] { -30f, 12f })
+                {
+                    keys = Keys();
+                    int settle = 0; for (; settle < 900 && (settle < 60 || camera.currentCameraPosition != a); settle++) { Hold(middle); camera.followCreatureInputForward = default; yield return null; }
+                    camera.followCreatureInputForward = -way * 20f; keys = Keys((int)-way.x, (int)-way.y);
+                    int followed = -1, changes = 0, last = a;
+                    for (int i = 0; i < 400; i++)
+                    {
+                        Hold(middle + way * (edge + past)); yield return null;
+                        if (camera.currentCameraPosition != last) { changes++; last = camera.currentCameraPosition; if (last == b && followed < 0) followed = i; }
+                    }
+                    Say($"{(past < 0 ? "ok " : followed >= 0 && followed < 20 && changes == 1 ? "ok " : "LATE")} screen {a + 1} to {b + 1}, {Mathf.Abs(past)} px {(past < 0 ? "before" : "past")} the edge: {(followed < 0 ? "never followed" : $"followed after {followed} ticks")}, {changes} changes");
+                    if (past < 0 && changes > 0) Say("LATE  it changed while the player was still on screen");
+                }
+            }
+    }
+
     IEnumerator View(RainWorldGame game)
     {
         foreach (int _ in Ready(game)) yield return null;
         var p = (Player)game.Players[0].realizedCreature; Room room = p.room;
-        Say($"{room.abstractRoom.name}: danger {room.roomSettings.DangerType}, background {room.updateList.OfType<BackgroundScene>().FirstOrDefault()?.GetType().Name ?? "none"}, {room.cameraPositions.Length} screens");
+        Say($"{room.abstractRoom.name}: danger {room.roomSettings.DangerType}, background {room.updateList.OfType<BackgroundScene>().FirstOrDefault()?.GetType().Name ?? "none"}, {room.cameraPositions.Length} screens, {room.abstractRoom.entities.Count(e => e is AbstractPhysicalObject o && o.type == AbstractPhysicalObject.AbstractObjectType.Rock)} rocks, {room.abstractRoom.entities.Count(e => e is AbstractSpear)} spears, {room.updateList.OfType<CustomDecal>().Count()} decals");
         for (int screen = 0; screen < room.cameraPositions.Length; screen++)
         {
             Vector2 middle = room.cameraPositions[screen] + new Vector2(700f, 400f), best = middle; float nearest = float.MaxValue;

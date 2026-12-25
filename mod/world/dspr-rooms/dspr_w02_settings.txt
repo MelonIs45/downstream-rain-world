@@ -4,7 +4,8 @@ RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
-RandomItemDensity: 0
+RandomItemDensity: 0.5
+RandomItemSpearChance: 0.2
 Palette: 29
 Effects: Fog-0.1-20-20, AboveCloudsView-1-20-20, 
 PlacedObjects: DownstreamTetherSpool><770><170><, DownstreamTetherSpool><790><170><, DownstreamTetherSpool><370><470><, DownstreamTetherSpool><410><470><, DownstreamClingResin><810><1050><, DownstreamTetherSpool><830><1070><, DownstreamSailSeed><930><1770><, DangleFruit><450><590><0~0~2~3, DangleFruit><810><1590><0~0~2~3, DangleFruit><330><1530><0~0~2~3, 

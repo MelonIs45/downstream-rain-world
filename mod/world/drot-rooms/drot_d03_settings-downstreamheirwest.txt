@@ -1,0 +1,14 @@
+Template: NONE
+DangerType: FloodAndRain
+RainIntensity: 0.7
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0.373
+RandomItemSpearChance: 0.2
+Palette: 13
+EffectColorA: 13
+EffectColorB: 8
+Effects: Fog-0.3-20-20, Desaturation-0.2-20-20, 
+PlacedObjects: DownstreamClingResin><2970><530><, DangleFruit><210><390><0~0~2~3, DangleFruit><970><410><0~0~2~3, DangleFruit><2130><530><0~0~2~3, DangleFruit><2570><570><0~0~2~3, DangleFruit><3250><570><0~0~2~3, DangleFruit><3490><570><0~0~2~3, DangleFruit><3930><470><0~0~2~3, 
+AmbientSounds: OMNI><AM_SUB-MysticCave2.ogg><830><650><0.35><1, OMNI><AM_SUB-BlankState.ogg><830><590><0.27><1, 

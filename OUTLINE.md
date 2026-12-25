@@ -104,12 +104,12 @@ These codes don't clash with the game or your installed mods.
 | --- | --- | --- |
 | `DGUT` | Gutterlands | Milestone 5, 5b (the rest) |
 | `DWWL` | West Wall | Milestone 4 (test rooms), 5 (Skirt), 6 (the rest) |
-| `DROT` | The Rootdeep | Milestone 7 (the first part is built) |
+| `DROT` | The Rootdeep | Milestone 7 (built) |
 | `DMID` | The Middens | Milestone 6 |
 | `DCAN` | Cable Canopy | Milestone 9 |
 | `DEWL` | East Wall | Milestone 9 |
 | `DSPR` | Twin Spires | Milestone 6 (west), 9 (east) |
-| `DSLU` | Sluiceworks | Milestone 8 (the first part is built) |
+| `DSLU` | Sluiceworks | Milestone 8 (built) |
 | `DSTW` | Still Water, inside | After the first full version |
 | `DLAN` | Lantern, inside | After the first full version |
 
@@ -123,7 +123,7 @@ Each new region is sized against one from the base game. A screen is one camera 
 
 | New region | Compared with | That region has | Target | Shelters |
 | --- | --- | --- | --- | --- |
-| Gutterlands | Same as Outskirts | 51 rooms, 71 screens | 50 rooms, 70 screens | 3 |
+| Gutterlands | Same as Outskirts | 51 rooms, 71 screens | 50 rooms, 75 screens | 4 |
 | Sluiceworks | Same as Drainage System | 42 rooms, 67 screens | 40 rooms, 65 screens | 4 |
 | The Middens | Same as Garbage Wastes | 49 rooms, 95 screens | 50 rooms, 99 screens | 6 |
 | Cable Canopy | About ¾ of Chimney Canopy | 34 rooms, 76 screens | 25 rooms, 57 screens | 3 |
@@ -131,7 +131,7 @@ Each new region is sized against one from the base game. A screen is one camera 
 | East Wall | Twice The Wall, plus shelters and side rooms | 8 rooms, 32 screens | 21 rooms, 61 screens | 3 |
 | Twin Spires, both together | About half of Sky Islands | 36 rooms, 78 screens | 18 rooms, 42 screens | 2 |
 | The Rootdeep | About a third of Subterranean | 56 rooms, 209 screens | 20 rooms, 70 screens | 2 |
-| **First full version** | **About 40% of the base game** | **596 rooms, 1,418 screens** | **246 rooms, 537 screens** | **26** |
+| **First full version** | **About 40% of the base game** | **596 rooms, 1,418 screens** | **246 rooms, 542 screens** | **27** |
 | Still Water, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
 | Lantern, inside (later) | About half of Five Pebbles | 67 rooms, 187 screens | 35 rooms, 95 screens | 2 |
 
@@ -196,7 +196,7 @@ Milestones 1 to 5 follow the plan's first five steps. Its sixth, the whole map, 
 **Passed on Dec 23, 2026.**
 
 - [x] Mod project, installed to the game's mods folder
-- [x] Forebear: sky blue, 4 pips to sleep, 7 max
+- [x] Forebear: slate blue (sky blue until December 24, 2026), 4 pips to sleep, 7 max
 - [x] Heir: rust, 3 to sleep, 8 max, locked until the Forebear finishes
 - [x] A debug command that marks the Forebear as finished
 
@@ -205,7 +205,7 @@ Both start in Outskirts (`SU_C04`) for now, to make testing quick.
 To test, with SlugBase, Dev Console and Downstream turned on in the Remix menu:
 
 - [x] The campaign menu shows both, with the Heir locked
-- [x] The Forebear is sky blue with a 4/7 food meter; eat, hibernate, quit and reload
+- [x] The Forebear is slate blue with a 4/7 food meter; eat, hibernate, quit and reload
 - [x] In Dev Console, `downstream_forebear finished` unlocks the Heir once the campaign menu is reopened
 - [x] The Heir is rust with a 3/8 food meter; eat, hibernate, quit and reload
 - [x] Reset the Forebear's save, restart the game, and the Heir is still unlocked
@@ -222,6 +222,7 @@ To test, with SlugBase, Dev Console and Downstream turned on in the Remix menu:
 To test, as the Heir. In Dev Console, `food 1` adds a pip, which saves hunting:
 
 - [x] Running, pole climbing and tunnel crawling all get faster with each pip
+- [x] He has the Saint's shaggy fur. It is on the head, as the Saint's is, and needs Downpour or The Watcher. Not seen in the game yet
 - [x] Fur fades from rust to amber over about two seconds, and matches when leaving a pipe
 - [x] After hibernating he wakes slower and duller than he went to sleep
 - [x] Starving greys his fur and holds him to 1.27× until the meter is full, then he jumps to 1.75×
@@ -308,7 +309,7 @@ To test (start both campaigns again, because old saves stay in Outskirts):
 **Pass:** testers finish the climb and want to come back down. This is a checkpoint for private testing, not a public release.
 
 ### 5b. The rest of the Gutterlands
-About 50 rooms and 70 screens in all. Added after the first play of milestone 5, which felt too linear and too grey.
+50 rooms and 75 screens in all, 4 of them shelters. Added after the first play of milestone 5, which felt too linear and too grey.
 
 - [x] A look after Garbage Wastes: rubbish heaps, black inside, rust and dead growth, and real light and shadow. Built in 0.5.1
 - [x] The first 17 rooms, in loops, with 3 shelters. Built in 0.5.1
@@ -317,7 +318,8 @@ About 50 rooms and 70 screens in all. Added after the first play of milestone 5,
 - [x] The Middens gate moved to the west end, with a junction, `C02`, and a shelter, `S04`. Built in 0.10.1
 - [x] Does it still feel linear? No, settled by playing it on December 23, 2026
 - [x] The way up to the Cable Canopy, from the roofs of `DGUT_B02`. Built on December 24, 2026, not played yet
-- [ ] The remaining 31 or so rooms, including the way to the Rootdeep. The way to the Sluiceworks is in, from `DGUT_A09`
+- [x] The remaining 31 rooms, including the way to the Rootdeep. Built on December 24, 2026, not played yet. The way to the Sluiceworks is in, from `DGUT_A09`
+- [x] Names for the parts of the Gutterlands and the Middens, and region names that wait for the view. Built on December 24, 2026, not played yet
 
 The start is in the middle, so the first choice is which way to go. Two ways lead west to the gatehouse, `DGUT_C01`, and the Middens gate:
 
@@ -330,6 +332,30 @@ Two ways lead east to the tank, `DGUT_A09`, and the Sluiceworks gate:
 - **Wet:** `A05` → `A07` (shelter `S02`) → `A09`. Tight, with few lizards.
 
 A third loop runs over the top of the east side: `A06` → `B01` → `B02` (shelter `S03`) → `B03` → `A04`. `C02` joins it to `A03`.
+
+One long loop goes round the outside of all of that, in four parts. None of it needs gear:
+
+- **The terraces, `D`:** somebody's water gardens, green and open to the sky, over the west side. `C01` → `D01`, a fish ladder, → `D02`, ponds, → `D03`, an aqueduct, → `D04`, two great bowls, → `D08`, a downspout, → `B01`. `D06` and `D05` go underneath. `D07`, off `D05`, is where the Forebear lived until the flood.
+- **The cisterns, `F`:** tanks on legs and a hall of pillars, beyond the east end. `B03` → `F01` → `F02`, a ball on legs, → `F04`, a fallen water tower that is now a bridge, → `F07`, a lookout with a dead end. `F03`, the hall, → `F05`, a water wheel, or → `F06`, a siphon, → `F08`, which goes down to the marsh.
+- **The marsh, `G`:** the lowest ground. `F08` → `G01`, reeds, → `G02`, a raft of rubbish, → `G03`, a dead tree, → `G04`, a sinkhole. `G05` leads back up to the tank at `A09`. `G06` and `G07` go on to the drains.
+- **The storm drains, `E`:** dark brick pipes under everything. `A08` → `E01`, a catchpit, → `E02`, the main, → `E04`, a ring, up to `A05`, or on to `E06` and the marsh. `E03` and `E05` go down to `E07`, where the brick gives out, and `E08`, the gate to the Rootdeep. It comes out in `DROT_A03`.
+
+### Names on the way in
+The game shows a region's name in the first room that has one. Past the original game's gates, shelters aside, that is straight away 26 times out of 36, and a room or more later the other 10. "The Wall" waits three rooms after Five Pebbles, for the open air. Ours are quiet only where there is something to wait for:
+
+| Region | Where the name waits |
+| --- | --- |
+| West Wall, East Wall | From the foot, for the first open air: `B01` or `C01` in the west, `A02` or `B01` in the east |
+| Cable Canopy | From the ground, for the first cable with nothing under it: `B01`, `B02`, `B03` or `B04` |
+| Sluiceworks | From the Gutterlands, for the dam, `B01` |
+| The Rootdeep | For the root hall, `A02`, or the drowned gallery, `B01`. The Heir's last room, `E01`, has no name |
+| The Middens | Only from the Rootdeep, for daylight |
+
+The Twin Spires and the Gutterlands show theirs straight away, and so do the other ways into the ones above.
+
+- **Parts with their own names in the Gutterlands:** The Terraces, Storm Drains, The Cisterns and The Marsh. In the Sluiceworks: The Flight, Pump Halls, The Deeps and The Tailrace. In the Rootdeep: The Black Lake and The Buried Temple. In the Middens: The Diggings, The Crane Yard, The Buried Street and The Engine Halls. The rooms that lead into each are quiet, so the name comes with the view.
+- **Shelters have no name,** as in the original game, so the cycle number shows on the way out of one.
+- They are `Named` and `Quiet` in each region's file.
 
 To test:
 
@@ -423,8 +449,9 @@ Started in 0.7.0, before the rest of milestone 6. Not tried in the game yet.
 - [x] The key: five symbols flashed by the lamp, painted in the tower for the Heir, and three worn copies on the way down
 - [x] The deep gate, which floods its chamber after three wrong tries
 - [x] A simple ending: light, then the credits
+- [x] A proper last room. `E01` was a two-screen cave with a light in it. It is now a slow fall down a shaft five screens deep, past the five symbols of the key, to the Forebear waiting in the one light at the bottom. It gets darker and quieter on the way. `src/Gate/Ending.cs` runs it. A script has played it in the real game from the balcony to the credits, but no person has.
 - [x] The first 6 rooms of the Rootdeep and a shelter, with a gate from the Middens
-- [ ] The rest of the Rootdeep: 13 rooms, one of them a shelter, with the ways to the Gutterlands and the Sluiceworks
+- [x] The rest of the Rootdeep: 13 rooms, one of them a shelter, with the way to the Sluiceworks. Designed on December 24, 2026, not played yet. The ways to the Gutterlands, from `DROT_A03`, and to the Sluiceworks, from `DROT_B01`, are in
 - [ ] Heir versions of the Middens, West Wall and spire. So far only the colours and creatures differ
 
 How the key works:
@@ -436,8 +463,11 @@ How the key works:
 
 Two ways lead down from the Middens' depot, `DMID_C03`, through `GATE_DMID_DROT`:
 
-- **Dry:** `A01` → `A02` (shelter `S01`) → `C01`, the deep gate.
-- **Wet:** `A01` → `A03` → `B01` → `C01`. Crawlways, then two pools.
+- **Dry:** `A01` → `A02` root hall (shelter `S01`) → `D01` the last train → `D02` the chasm → `D03`, where the digging stopped → `H01` the long steps → `H03` the weights → `C01`, the deep gate.
+- **Wet:** `A01` → `A03` crawls → `B01` drowned gallery → `G01` the shore → `G02` the black lake → `H02` the drowned court (shelter `S02`) → `C01`. The leak, `G03`, goes round under the lake.
+- **Between them:** the great roots. `D01` → `F01`, inside a hollow one → `F02`, the hall of roots → `F03`, the tangle, over the lake. `D02` leads down to `F02` as well, and `F02` across to `H01`.
+
+Until December 24, `A02` and `B01` led straight to the gate. The buried temple, `H`, was built round it, and every way down goes through that now.
 
 `E01` is beyond the gate, and is where the story ends.
 
@@ -460,7 +490,7 @@ Started in 0.8.0, before the rest of milestones 6 and 7. Not tried in the game y
 
 - [x] The great sluice, which floods or drains the low regions for the Heir
 - [x] The first 7 rooms and 2 shelters, with a gate from the Gutterlands
-- [ ] The rest of the region: 31 rooms, 2 of them shelters, with the way to the Rootdeep. The way to the East Wall is in, from `DSLU_D01`
+- [x] The rest of the region: 31 rooms, 2 of them shelters, with the way to the Rootdeep. Built on December 24, 2026, not played yet
 - [ ] The Leviathan in the deepest pool, or its skeleton if the pool is dry
 
 How the sluice works:
@@ -474,7 +504,7 @@ How the sluice works:
 | Shut | Usual water | Dry, except behind the dam |
 | Open | Flooded | Flooded |
 
-- **Rooms it changes:** five in the Gutterlands (`A01`, `A02`, `A03`, `A05` and `A09`) and all of the Sluiceworks but `A03`, `D01` and the shelters. The dam works the other way round: opening it empties the dam's own room.
+- **Rooms it changes:** twelve in the Gutterlands (`A01`, `A02`, `A03`, `A05`, `A09`, `E02`, `E04`, `G01`, `G02`, `G03`, `G05` and `G07`) and all of the Sluiceworks but `A03`, `D01`, `F01`, `F06` and the shelters. The deepest pool, `G04`, only drops 14 tiles when it is drained. The dam works the other way round: opening it empties the dam's own room.
 - **Creatures:** leeches, jetfish and salamanders are gone from rooms that dried out.
 - The room check walks through every room at all three levels.
 - **Routes:** each room's file holds the ways creatures can take through it at its usual level. `mod/world/downstream-water` has the same for the other levels. `tools/bake_rooms.py` makes both, and has to be run again after a room's walls or water change.
@@ -486,6 +516,13 @@ Routes from the gate, `GATE_DGUT_DSLU`, to the dam:
 - **Under:** `A02` → `C01` → `C02` (shelter `S02`) → `B01`. Long dives.
 
 `D01`, past the dam, leads to the East Wall. Built in 0.9.0.
+
+The rest is four parts, two above the dam and two below:
+
+- **The Flight, `E`:** the open canal over the top. `A03` → `E01` → `E02` lock staircase → `E03` dry dock with a ship in it (shelter `S03`) → `E04` boat lift → `E06` basin → `E07` swing bridge → `E08` → `D01`. The legging tunnel, `E05`, goes under it from `E01` to `E04`.
+- **Pump Halls, `F`:** down from `D01`. `F01` → `F02` screws → `F03` beam engine → `F07` filter beds → `G05`. Or `F01` → `F04` valves → `F05` boilers → `F03`. The gauge room, `F06`, is over the boilers.
+- **The Deeps, `G`:** down from `C01` and `C02`. `G01` siphon → `G02` settling hall → `G04` deepest pool → `G05` drowned lock → `H01`. Or round by the bell, `G03`, and the grids, `G06`. Or by the mussel beds, `G07`, and the sump, `G08`.
+- **The Tailrace, `H`:** where the brickwork gives out and the water cut its own way. `H01` → `H02` undercut → `H04` stilling pool → `H05` old river → `H06` → the gate to the Rootdeep. Or by the broken culvert, `H03` (shelter `S04`).
 
 To test. `downstream_sluice open` or `shut` in Dev Console sets it for either campaign:
 
@@ -842,6 +879,56 @@ Added on December 24, 2026. Use a spare slot, and start from `DMID_A01`.
 - [ ] **124.** As either Heir there are no Miros birds here, and other things have the halls *(M6, M10)*
 - [ ] **125.** `exceptionLog.txt` has no errors from Downstream *(extra)*
 
+### Session 12: The rest of the Gutterlands
+Added on December 24, 2026. Use a spare slot, and go west from the start to `DGUT_C01`.
+
+- [ ] **126.** Go over the terraces, from `D01` to `D08`, without gear. Every pipe leads where it should *(M5b)*
+- [ ] **127.** Go through the cisterns and down to the marsh, from `F01` to `G04`, without gear. Every pipe leads where it should *(M5b)*
+- [ ] **128.** Come back through the storm drains, from `G07` to `E01`, without gear. Every pipe leads where it should *(M5b)*
+- [ ] **129.** The gate past `E08` asks for 1 both ways, for both slugcats, and comes out in `DROT_A03` *(M7)*
+- [ ] **130.** The aqueduct, the bowls, the ball, the fallen tower, the wheel and the dead tree look like what they are *(M5b)*
+- [ ] **131.** `D07` reads as somebody's home, and as somewhere the water went through *(M5b)*
+- [ ] **132.** Open the great sluice and sleep. The marsh and the main drain have flooded, and can still be crossed. As the Heir with it shut, they are dry *(M8)*
+- [ ] **133.** No hole comes as a surprise, and nobody gets stuck in `E01`, `F05` or `G04` for good *(M5b)*
+- [ ] **134.** The four shelters are far enough apart to be hard, but fair *(M5b)*
+- [ ] **135.** Each part's name shows as its view does: the terraces at `D02`, the drains at `E02`, the cisterns at `F02` or `F03`, the marsh at `G01` *(M5b)*
+- [ ] **136.** The names of both walls, the Cable Canopy, the Sluiceworks and the Rootdeep wait for the right moment, and none feels missing *(M6, M7, M8, M9)*
+- [ ] **137.** `DCAN_C02` can be crossed through the struts, and the way through is easy to see *(M6)*
+- [ ] **138.** In `DCAN_C03` and other rooms with more than one screen, the picture moves on before the slugcat is out of sight *(extra)*
+- [ ] **139.** `DWWL_E01` and `DWWL_E03` can be climbed, the right side of `E01` near the top can be reached, and there are enough tether spools *(M6)*
+- [ ] **140.** Poles are solid, unbroken lines everywhere *(extra)*
+- [ ] **141.** The map of the Twin Spires fills in as rooms are visited *(extra)*
+- [ ] **142.** Loose rocks and spears lie about in every region, about as many as in the original game, and none are stuck in a wall *(extra)*
+- [ ] **143.** After `downstream_middens ruin`, the scavengers' graffiti of a blue slugcat with a spear, crossed out in red, is on the back wall of `DMID_A04`, `DMID_A06`, `DMID_E07` and `DMID_F08`, with pixels the same size as the wall's *(M10)*
+- [ ] **144.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
+### Session 13: The rest of the Sluiceworks
+Use a spare slot, and go east from the start to `DSLU_A01`.
+
+- [ ] **145.** Go over the Flight, from `A03` to `D01`, without gear. Every pipe leads where it should *(M8)*
+- [ ] **146.** Go down through the Pump Halls, from `F01` to `G05`, both ways round, without gear *(M8)*
+- [ ] **147.** Go down through the Deeps, from `C01` to `H01`, without gear. No dive is longer than his breath without somewhere to come up *(M8)*
+- [ ] **148.** Go along the Tailrace to the gate past `H06`. It asks for 1 both ways, for both slugcats, and comes out in the roof of `DROT_B01` *(M7, M8)*
+- [ ] **149.** The ship, the boat lift, the swing bridge, the screws, the beam engine and the bell look like what they are *(M8)*
+- [ ] **150.** Open the great sluice and sleep, then go through each part again. Everything is flooded, and can still be crossed. As the Heir with it shut, all but `G04` is dry *(M8)*
+- [ ] **151.** The four shelters are far enough apart to be hard, but fair *(M8)*
+- [ ] **152.** Each part's name shows as its view does: the Flight at `E02`, the Pump Halls at `F02`, the Deeps at `G02` or `G03`, the Tailrace at `H01` *(M8)*
+- [ ] **153.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
+### Session 14: The rest of the Rootdeep
+Use a spare slot, and go in from `DMID_C03`.
+
+- [ ] **154.** Go the dry way from `A01` to the deep gate without gear. Every pipe leads where it should *(M7)*
+- [ ] **155.** Go the wet way from `A01` to the deep gate without gear. The lake can be crossed over the top and along the bottom *(M7)*
+- [ ] **156.** Go down through the roots, from `D01` to `F03` and out over the lake *(M7)*
+- [ ] **157.** The trains, the boring machine, the hollow root, the bones on the shore, the long steps and the weights look like what they are *(M7)*
+- [ ] **158.** The Black Lake and The Buried Temple show their names as they open out *(M7)*
+- [ ] **159.** As the Heir, go from `S01` to the gate with every cycle's rain against you. It is hard, but fair *(M7)*
+- [ ] **160.** Three wrong tries at the gate still flood only its own chamber, and there is time to swim out both ways *(M7)*
+- [ ] **161.** Past the gate, in `E01`: the fall is slow and safe, the five symbols of his key light one after another, and the sound dies away *(M7)*
+- [ ] **162.** The one waiting at the bottom gets up when the Heir comes near. Reaching him turns the screen white, then the credits play and the save shows as finished *(M7)*
+- [ ] **163.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
 ## Project layout
 
 ```text
@@ -855,11 +942,12 @@ rw-mod/
     History/                record, lock, inherit
     Eras/                   timelines and what the Heir finds
     Debug/                  Dev Console commands
-    Heir/                   speed and fur colour
+    Heir/                   speed, fur and its colour
     CampaignMenu/           campaign menu art placement
     Gate/                   key, deep gate and the Heir's gate karma
     Sluice/                 the great sluice and the water it changes
     Towers/                 the lamps, and where the Heir starts
+    Screens/                when the camera moves to the next screen
     Futures/                the Heir's weather, failed gates and the scavengers' fate
     Items/
     Creatures/

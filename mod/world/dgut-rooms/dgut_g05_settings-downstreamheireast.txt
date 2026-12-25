@@ -1,0 +1,14 @@
+Template: NONE
+DangerType: FloodAndRain
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0.5
+RandomItemSpearChance: 0.2
+Palette: 14
+EffectColorA: 5
+EffectColorB: 18
+Effects: Fog-0.35-20-20, 
+PlacedObjects: DangleFruit><310><510><0~0~2~3, DangleFruit><770><550><0~0~2~3, DangleFruit><1130><450><0~0~2~3, DangleFruit><690><230><0~0~2~3, DownstreamSluiceWater><0><0><-1~17, 
+AmbientSounds: OMNI><AM_ENV-CricketsWnd.ogg><830><650><0.4><1, OMNI><AM_RAIN-QuietThunder.ogg><830><590><0.26><1, 

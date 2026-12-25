@@ -12,6 +12,7 @@ using Downstream.Gate;
 using Downstream.Gear;
 using Downstream.Heir;
 using Downstream.History;
+using Downstream.Screens;
 using Downstream.Sluice;
 using Downstream.Towers;
 
@@ -77,6 +78,7 @@ public sealed class Plugin : BaseUnityPlugin
             Newcomers.Apply();
             // After Newcomers, so that it runs before them and never mistakes one for a lizard the Forebear killed.
             LizardDens.Apply();
+            ScreenSwitch.Apply();
             TestWall.Apply();
             if (Chainloader.PluginInfos.ContainsKey(DevConsoleId)) DebugCommands.Register();
             Log.LogInfo($"Downstream {Version} ready");

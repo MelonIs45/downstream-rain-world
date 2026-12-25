@@ -3,7 +3,11 @@ overseersSpawnChance: 0
 overseersMin: 0
 overseersMax: 0
 playerGuideOverseerSpawnChance: 0.0
-Subregion: The Middens
 proceduralMusicBank: lf
+Subregion: The Middens
+Subregion: The Diggings
+Subregion: The Crane Yard
+Subregion: The Buried Street
+Subregion: The Engine Halls
 Room_Attr: DMID_G01: MirosBird-Stay,BigSpider-Forbidden,SpitterSpider-Forbidden,DropBug-Forbidden,
 Room_Attr: DMID_G02: MirosBird-Stay,BigSpider-Forbidden,SpitterSpider-Forbidden,DropBug-Forbidden,

@@ -94,6 +94,7 @@ internal static partial class Middens
         Pole(room, 88, 36, 57);
         Pole(room, 30, 58, 63);
         Pole(room, 114, 40, 63);
+        Pole(room, 21, 54, 63);
         Rail(room, 32, 84, 60);
         Pole(room, 58, 47, 68);
         room.Carve(4, 34, 6, 38);
@@ -246,6 +247,7 @@ internal static partial class Middens
         CableCanopy.Rope(room, 30, 15, 24);
         CableCanopy.Rope(room, 76, 17, 28);
         CableCanopy.Rope(room, 90, 9, 24);
+        CableCanopy.Rope(room, 13, 10, 19);
         room.Block(38, 24, 48, 37);
         Up(room, "DMID_G01", 42, 24, 9);
         Exit(room, "DMID_G07", 4, 12, -1, 0);

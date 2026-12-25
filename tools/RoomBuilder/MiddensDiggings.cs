@@ -11,7 +11,7 @@ namespace Downstream.RoomBuilder;
 internal static partial class Middens
 {
     /// <summary>Open ground under the sky, as a line of points. Two points side by side make a step.</summary>
-    private static Layout Land(string name, int across, int up, params (int X, int Y)[] ground)
+    internal static Layout Land(string name, int across, int up, params (int X, int Y)[] ground)
     {
         Layout room = Screens(name, across, up);
         room.OpenBorder = true;
@@ -20,7 +20,7 @@ internal static partial class Middens
     }
 
     /// <summary>Whatever this adds is a machine, and is drawn in metal rather than rubbish.</summary>
-    private static void Iron(Layout room, Action build)
+    internal static void Iron(Layout room, Action build)
     {
         var before = (bool[,])room.Solid.Clone();
         build();
@@ -29,7 +29,7 @@ internal static partial class Middens
                 if (room.Solid[x, y] && !before[x, y]) room.Cable[x, y] = true;
     }
 
-    private static void Loop(Layout room, int x, int y, int radius, int thick, Func<int, int, bool>? keep = null) => CableCanopy.Ring(room, x, y, radius, thick, keep);
+    internal static void Loop(Layout room, int x, int y, int radius, int thick, Func<int, int, bool>? keep = null) => CableCanopy.Ring(room, x, y, radius, thick, keep);
 
     /// <summary>Terraces: they have dug down in steps, and at the bottom is something too big to lift out.</summary>
     private static Layout E01()
@@ -97,6 +97,7 @@ internal static partial class Middens
         Pole(room, 10, 27, 42);
         Rail(room, 26, 44, 52);
         Pole(room, 27, 52, 62);
+        Pole(room, 40, 58, 70);
         room.Ledge(24, 47, 29, 48);
         Exit(room, "DMID_E01", 63, 8, 1, 0);
         Exit(room, "DMID_E04", 63, 62, 1, 0);
@@ -132,6 +133,9 @@ internal static partial class Middens
         // Bins, and what they hold, in every size.
         room.Block(52, 9, 53, 13).Block(40, 9, 45, 10).Block(46, 9, 51, 9);
         room.Block(62, 9, 71, 14).Block(68, 15, 69, 20).Block(84, 9, 85, 14).Block(86, 9, 91, 11).Block(97, 9, 98, 17).Block(92, 9, 93, 9);
+        // A hole knocked through the end of the bin.
+        room.Tunnel(68, 16, 69, 17);
+        room.Fill(room.Backing, 68, 16, 69, 17);
         CableCanopy.Rope(room, 20, 13, 30);
         CableCanopy.Rope(room, 36, 10, 24);
         CableCanopy.Rope(room, 55, 10, 24);
@@ -296,7 +300,7 @@ internal static partial class Middens
         Gear(room, "TetherSpool", 40, 23);
         Gear(room, "ClingResin", 31, 19);
         room.Fruit((37, 24), (12, 16));
-        room.Painting(40, 31);
+        room.Painting(42, 14, 3);
         room.Hearth(34, 10, 1);
         room.Hearth(47, 11, 2);
         Weathered(room, 3);

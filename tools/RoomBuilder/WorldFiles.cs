@@ -38,9 +38,11 @@ internal static class WorldFiles
         lines.Add("CREATURES");
         foreach ((string timelines, string name, string spawns) in region.Creatures)
         {
-            int den = name == "OFFSCREEN" ? 0 : Find(region, name).NumberedPipes().FindIndex(p => p.Kind == PipeKind.Den);
-            if (den < 0) throw new InvalidOperationException($"{name} has creatures but no den");
-            lines.Add($"({timelines}){name} : {string.Format(spawns, den)}");
+            // {0} is the room's first den, counting from the top left, {1} the next, and so on.
+            object[] dens = name == "OFFSCREEN" ? new object[] { 0 }
+                : Find(region, name).NumberedPipes().Select((pipe, number) => (pipe, number)).Where(p => p.pipe.Kind == PipeKind.Den).Select(p => (object)p.number).ToArray();
+            if (dens.Length == 0) throw new InvalidOperationException($"{name} has creatures but no den");
+            lines.Add($"({timelines}){name} : {string.Format(spawns, dens)}");
         }
         lines.Add("END CREATURES");
         lines.Add("");
@@ -56,10 +58,12 @@ internal static class WorldFiles
             "overseersMin: 0",
             "overseersMax: 0",
             "playerGuideOverseerSpawnChance: 0.0",
-            $"Subregion: {region.Title}",
             $"proceduralMusicBank: {Sounds.DangerMusic[region.Code]}",
-        }.Concat(region.CloudsFrom is { } from && region.CloudsTo is { } to ? new[] { $"cloudsStart: {from}", $"cloudsEnd: {to}" } : new string[0])
+            $"Subregion: {region.Title}",
+        }.Concat(region.Named.Select(n => $"Subregion: {n.Name}")).Concat(region.CloudsFrom is { } from && region.CloudsTo is { } to ? new[] { $"cloudsStart: {from}", $"cloudsEnd: {to}" } : new string[0])
             .Concat(region.Attractions.Select(a => $"Room_Attr: {a.Room}: {a.Opinions}")));
+        foreach (string room in region.Quiet.Concat(region.Named.SelectMany(n => n.Rooms)))
+            if (!IsHere(region, room)) throw new InvalidOperationException($"{room} is named in {region.Code} but isn't in it");
         WriteMap(region, folder, code);
     }
 
@@ -76,7 +80,9 @@ internal static class WorldFiles
     private static void WriteMap(RegionPlan region, string folder, string code)
     {
         const int Margin = 10;
-        int left = region.Rooms.Min(r => r.X - r.Room.Width / 2), bottom = region.Rooms.Min(r => r.Y - r.Room.Height / 2);
+        // The game shifts everything so that the lowest and leftmost room is at the edge of the picture, and counts the den for things off screen, which is at 0,0.
+        // Without room for that, a region that is all above it is looked up in the wrong place, and its map stays empty.
+        int left = Math.Min(0, region.Rooms.Min(r => r.X - r.Room.Width / 2)), bottom = Math.Min(0, region.Rooms.Min(r => r.Y - r.Room.Height / 2));
         int width = region.Rooms.Max(r => r.X - r.Room.Width / 2 + r.Room.Width) - left + Margin * 2;
         int height = region.Rooms.Max(r => r.Y - r.Room.Height / 2 + r.Room.Height) - bottom + Margin * 2;
 
@@ -89,7 +95,7 @@ internal static class WorldFiles
         foreach ((Layout room, int x, int y) in region.Rooms)
         {
             // The game measures map positions in thirds of a tile. The first pair is the player's map, the second the developer one.
-            if (solid) text.Add($"{room.Name.ToUpperInvariant()}: {x * 3}><{y * 3}><{x * 3}><{y * 3}><0><{(room.Gate ? "" : region.Title)}");
+            if (solid) text.Add($"{room.Name.ToUpperInvariant()}: {x * 3}><{y * 3}><{x * 3}><{y * 3}><0><{region.NameOf(room)}");
             int fromX = x - room.Width / 2 - left + Margin, fromY = y - room.Height / 2 - bottom + Margin;
             for (int tx = 0; tx < room.Width; tx++)
                 for (int ty = 0; ty < room.Height; ty++)

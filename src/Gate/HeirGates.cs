@@ -23,6 +23,8 @@ internal static class HeirGates
         ["GATE_DCAN_DEWL"] = ("2", "2", "DCAN"),
         // The same for both of them, and listed so it stays that way if the file changes.
         ["GATE_DMID_DROT"] = ("1", "1", "DMID"),
+        ["GATE_DGUT_DROT"] = ("1", "1", "DGUT"),
+        ["GATE_DSLU_DROT"] = ("1", "1", "DSLU"),
     };
 
     public static void Apply()

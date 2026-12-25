@@ -1,0 +1,15 @@
+Template: NONE
+DangerType: FloodAndRain
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0.45
+RandomItemSpearChance: 0.2
+Palette: 74101
+FadePalette: 29, 0.75
+EffectColorA: 10
+EffectColorB: 15
+Effects: 
+PlacedObjects: DangleFruit><370><490><0~0~2~3, DangleFruit><1050><490><0~0~2~3, DangleFruit><570><570><0~0~2~3, DangleFruit><1170><370><0~0~2~3, DangleFruit><390><310><0~0~2~3, 
+AmbientSounds: OMNI><AM_IND-Utility02.ogg><830><650><0.4><1, OMNI><SO_WAT-DripTap.ogg><830><590><0.27><1, 

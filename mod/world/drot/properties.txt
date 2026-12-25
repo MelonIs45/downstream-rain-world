@@ -3,5 +3,7 @@ overseersSpawnChance: 0
 overseersMin: 0
 overseersMax: 0
 playerGuideOverseerSpawnChance: 0.0
-Subregion: The Rootdeep
 proceduralMusicBank: ss
+Subregion: The Rootdeep
+Subregion: The Black Lake
+Subregion: The Buried Temple

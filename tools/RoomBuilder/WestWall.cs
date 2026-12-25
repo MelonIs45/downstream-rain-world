@@ -39,6 +39,8 @@ internal static class WestWall
         {
             Code = "DWWL",
             Title = "West Wall",
+            // Nothing is shown until the first open air, whichever way they climb.
+            Quiet = new[] { "dwwl_a01", "dwwl_a02", "dwwl_a03", "dwwl_a04" },
             TurnedRound = true,
             CloudsFrom = 10500,
             CloudsTo = 23500,
@@ -214,6 +216,7 @@ internal static class WestWall
         // Service pipes that cut the corners off.
         room.Way(2, (28, 13), (24, 21), (36, 26), (46, 30)).Way(2, (40, 66), (34, 70), (36, 78)).Way(2, (30, 63), (20, 70), (14, 80), (16, 90));
         Pole(room, 28, 8, 15);
+        CableCanopy.Rope(room, 54, 68, 75);
         return room;
     }
 
@@ -271,6 +274,7 @@ internal static class WestWall
         Weathered(room, 3);
         room.Way(2, (90, 14), (88, 22), (92, 28));
         Pole(room, 90, 10, 16);
+        CableCanopy.Rope(room, 80, 40, 52);
         return room;
     }
 
@@ -424,6 +428,7 @@ internal static class WestWall
         room.Fruit((66, 36), (74, 11), (73, 87), (90, 11), (62, 94), (104, 57), (7, 82));
         Weathered(room, 3);
         room.Way(2, (112, 60), (108, 63), (106, 70));
+        CableCanopy.Rope(room, 86, 42, 49);
         return room;
     }
 
@@ -482,6 +487,7 @@ internal static class WestWall
         Pole(room, 126, 40, 48);
         Pole(room, 127, 60, 68);
         Pole(room, 123, 74, 88);
+        Pole(room, 119, 71, 80);
         Pole(room, 121, 52, 60);
         Exit(room, "DWWL_C05", 131, 8, 1, 0);
         Den(room, 25, 86, -1, 0);
@@ -571,6 +577,9 @@ internal static class WestWall
         room.Fruit((7, 11), (40, 11), (48, 29), (72, 11), (56, 58), (104, 53));
         Weathered(room, 3);
         room.Way(2, (104, 32), (110, 42), (108, 50));
+        // The only way up into the crawlway.
+        room.Tunnel(103, 30, 103, 33);
+        CableCanopy.Rope(room, 103, 26, 33);
         return room;
     }
 
@@ -693,9 +702,10 @@ internal static class WestWall
         Sheer(room, 24, 41, 151);
         foreach ((int bottom, int top) in new[] { (8, 24), (28, 43), (46, 61), (81, 96), (99, 113), (116, 131) }) Panel(room, 35, bottom, 41, top);
         // Only huge pieces up here: a block, a wedge hanging by its wide end, and a pillar that has come to rest at a slant.
-        room.Block(20, 22, 34, 34).Block(23, 19, 30, 21);
+        room.Block(20, 26, 34, 38).Block(23, 23, 30, 25);
         room.Block(36, 46, 41, 50).Block(38, 51, 41, 58);
-        room.Block(16, 68, 34, 71).Block(19, 64, 31, 67).Block(22, 59, 28, 63);
+        // The gap beside this one is wide enough to throw a rope up through, from the end of the block below.
+        room.Block(16, 68, 32, 71).Block(19, 64, 31, 67).Block(22, 59, 28, 63);
         room.Block(28, 77, 41, 80).Block(37, 71, 41, 76);
         Slab(room, 12, 93, 30, 100, 6);
         room.Block(30, 111, 41, 115).Block(30, 106, 32, 110).Block(37, 98, 41, 107);
@@ -707,8 +717,10 @@ internal static class WestWall
         room.PlaceUpdraft(4, 0, 9, 90);
         Gear(room, "TetherSpool", 36, 8);
         Gear(room, "TetherSpool", 37, 8);
-        Gear(room, "TetherSpool", 28, 35);
+        Gear(room, "TetherSpool", 28, 39);
         Gear(room, "TetherSpool", 46, 81);
+        // The last throw, from the wedge to the foot of the shaft.
+        Gear(room, "TetherSpool", 22, 98);
         Gear(room, "SailSeed", 27, 8);
         Gear(room, "SailSeed", 58, 81);
         Spear(room, 33, 8);
@@ -727,6 +739,8 @@ internal static class WestWall
         Pole(room, 57, 14, 27);
         Pole(room, 16, 36, 43);
         Pole(room, 58, 54, 61);
+        // What is left of the next one along. Nobody gets across to the ledge without it.
+        for (int y = 56; !room.Solid[54, y]; y++) room.VerticalPole[54, y] = true;
         Exit(room, "DWWL_E01", 4, 8, -1, 0);
         Chute(room, "DWWL_E02", 38, 61, 60);
         Spear(room, 50, 48);

@@ -52,15 +52,33 @@ internal static class RoomFile
             "CeilingDrips: 0",
             "Clouds: 0.2",
             "Grime: 0.4",
-            "RandomItemDensity: 0",
+            $"RandomItemDensity: {Loose(room).ToString("0.###", CultureInfo.InvariantCulture)}",
+            "RandomItemSpearChance: 0.2",
             $"Palette: {look.Palette}",
             // One amount for each screen.
-            look.Along is { } end ? $"FadePalette: {end}{string.Concat((look.Blend is { } blend ? room.Cameras.Select(_ => (double)blend) : room.Progress).Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : "",
+            room.Dusk is { } dusk ? $"FadePalette: 22{string.Concat(dusk.Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : look.Along is { } end ? $"FadePalette: {end}{string.Concat((look.Blend is { } blend ? room.Cameras.Select(_ => (double)blend) : room.Progress).Select(amount => ", " + amount.ToString("0.###", CultureInfo.InvariantCulture)))}" : "",
             look.PlantColours is { } colours ? $"EffectColorA: {colours.A}\r\nEffectColorB: {colours.B}" : "",
             $"Effects: {look.Effects}",
             $"PlacedObjects: {string.Concat(Placed(room, look).Select(p => p + ", "))}",
             Sounds.Line(room, style, look),
         }.Where(line => line != "")) + "\r\n");
+    }
+
+    /// <summary>
+    /// How thickly the game scatters loose rocks and spears, the first time each room is entered in a cycle. Its own rooms are nearly all at 0.5, with a spear one time in five.
+    /// They only land on flat ground three tiles wide, and it puts about one on every 20 such tiles. Our lower rooms have more of that than its own,
+    /// so they are thinned out until there are no more to a screen than in its busiest region, Industrial Complex.
+    /// </summary>
+    private static double Loose(Layout room)
+    {
+        if (room.Bare) return 0;
+        const double Usual = 0.5, MostToAScreen = 2.8;
+        int spots = 0;
+        for (int x = 1; x < room.Width - 1; x++)
+            for (int y = 1; y < room.Height; y++)
+                if (!room.Solid[x, y] && room.Solid[x - 1, y - 1] && room.Solid[x, y - 1] && room.Solid[x + 1, y - 1]) spots++;
+        double each = spots * Usual * Usual / 5 / room.Cameras.Count;
+        return each <= MostToAScreen ? Usual : Usual * System.Math.Sqrt(MostToAScreen / each);
     }
 
     /// <summary>What stands in the room in one era. The Heir's extras come last, because the game remembers what was eaten by its place in this list.</summary>

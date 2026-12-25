@@ -17,6 +17,10 @@ internal static class Sounds
     {
         [Scenery.Dump] = (("AM_ENV-LightWind", 0.35f), ("SO_WAT-LilDrips", 0.24f)),
         [Scenery.Drains] = (("SO_WAT-OpenFlow", 0.33f), ("SO_WAT-LilDrips", 0.3f)),
+        [Scenery.Terraces] = (("AM_ENV-WinterTrees", 0.36f), ("SO_WAT-RunningWater", 0.27f)),
+        [Scenery.StormDrains] = (("SO_WAT-OpenFlow", 0.38f), ("AM_ENV-SubTerr", 0.27f)),
+        [Scenery.Cisterns] = (("AM_ENV-LightWind", 0.4f), ("SO_WAT-DripTap", 0.27f)),
+        [Scenery.Marsh] = (("AM_ENV-CricketsWnd", 0.4f), ("SO_WAT-LilDrips", 0.27f)),
         [Scenery.Rooftops] = (("AM_ENV-WinterTrees", 0.42f), ("AM_ENV-LightWind", 0.3f)),
         [Scenery.Works] = (("AM_IND-Utility02", 0.36f), ("SO_WAT-DripTap", 0.24f)),
         [Scenery.Midden] = (("AM_ENV-Outside", 0.5f), ("AM_ENV-CricketsWnd", 0.35f)),
@@ -28,7 +32,13 @@ internal static class Sounds
         [Scenery.OldLine] = (("AM_ENV-SubTerr", 0.46f), ("AM_SUB-CaveTone", 0.3f)),
         [Scenery.Locks] = (("AM_ENV-WallHum", 0.36f), ("SO_WAT-RunningWater", 0.3f)),
         [Scenery.Culverts] = (("SO_WAT-OpenFlow", 0.36f), ("SO_WAT-MoreDrips", 0.24f)),
+        [Scenery.Flight] = (("AM_ENV-LightWind", 0.4f), ("SO_WAT-RunningWater", 0.3f)),
+        [Scenery.PumpHalls] = (("AM_IND-Utility02", 0.4f), ("SO_WAT-DripTap", 0.27f)),
+        [Scenery.Deeps] = (("AM_SUB-CaveTone", 0.4f), ("SO_WAT-MoreDrips", 0.27f)),
+        [Scenery.Tailrace] = (("SO_WAT-RunningWater", 0.36f), ("AM_SUB-BlankState", 0.27f)),
         [Scenery.Roots] = (("AM_SUB-BlankState", 0.42f), ("AM_SUB-MysticCave2", 0.27f)),
+        [Scenery.BuriedLine] = (("AM_SUB-MysticCave2", 0.35f), ("AM_SUB-BlankState", 0.27f)),
+        [Scenery.Lakeside] = (("AM_SUB-CaveTone", 0.38f), ("SO_WAT-MoreDrips", 0.27f)),
         [Scenery.Temple] = (("AM_SUB-MysticCave1", 0.32f), ("AM_SUB-BlankState", 0.3f)),
         [Scenery.Beyond] = (("AM_SUB-MysticCave1", 0.32f), ("AM_ENV-LightWind", 0.3f)),
         [Scenery.WestWall] = (("AM_ENV-NatWind", 0.45f), ("AM_ENV-LightWind", 0.4f)),
@@ -73,7 +83,7 @@ internal static class Sounds
     /// <summary>What the Heir hears over a place's own voice. Deep underground, nothing has changed.</summary>
     private static (string Name, float Volume)? After(Layout room, Style style, Look look)
     {
-        bool deep = room.Underground || style == Scenery.OldLine || style == Scenery.Street || style == Scenery.Halls || style == Scenery.Roots || style == Scenery.Temple || style == Scenery.Beyond;
+        bool deep = room.Underground || style == Scenery.OldLine || style == Scenery.StormDrains || style == Scenery.Street || style == Scenery.Halls || style == Scenery.Roots || style == Scenery.BuriedLine || style == Scenery.Lakeside || style == Scenery.Temple || style == Scenery.Beyond;
         if (look.Suffix == "" || deep) return null;
         bool west = look.Suffix.EndsWith("west");
         if (look.Cold > 0) return west ? ("AM_ENV-WinterHum", 0.36f) : ("AM_WIN-HowlingWnd", 0.3f);

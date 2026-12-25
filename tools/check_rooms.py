@@ -12,6 +12,8 @@ regions = [r.lower() for r in sys.argv[2:]] or ["dcan", "dewl", "dgut", "dmid", 
 OPEN_WALLS = {"dmid_e01", "dcan_a02", "dcan_a04", "dcan_b01", "dcan_b02", "dcan_b04", "dcan_b05", "dcan_x01", "dcan_c01", "dcan_c01down", "dcan_c02", "dcan_c03", "dcan_c04", "dcan_d01", "dcan_d01down", "dcan_d02", "dcan_d03", "dcan_d04", "dcan_e02",
               "dspr_w01", "dspr_w04", "dspr_t01", "dspr_e01", "dspr_e04", "dspr_t02", "dewl_b01", "dewl_c01", "dewl_c05", "dewl_c06", "dewl_d01", "dewl_e02", "dwwl_c01", "dwwl_c05", "dwwl_c06", "dwwl_d01", "dwwl_d04"}
 GEAR = {"dcan_e01", "dspr_w02", "dspr_w05", "dspr_e02", "dspr_e05", "dewl_c02", "dewl_d02", "dewl_e01", "dwwl_c02", "dwwl_d02", "dwwl_e01"}
+# The last room is one long slow fall to the ending, on purpose. The Ending code sets how fast.
+LAST = "drot_e01"
 OLD_WALLS = {"dewl_a02", "dwwl_a01", "dwwl_b01"}
 
 def load(path):
@@ -73,7 +75,7 @@ def check(path):
             if 0 <= s[0] < width and 0 <= s[1] < height and at(*s)[0] != "1": queue.append(s)
     for m in mouths:
         if m not in seen: problems.append(f"{name}: pipe at {m} can't be reached")
-    # Could a slugcat get from every pipe to every other with no gear? Deliberately a poor jumper: 3 tiles up and 6 across.
+    # Could a slugcat get from every pipe to every other with no gear? Deliberately a poor jumper: 3 tiles up or 6 across, and less of one with the other.
     # The climbs are meant to need ropes or sails, so there he has as many of both as he likes. The oldest wall rooms are left out.
     climb_room = name in GEAR
     if name.startswith(("dcan", "dewl", "dgut", "dmid", "drot", "dslu", "dspr", "dwwl")) and name not in OLD_WALLS:
@@ -100,16 +102,19 @@ def check(path):
                 for s in ((x0+1,y0),(x0-1,y0),(x0,y0+1),(x0,y0-1)):
                     if free(*s): yield s
                 return
+            # From the side of a pole he jumps lower and less far than from the ground or from the tip of one.
+            pole = not wall and "1" in at(x0, y0)[1:] and free(x0, y0-1) and at(x0, y0-1)[0] != "3" and "1" in at(x0, y0+1)[1:]
             seen_air, air = {(x0, y0)}, deque([(x0, y0)])
             while air:
                 x, y = air.popleft()
                 if (x, y) != (x0, y0) and holds(x, y): yield (x, y)
-                # A wall jump only goes away from the wall, and gains less. So he can go up between two walls, but not up one.
+                # A wall jump only goes away from the wall, and gains less. So he can go up between two walls, but not up one. And he has to have been going towards the wall to touch it.
                 for side in (1, -1):
-                    if side != wall and not free(x + side, y) and (x + side, y) not in upright: yield (x, y, side)
+                    if side != wall and side * (x - x0) >= 0 and not free(x + side, y) and (x + side, y) not in upright: yield (x, y, side)
                 for nx, ny in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
                     if (nx, ny) in seen_air or not free(nx, ny): continue
-                    if ny > y0 + (2 if wall else 3) or abs(nx - x0) > 6 + max(0, y0 - ny) // 2 or (nx - x0) * wall > 0: continue
+                    # The higher he has to land, the less far he gets. Once off a wall he can't curl back over a lip above it.
+                    if ny > y0 + (2 if wall or pole else 3) or abs(nx - x0) > ({2: 3, 1: 4}.get(ny - y0, 5) if pole else {3: 4, 2: 5}.get(ny - y0, 6)) + max(0, y0 - ny) // 2 or (nx - x) * wall > 0: continue
                     seen_air.add((nx, ny)); air.append((nx, ny))
             if climb_room and not wall: yield from climbs(x0, y0)
         drafts = [(int(float(l)) // 20, int(float(b)) // 20, (int(float(l)) + int(w)) // 20, (int(float(b)) + int(h)) // 20)
@@ -175,7 +180,7 @@ def check(path):
                         if free(x, y) and free(x, y-1) and all(free(x+i, y+1) and not free(x+i, y) and not free(x+i, y-1) for i in (-1, 1)): problems.append(f"{name}: the hole at {x},{y} is just out of sight of the screen beside it")
             # Out on the open wall there is always a long way to fall. In weak gravity falls are slow enough to see where they end and steer.
             floaty = "ZeroG-" in open(path[:-4] + "_settings.txt").read()
-            if hidden and name not in OPEN_WALLS and not climb_room and not floaty: problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
+            if hidden and name not in OPEN_WALLS and not climb_room and not floaty and name != LAST: problems.append(f"{name}: {len(hidden)} places to fall out of sight, such as {sorted(hidden)[:4]}")
         cache = {}
         def reach(m):
             done, queue = {m}, deque([m])
@@ -214,8 +219,15 @@ def check(path):
             while queue:
                 for s in back.get(queue.popleft(), []):
                     if s not in out: out.add(s); queue.append(s)
-            trapped = sorted(s for s in everywhere - out if len(s) == 2)
-            if trapped: problems.append(f"{name}: {len(trapped)} spots with no way out{depth}, such as {trapped[:4]}")
+            # One slope sticking out over a drop, with nothing beside it, isn't somewhere to be stuck: he slips off it.
+            lone = lambda x, y: at(x, y)[0] == "2" and not any((x+i, y+j) in everywhere and (i or j) for i in (-1, 0, 1) for j in (-1, 0, 1))
+            trapped = sorted(s for s in everywhere - out if len(s) == 2 and not lone(*s))
+            if name == LAST:
+                l, b, w, h = map(float, re.search(r"DownstreamEnding><([\d.]+)><([\d.]+)><(\d+)~(\d+)", open(path[:-4] + "_settings.txt").read()).groups())
+                ends_at = lambda s: l <= s[0] * 20 + 10 <= l + w + 20 and b <= s[1] * 20 + 10 <= b + h + 20
+                short = [s for s in everywhere if len(s) == 2 and not any(ends_at(t) for t in reach(s))][:4]
+                if short: problems.append(f"{name}: the ending can't be reached from {short}")
+            elif trapped: problems.append(f"{name}: {len(trapped)} spots with no way out{depth}, such as {trapped[:4]}")
     # Every era has settings of its own, and the Heir's can hold more.
     placed, weak = set(), []
     for settings in glob.glob(path[:-4] + "_settings*.txt"):
@@ -225,11 +237,20 @@ def check(path):
         rain = float(re.search(r"RainIntensity: ([\d.]+)", text).group(1))
         if rain <= 0.5: weak.append(os.path.basename(settings)[len(name) + 9:-4] or "the Forebear's era")
     if weak: problems.append(f"{name}: the rain is too light to kill anyone in {', '.join(weak)}")
+    # Paintings are drawn on the back wall, so rock in front of one hides it. The key is five symbols wide.
+    for kind, px, py in sorted(placed):
+        if not kind.endswith("Painting") and "WornPainting" not in kind: continue
+        cx, cy, big = int(float(px)) // 20, int(float(py)) // 20, "Scavenger" in kind
+        # The scavengers' ones are 6 tiles each way, and placed by their foot. A corner or two may be covered.
+        spots = [at(cx + i, cy + j) for i in (range(-3, 4) if big else range(-5, 6)) for j in (range(6) if big else (-1, 0, 1))]
+        # The game shows 1366 x 768 of each 1400 x 800 picture.
+        views = [tuple(float(v) for v in c.split(",")) for c in open(path, encoding="utf-8").read().replace("\r", "").split("\n")[3].split("|") if c]
+        left, foot = float(px) - 60, height * 20 - float(py)
+        if big and not any(vx + 17 <= left and left + 120 <= vx + 1383 and vy + 16 <= foot - 120 and foot <= vy + 784 for vx, vy in views): problems.append(f"{name}: the {kind} at {(cx, cy)} is cut off by the edge of the screen")
+        if sum(t[0] == "1" or "6" not in t[1:] for t in spots) > (2 if big else 0): problems.append(f"{name}: the {kind} at {(cx, cy)} is hidden by rock, or has no wall behind it")
     for kind, px, py in sorted(placed):
         x, y = int(float(px)) // 20, int(float(py)) // 20
-        if kind == "DownstreamScavengerPainting":
-            if at(x, y)[0] != "1": problems.append(f"{name}: a painting at {x},{y} hangs in the air")
-            continue
+        if kind == "DownstreamScavengerPainting": continue
         if kind not in ("ZapCoil", "DownstreamUpdraft", "DownstreamSluiceWater", "DownstreamCold") and (at(x, y)[0] == "1" or (x, y) not in seen): problems.append(f"{name}: {kind} at {x},{y} is stuck")
         if kind.startswith("DownstreamS") or kind.startswith("DownstreamT") or kind in ("DownstreamBeacon", "DownstreamClingResin"):
             if at(x, y-1)[0] not in "12": problems.append(f"{name}: {kind} at {x},{y} is floating")
@@ -263,6 +284,14 @@ if __name__ == "__main__":
             if name == "OFFSCREEN": continue
             first = rooms[name]["exits"]
             if not first <= int(spawner) < first + rooms[name]["dens"]: problems.append(f"{name}: creature in node {spawner}, which isn't a den")
+        # The game moves the whole map so its lowest corner is at the edge of the picture, and counts the den for things off screen, which is at 0,0 with no size.
+        # If the picture doesn't reach as far as the rooms then do, they are looked up in the wrong place and the map stays empty.
+        spots = re.findall(r"^(\w+): (-?[\d.]+)><(-?[\d.]+)><", open(f"{root}/{region}/map_{region}.txt").read(), re.M)
+        picture = struct.unpack(">II", open(f"{root}/{region}/map_{region}.png", "rb").read(24)[16:])
+        for axis, size in enumerate((picture[0], picture[1] / 3)):
+            edges = [(float(spot[1 + axis]) / 3, rooms[spot[0]]["ends"][axis] / 2) for spot in spots]
+            reach = max(at + half for at, half in edges) - min([0] + [at - half for at, half in edges]) + 20
+            if abs(reach - size) > 1.5: problems.append(f"{region}: the map is {size:.0f} {'high' if axis else 'wide'}, but the game looks for rooms up to {reach:.0f}")
     # The game's list of gates says which karma is for which side, and the map has to be told when the region named first is on the right.
     locks = dict(re.findall(r"\[ADD\](\w+) : (.*)", open(f"{root}/../modify/world/gates/locks.txt").read()))
     for (region, name), exits in links.items():

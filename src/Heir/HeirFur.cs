@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace Downstream.Heir;
 
-/// <summary>Brightens the Heir's fur from rust to amber as he fills up.</summary>
+/// <summary>Gives the Heir the Saint's shaggy fur, and brightens it from rust to amber as he fills up.</summary>
 internal static class HeirFur
 {
     // The empty colour is "color" in mod/slugbase/heir.json.
@@ -17,6 +18,10 @@ internal static class HeirFur
     // What the fur is fading through, per slugcat, and what was last painted, per camera.
     private static readonly ConditionalWeakTable<Player, Shown> fading = new();
     private static readonly ConditionalWeakTable<RoomCamera.SpriteLeaser, Shown> painted = new();
+
+    private const int HeadSprite = 3;
+    /// <summary>The shaggy picture for each smooth head the game picks.</summary>
+    private static readonly Dictionary<string, string> shaggy = new();
 
     // Set while the game is asking for one particular Heir's colour.
     private static Player? asking;
@@ -57,6 +62,19 @@ internal static class HeirFur
             self.ApplyPalette(sLeaser, rCam, rCam.currentPalette);
         }
         orig(self, sLeaser, rCam, timeStacker, camPos);
+        if (HeirSpeed.IsHeir(self.player) && !sLeaser.deleteMeNextFrame) Ruffle(sLeaser.sprites[HeadSprite]);
+    }
+
+    /// <summary>
+    /// The Saint's fur is all in the head: the same 18 pictures under another letter. The game only loads them with Downpour or The Watcher, so without either he stays smooth.
+    /// The game picks the head again every frame, and any other head (a pup's, or another mod's) is left alone.
+    /// </summary>
+    private static void Ruffle(FSprite head)
+    {
+        string smooth = head.element.name;
+        if (!smooth.StartsWith("HeadA", System.StringComparison.Ordinal)) return;
+        if (!shaggy.TryGetValue(smooth, out string fur)) shaggy[smooth] = fur = "HeadB" + smooth.Substring("HeadA".Length);
+        if (Futile.atlasManager.DoesContainElementWithName(fur)) head.element = Futile.atlasManager.GetElementWithName(fur);
     }
 
     private static void PlayerGraphics_ApplyPalette(On.PlayerGraphics.orig_ApplyPalette orig, PlayerGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, RoomPalette palette)

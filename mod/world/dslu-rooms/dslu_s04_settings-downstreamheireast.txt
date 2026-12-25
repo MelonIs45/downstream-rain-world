@@ -1,0 +1,14 @@
+Template: NONE
+DangerType: None
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0.5
+RandomItemSpearChance: 0.2
+Palette: 14
+EffectColorA: 5
+EffectColorB: 18
+Effects: Fog-0.35-20-20, 
+PlacedObjects: 
+AmbientSounds: OMNI><SO_WAT-RunningWater.ogg><830><650><0.22><1, 

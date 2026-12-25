@@ -10,7 +10,7 @@ namespace Downstream.RoomBuilder;
 /// </summary>
 internal static partial class Middens
 {
-    private static Layout Dark(string name, int across, int up)
+    internal static Layout Dark(string name, int across, int up)
     {
         Layout room = Screens(name, across, up);
         room.Underground = true;
@@ -356,7 +356,7 @@ internal static partial class Middens
         Spear(room, 15, 41);
         Gear(room, "TetherSpool", 55, 22);
         room.Fruit((14, 16), (56, 23), (13, 29), (53, 34), (14, 45), (26, 30), (42, 40));
-        room.Painting(48, 54);
+        room.Painting(15, 41, 4);
         Weathered(room, 2);
         room.Way(2, (7, 19), (7, 30), (9, 40)).Way(2, (58, 26), (62, 34), (57, 44));
         Pole(room, 7, 15, 42);

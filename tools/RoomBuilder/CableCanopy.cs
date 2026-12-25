@@ -28,6 +28,8 @@ internal static class CableCanopy
         {
             Code = "DCAN",
             Title = "Cable Canopy",
+            // The moorings are still on the ground. The name waits for the first cable with nothing under it.
+            Quiet = new[] { "dcan_a01", "dcan_a02", "dcan_a03", "dcan_a04", "dcan_a05" },
             Style = Scenery.Canopy,
             Looks = middle,
             Districts =
@@ -349,6 +351,7 @@ internal static class CableCanopy
         // Whatever it could carry, stuck in the sides.
         room.Block(28, 17, 38, 18).Block(82, 16, 95, 17).Block(33, 22, 38, 23).Block(82, 21, 88, 22);
         foreach ((int x, int top) in new[] { (43, 31), (48, 25), (73, 27), (77, 32) }) Rope(room, x, 22, top);
+        Rope(room, 30, 22, 27);
         room.Block(0, 8, 4, 27);
         room.Block(6, 28, 30, 37).Block(10, 26, 24, 27);
         room.Block(126, 6, 135, 13).Block(132, 14, 135, 27).Block(126, 22, 131, 27);
@@ -523,6 +526,7 @@ internal static class CableCanopy
         room.Fill(room.Backing, 26, 17, 31, 21, false);
         room.Block(18, 14, 21, 15);
         Pole(room, 36, 14, 23);
+        Pole(room, 13, 13, 25);
         Pole(room, 20, 29, 37);
         Pole(room, 50, 29, 37);
         room.Block(24, 29, 40, 37);
@@ -664,6 +668,12 @@ internal static class CableCanopy
         foreach (int x in new[] { 47, 55, 68, 80 }) room.Fill(room.Backing, x, 13, x + 4, 17, false);
         // It hangs on by two arms. The third has gone.
         room.Block(50, 23, 52, 31).Block(82, 23, 84, 31).Block(48, 23, 54, 24).Block(80, 23, 86, 24);
+        // Each arm is a pair of plates, with room to walk between them, so the roof can be crossed from end to end.
+        foreach (int x in new[] { 50, 82 })
+        {
+            room.Carve(x, 25, x + 2, 27);
+            room.Fill(room.Backing, x, 25, x + 2, 27);
+        }
         Pole(room, 75, 9, 27);
         Pole(room, 24, 6, 30);
         Pole(room, 30, 10, 30);
@@ -811,7 +821,7 @@ internal static class CableCanopy
         room.Block(0, 5, 6, 11).Block(0, 12, 3, 27).Block(4, 19, 7, 27);
         room.Block(129, 3, 135, 10).Block(132, 11, 135, 26).Block(127, 18, 131, 26);
         // Each has lost a few, and the gaps are the way down.
-        Strand(room, 7, 11, 64, 23, 0, 3, x => x is >= 43 and <= 47);
+        Strand(room, 7, 11, 64, 23, 0, 3, x => x is >= 43 and <= 46);
         Strand(room, 72, 23, 128, 10, 0, 3, x => x < 80);
         foreach (int x in new[] { 14, 25, 36, 57 }) { int top = Top(7, 11, 64, 23, 0, x); room.Block(x, top - 7, x + 1, top + 3).Block(x - 1, top - 5, x + 2, top + 2); }
         foreach (int x in new[] { 84, 95, 106, 117 }) { int top = Top(72, 23, 128, 10, 0, x); room.Block(x, top - 7, x + 1, top + 3).Block(x - 1, top - 5, x + 2, top + 2); }
@@ -874,6 +884,7 @@ internal static class CableCanopy
         room.Block(112, High(116), 122, 75);
         Chute(room, "DCAN_D04", 117, High(116) - 2, Foot(room, 117, 56));
         foreach (int x in new[] { 34, 52, 88, 106 }) Rope(room, x, Low(x) + 4, High(x) - 3);
+        Rope(room, 43, Low(43) + 4, 31);
         // Out through the side of it, onto the arms.
         room.Carve(57, High(58) - 4, 59, High(58) + 2);
         Rope(room, 58, Low(58) + 4, High(58) + 5);

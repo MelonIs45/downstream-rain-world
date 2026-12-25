@@ -39,7 +39,7 @@ internal static partial class Middens
     }
 
     /// <summary>A shipping box: a hollow shell with whichever ends open.</summary>
-    private static void Box(Layout room, int left, int bottom, int right, int top, bool openLeft, bool openRight)
+    internal static void Box(Layout room, int left, int bottom, int right, int top, bool openLeft, bool openRight)
     {
         room.Block(left, bottom, right, top);
         room.Fill(room.Solid, left + 1, bottom + 1, right - 1, top - 1, false);
@@ -265,7 +265,7 @@ internal static partial class Middens
         return room;
     }
 
-    private static void Up(Layout room, string target, int x, int from, int foot) => WestWall.Chute(room, target, x, from, foot);
+    internal static void Up(Layout room, string target, int x, int from, int foot) => WestWall.Chute(room, target, x, from, foot);
 
     /// <summary>The cab: a seat, some levers and the best view in the Middens.</summary>
     private static Layout H05()

@@ -28,6 +28,15 @@ internal static partial class Middens
         {
             Code = "DMID",
             Title = "The Middens",
+            Named =
+            {
+                ("The Diggings", new[] { "dmid_e01", "dmid_e02", "dmid_e04", "dmid_e05", "dmid_e06" }),
+                ("The Crane Yard", new[] { "dmid_h02", "dmid_h03", "dmid_h05", "dmid_h06" }),
+                ("The Buried Street", new[] { "dmid_f02", "dmid_f04", "dmid_f06" }),
+                ("The Engine Halls", new[] { "dmid_g01", "dmid_g02", "dmid_g06" }),
+            },
+            // The names wait for the crane, the street itself and the first of the vaults. Up from the Rootdeep, they wait for daylight.
+            Quiet = new[] { "dmid_c01", "dmid_c02", "dmid_c03", "dmid_e03", "dmid_e07", "dmid_e08", "dmid_f01", "dmid_f03", "dmid_f05", "dmid_f07", "dmid_f08", "dmid_g03", "dmid_g04", "dmid_g05", "dmid_g07", "dmid_h01", "dmid_h04", "dmid_h07", "dmid_h08" },
             Style = Scenery.Midden,
             TurnedRound = true,
             Looks = Eras("Flies-0.15-20-20, ", (13, 8), Creeping, Deep),
@@ -177,7 +186,7 @@ internal static partial class Middens
         room.Door(PipeKind.ScavengerHole, "", 18, 15, 0, -1);
         foreach ((int x, int y) in new[] { (36, 9), (70, 7), (104, 11) }) Spear(room, x, y);
         room.Fruit((80, 25), (88, 24), (126, 26));
-        room.Painting(80, 31);
+        room.Painting(50, 9, 1);
         Weathered(room, 3);
         Scaffold(room, new[] { 90, 98, 106 }, 9, 14, 18, 22);
         Scaffold(room, new[] { 28, 36 }, 9, 14, 19);
@@ -236,7 +245,7 @@ internal static partial class Middens
         Den(room, 112, 12, 0, -1);
         Spear(room, 26, 16);
         room.Fruit((40, 27), (48, 27), (89, 7));
-        room.Painting(40, 33);
+        room.Painting(122, 11, 2);
         Weathered(room, 3);
         // Still Water's upper wall, lying on the gate. There is just room to get in underneath.
         if (fallen)

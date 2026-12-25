@@ -3,7 +3,7 @@
 	"name": "The Forebear",
 	"description": "Swept from home by a flood, with nowhere left to go but up.<LINE>Whatever you leave behind on the climb will be there long after you.",
 	"features": {
-		"color": "7EC0EE",
+		"color": "7A92A3",
 		"food_min": 4,
 		"food_max": 7,
 		"throw_skill": 1,

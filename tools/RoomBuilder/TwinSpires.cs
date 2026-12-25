@@ -279,7 +279,7 @@ internal static class TwinSpires
         Step(room, 37, 45, 27);
         Step(room, 30, 24, 27, 2);
         Weight(room, 11, 26, 22, 34, 56);
-        Weight(room, 42, 46, 56, 56, 78);
+        Weight(room, 42, 43, 56, 53, 78);
         Weight(room, 15, 68, 25, 80, 96);
         Step(room, 30, 22, 54);
         Step(room, 37, 44, 77, 2);
@@ -292,7 +292,7 @@ internal static class TwinSpires
         Gear(room, "TetherSpool", 40, 8);
         Gear(room, "TetherSpool", 33, 28);
         Gear(room, "TetherSpool", 34, 55);
-        Gear(room, "TetherSpool", 55, 57);
+        Gear(room, "TetherSpool", 55, 54);
         Gear(room, "ClingResin", 33, 78);
         Gear(room, "SailSeed", 47, 98);
         room.Fruit((33, 32), (33, 82), (52, 40), (18, 60));
@@ -463,7 +463,7 @@ internal static class TwinSpires
         foreach (int y in new[] { 20, 50 }) room.Block(26, y, 28, y + 1).Block(39, y + 6, 41, y + 7);
         Pole(room, 22, 8, 36);
         Pole(room, 48, 32, 40);
-        Pole(room, 23, 40, 58);
+        Pole(room, 24, 40, 64);
         Pole(room, 44, 34, 62);
         Drop(room, "DSPR_E01", 25, 8);
         Chute(room, "DSPR_E04", 34, 67, 61);

@@ -3,5 +3,5 @@ overseersSpawnChance: 0
 overseersMin: 0
 overseersMax: 0
 playerGuideOverseerSpawnChance: 0.0
-Subregion: Cable Canopy
 proceduralMusicBank: su
+Subregion: Cable Canopy

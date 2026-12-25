@@ -49,6 +49,10 @@ internal sealed class Layout
     public readonly List<string> PlacedLater = new();
     /// <summary>The row the water reaches, or -1 for none.</summary>
     public int WaterLevel = -1;
+    /// <summary>No loose rocks or spears.</summary>
+    public bool Bare;
+    /// <summary>How far each screen fades to the game's darkest slate, if any do. Lights show best in the dark.</summary>
+    public double[]? Dusk;
     /// <summary>Whether creatures can leave past the edges of the room.</summary>
     public bool OpenBorder;
     public bool Shelter;
@@ -334,8 +338,8 @@ internal sealed class Layout
         PlacedLater.Add($"DownstreamHearth><{x * 20 + 10}><{y * 20 + 55}><{rank}");
     }
 
-    /// <summary>A spot on a wall that is painted if the scavengers were driven out.</summary>
-    public void Painting(int x, int y) => PlacedLater.Add($"DownstreamScavengerPainting><{x * 20 + 10}><{y * 20 + 10}><");
+    /// <summary>Where the back wall is painted if the scavengers were driven out: the middle of its foot, and which of the four pictures. It is 6 tiles each way, and rock in front of it would hide it.</summary>
+    public void Painting(int x, int y, int picture) => PlacedLater.Add($"DownstreamScavengerPainting><{x * 20 + 10}><{y * 20}><{picture}");
 
     /// <summary>The rows the water reaches instead: for the Heir if the great sluice stayed shut, and for everyone once it is open. -1 is dry.</summary>
     public void Sluice(int drained, int flooded) => Placed.Add($"DownstreamSluiceWater><0><0><{drained}~{flooded}");

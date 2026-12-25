@@ -1,0 +1,15 @@
+Template: NONE
+DangerType: None
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0.5
+RandomItemSpearChance: 0.2
+Palette: 74101
+FadePalette: 29, 0.52
+EffectColorA: 13
+EffectColorB: 8
+Effects: 
+PlacedObjects: 
+AmbientSounds: OMNI><AM_SUB-MysticCave1.ogg><830><650><0.19><1, 

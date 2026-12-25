@@ -1,24 +1,75 @@
 ROOMS
 GATE_DMID_DROT : DISCONNECTED, DROT_A01 : GATE
+GATE_DGUT_DROT : DISCONNECTED, DROT_A03 : GATE
+GATE_DSLU_DROT : DISCONNECTED, DROT_B01 : GATE
 DROT_A01 : GATE_DMID_DROT, DROT_A02, DROT_A03
-DROT_A02 : DROT_S01, DROT_C01, DROT_A01
-DROT_A03 : DROT_A01, DROT_B01
-DROT_B01 : DROT_C01, DROT_A03
-DROT_C01 : DROT_A02, DROT_B01, DROT_E01
+DROT_A02 : DROT_S01, DROT_D01, DROT_A01
+DROT_A03 : DROT_A01, DROT_B01, GATE_DGUT_DROT
+DROT_B01 : GATE_DSLU_DROT, DROT_G01, DROT_A03
+DROT_D01 : DROT_A02, DROT_D02, DROT_F01
+DROT_D02 : DROT_D01, DROT_D03, DROT_F02
+DROT_D03 : DROT_D02, DROT_H01
+DROT_F01 : DROT_D01, DROT_F02
+DROT_F02 : DROT_D02, DROT_H01, DROT_F01, DROT_F03
+DROT_F03 : DROT_F02, DROT_G02, DROT_G01
+DROT_G01 : DROT_F03, DROT_B01, DROT_G02
+DROT_G02 : DROT_F03, DROT_G01, DROT_H02, DROT_G03
+DROT_G03 : DROT_G02, DROT_H02
+DROT_H01 : DROT_D03, DROT_F02, DROT_H03, DROT_H02
+DROT_H02 : DROT_H01, DROT_S02, DROT_G02, DROT_C01, DROT_G03
+DROT_H03 : DROT_H01, DROT_C01
+DROT_C01 : DROT_H03, DROT_H02, DROT_E01
 DROT_E01 : DROT_C01
 DROT_S01 : DROT_A02 : SHELTER
+DROT_S02 : DROT_H02 : SHELTER
 END ROOMS
 
 CREATURES
 (DownstreamForebear)DROT_A01 : 3-Black
 (DownstreamForebear)DROT_A02 : 3-Spider-6
-(DownstreamForebear)DROT_B01 : 2-Salamander
+(DownstreamForebear)DROT_B01 : 3-Salamander
+(DownstreamForebear)DROT_D01 : 3-DropBug-2, 4-Small Centipede-3
+(DownstreamForebear)DROT_D02 : 3-Black, 4-Centipede
+(DownstreamForebear)DROT_D03 : 2-Big Spider-2
+(DownstreamForebear)DROT_F01 : 2-Spider-6
+(DownstreamForebear)DROT_F02 : 4-Black, 5-Centipede-2
+(DownstreamForebear)DROT_F03 : 3-Small Centipede-3, 4-Black, 5-DropBug
+(DownstreamForebear)DROT_G01 : 5-Salamander, 5-Snail-2
+(DownstreamForebear)DROT_G02 : 4-Salamander-2, 5-JetFish-3, 6-Leech-6
+(DownstreamForebear)DROT_G03 : 2-Black, 4-Leech-6
+(DownstreamForebear)DROT_H01 : 4-Big Spider, 5-Black, 6-Spider-6
+(DownstreamForebear)DROT_H02 : 7-Salamander-2, 5-Big Spider
+(DownstreamForebear)DROT_H03 : 2-DropBug-2, 3-Black, 4-Red
 (DownstreamHeirWest)DROT_A01 : 3-Black
 (DownstreamHeirWest)DROT_A02 : 3-Red Centipede
-(DownstreamHeirWest)DROT_B01 : 2-Salamander
+(DownstreamHeirWest)DROT_B01 : 3-Salamander
+(DownstreamHeirWest)DROT_D01 : 3-DropBug-2, 4-Centipede
+(DownstreamHeirWest)DROT_D02 : 3-Black, 4-Red Centipede
+(DownstreamHeirWest)DROT_D03 : 2-Big Spider-2
+(DownstreamHeirWest)DROT_F01 : 2-Spider-8
+(DownstreamHeirWest)DROT_F02 : 4-Black-2, 5-Red Centipede
+(DownstreamHeirWest)DROT_F03 : 3-Small Centipede-4, 4-Black, 5-DropBug
+(DownstreamHeirWest)DROT_G01 : 5-Salamander, 3-Black
+(DownstreamHeirWest)DROT_G02 : 4-Salamander-2, 5-Salamander, 6-Leech-8
+(DownstreamHeirWest)DROT_G03 : 2-Black, 4-Leech-8
+(DownstreamHeirWest)DROT_H01 : 4-Spitter Spider, 5-Big Spider-2, 6-Spider-8
+(DownstreamHeirWest)DROT_H02 : 7-Salamander-2, 5-Big Spider-2
+(DownstreamHeirWest)DROT_H03 : 2-DropBug-2, 3-Red, 4-Red
 (DownstreamHeirEast)DROT_A01 : 3-Black-2
 (DownstreamHeirEast)DROT_A02 : 3-Red Centipede
-(DownstreamHeirEast)DROT_B01 : 2-Salamander-2
+(DownstreamHeirEast)DROT_B01 : 3-Salamander-2
+(DownstreamHeirEast)DROT_D01 : 3-DropBug-2, 4-Centipede-2
+(DownstreamHeirEast)DROT_D02 : 3-Black-2, 4-Red Centipede
+(DownstreamHeirEast)DROT_D03 : 2-Big Spider-3
+(DownstreamHeirEast)DROT_F01 : 2-Spider-8
+(DownstreamHeirEast)DROT_F02 : 4-Black-2, 5-Red Centipede
+(DownstreamHeirEast)DROT_F03 : 3-Small Centipede-4, 4-Black-2, 5-DropBug-2
+(DownstreamHeirEast)DROT_G01 : 5-Salamander-2, 3-Black
+(DownstreamHeirEast)DROT_G02 : 4-Salamander-3, 5-JetFish-3, 6-Leech-9
+(DownstreamHeirEast)DROT_G03 : 4-Salamander, 4-Leech-9, 2-Black
+(DownstreamHeirEast)DROT_H01 : 4-Spitter Spider, 5-Big Spider-2, 6-Spider-8
+(DownstreamHeirEast)DROT_H02 : 7-Salamander-3, 5-Big Spider-2
+(DownstreamHeirEast)DROT_H03 : 2-DropBug-2, 3-Red, 4-Red
 END CREATURES
 
 BAT MIGRATION BLOCKAGES

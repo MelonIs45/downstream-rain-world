@@ -11,7 +11,7 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 ## Where things stand
 
 - **Version 0.12.0 is built, installed and pushed, and the whole playtest checklist passed on December 24, 2026, apart from the error log.** On December 23 and 24 some of its rooms were looked at in the Middens, the Rootdeep and the East Wall, which led to the room changes below. Session 1, on history, was played on this PC. Sessions 2 to 6 were played on another one. Sessions 2 and 3, the west Forebear and west Heir, were most likely on `a6a1ab7`, which was GitHub's latest then and has none of the audit fixes, creature routes or new room shapes. Sessions 4 to 6 came after `ea148c7` was pushed, which has them all, but nobody confirmed that PC was updated. Check 23, the error log, was skipped for session 2 and has no result for the others. 0.5.1 was played on December 23, 2026, and 0.5.2 answered what came out of that. In 0.5.0 the Forebear reached the tower, and the lamp saved his history with no errors.
-- **Playable:** 19 Gutterlands rooms, 50 in the Middens, 7 in the Rootdeep, 9 in the Sluiceworks, eleven karma gates, 22 West Wall rooms, 21 East Wall rooms, 25 in the Cable Canopy between them, and 9 rooms in each of the Twin Spires on top. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
+- **Playable:** 50 Gutterlands rooms, 50 in the Middens, 20 in the Rootdeep, 40 in the Sluiceworks, thirteen karma gates, 22 West Wall rooms, 21 East Wall rooms, 25 in the Cable Canopy between them, and 9 rooms in each of the Twin Spires on top. The Forebear climbs either one, and the Heir starts at the top of the same one. He can go all the way down to an ending.
 - **0.5.1 changed** the Gutterlands from 5 rooms in a line to 17 in loops, gave them a Garbage Wastes look, and added real light and shadow to every room.
 - **0.5.2 changed** the shape of all 14 ordinary Gutterlands rooms, gave parts of the region their own look, turned three shelters round to face the way in, and fixed the in-game map, which drew open space as if it were poles.
 - **0.6.0 added** the first part of the Middens, with a gate on each side, a toll and a merchant. Colours now change bit by bit, from the brown of Garbage Wastes at the start to the dusty colours of the wall.
@@ -27,7 +27,23 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 ### What was being worked on
 
-**The rest of the Middens, last on December 24.** 31 rooms and 4 shelters are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the ways through them under milestone 6, and session 11 of the checklist is for them.
+**The rest of the Gutterlands, last on December 24.** 31 rooms and the gate to the Rootdeep are written and drawn, but **not installed, committed or pushed**, and nobody has played them. The repairs under them are in the same state. `OUTLINE.md` has the ways through them under milestone 5b, and session 12 of the checklist is for them.
+
+- **They are in four files,** `GutterlandsTerraces.cs` (`D`), `GutterlandsDrains.cs` (`E`), `GutterlandsCisterns.cs` (`F`) and `GutterlandsMarsh.cs` (`G`), all part of the same class as `Gutterlands.cs`.
+- **Region names now wait for the view,** and parts of the Gutterlands and the Middens have names of their own. It was asked for: only where it adds to the reveal, not everywhere. `Named` and `Quiet` in each region's file say which, and `OUTLINE.md` lists them under "Names on the way in".
+- **Eight older rooms were changed and redrawn** for the new doors: `DGUT_A05`, `A07`, `A08`, `A09`, `B01`, `B03` and `C01`, and `DROT_A03`.
+- **Repairs from playing:** `DCAN_C02` has a way through the struts. `DWWL_E01`'s blocks can be got onto and it has a fifth spool, and `DWWL_E03` can be climbed. The route check had allowed jumps nobody can make, so it was corrected against the game's own jump, and the 14 other rooms that only passed because of it were mended.
+- **The screen now moves on in time.** `src/Screens/ScreenSwitch.cs` gives our regions the camera rule the original regions have. `screens@ROOM` in the playtest crosses every join of a room and says if it was late, and `oldscreens@ROOM` does the same without the fix.
+- **Poles are solid.** The effects that wear surfaces away were eating through them. `Scenery.cs` now keeps those off the front layer beside a pole, and 185 rooms were redrawn. `tools/weather_poles.py` then adds small bumps to their sides, straight onto the finished pictures. `build_rooms.sh` runs it by itself. The game's poles are the same: always a solid middle, with bumps on the sides, and hardly any in Five Pebbles.
+- **The Twin Spires' map was empty in the game,** because the picture didn't reach down to where the game counts from. `WorldFiles.cs` now leaves that room, and `check_rooms.py` checks it for every region.
+- **Loose rocks and spears.** Every room had been written with none. They now use the game's usual amount, about two or three to a screen with a spear one time in five, and `Loose` in `RoomFile.cs` thins them out in rooms with a lot of flat floor. The game scatters them when a room is first entered in a cycle. This applies to every region.
+- **The scavengers' graffiti** is the user's own drawing. The full-size pictures are in `art/scavenger-graffiti`, `python tools/make_graffiti.py` makes the 120-pixel ones in `mod/decals`, and `Settlement.cs` puts them up as the game's own decals. They need a flat wall that is all in view: `check_rooms.py` finds any that the edge of the screen cuts off. The old paintings were inside rock, so nobody could see them.
+- **The new ending works.** `heirending@DROT_E01` in the playtest falls down the last room by script, meets the Forebear and reaches the credits. Playing it that way led to four changes: the Heir is drawn down the line of the symbols, because he used to land on a ledge; the shaft fades to the game's dark palette 22 (`Dusk` in `Rootdeep.cs`), so that the lights show; he walks the last steps and stands beside the Forebear; and they have longer together before the white. The game's own "Darkness" effect did nothing there.
+- **The scripts are done with everything built so far.** `check_rooms.py` is clean for all 266 rooms, apart from two old lines about `DEWL_A01`. Every room has creature routes, and all 12 tests pass. The game itself has loaded every room in every era, with the sluice shut and open, 1,632 loads in all with none wrong.
+- **The playtest now uses the project's own decals, palettes and slugcats,** not only its rooms. Before that it showed the installed copy's, so new pictures were missing and colours were old. `heirruinview@ROOM` shows a room after a Forebear the scavengers hated.
+- **`build_rooms.sh` can stop at once with "a user-mapped section open".** Another program had a room file open. Nothing is drawn, so run it again.
+
+**The rest of the Middens, earlier on December 24.** 31 rooms and 4 shelters are written, drawn, installed on this PC and pushed, but nobody has played them. `OUTLINE.md` has the ways through them under milestone 6, and session 11 of the checklist is for them.
 
 - **They are in four files,** `MiddensDiggings.cs` (`E`), `MiddensYard.cs` (`H`), `MiddensStreet.cs` (`F`) and `MiddensHalls.cs` (`G`), all part of the same class as `Middens.cs`.
 - **Miros birds need two things.** With Remix or The Watcher on, the game reads `Room_Attr` lines in the region's `properties.txt`, which come from `Attractions` in `Middens.cs`. Without them it has a fixed list of rooms, which `Creatures/MirosTunnels.cs` adds ours to. They also need a side opening at least 5 tiles high. They are the Forebear's only, because the plan moves them into Still Water's wreck for the Heir.
@@ -79,8 +95,8 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 
 1. **Play session 7, the West Wall.** On another PC, pull and install first.
 2. **Play session 8, the East Wall.**
-3. **Play session 9, the Twin Spires, session 10, the Cable Canopy, and session 11, the rest of the Middens.**
-4. **Build the missing rooms.** 75 of 246 are left, in the Gutterlands, Sluiceworks and Rootdeep.
+3. **Play session 9, the Twin Spires, session 10, the Cable Canopy, session 11, the rest of the Middens, and session 12, the rest of the Gutterlands.**
+4. **Build the missing rooms.** None of the 246 are left.
 5. **When someone is next in the game, look at what the checklist didn't cover.** That is the ending with Downpour off, the key staying the same after a death before the first sleep, rimecoats in dens the Forebear emptied, gate costs on the Heir's map, the rimecoat's voice, and the new shapes of `DMID_B02` and `DMID_C02`.
 6. **Fix the smaller mistakes in `AUDIT.md`'s tables.** They are still open.
 
@@ -189,7 +205,7 @@ Run these from the project folder.
 | Build and install the mod | `dotnet build src/Downstream.csproj -t:Install` |
 | Test the mod outside the game | `powershell -ExecutionPolicy Bypass -File tools\tests\run_all.ps1` |
 | Try new gear and creatures in the real game, with saving blocked (about a minute a scene) | `python tools/playtest/run.py <steamapps folder> <output folder> forebear heir`. The top of that file says how to build it first |
-| Redraw every room (about 5 minutes) | `bash tools/build_rooms.sh <Rained folder> <work folder>` |
+| Redraw every room (about an hour and a half) | `bash tools/build_rooms.sh <Rained folder> <work folder>` |
 | Redraw some rooms | the same, followed by room names such as `dgut_a01 dgut_b02` |
 | Check every room | `python tools/check_rooms.py <work folder>`, then a region such as `dmid` to check only that |
 | Work out creatures' routes, with the game closed | `python tools/bake_rooms.py <steamapps folder> <work folder>`. It does the rooms that need it, or name some, or say `all`. The top of that file says what to build first |
@@ -215,9 +231,9 @@ In the game, Dev Console has:
 
 ## How it fits together
 
-- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat and letting Miros birds into the Middens, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
+- `src/`: the mod. `History/` records what the Forebear leaves behind, `Gear/` is ropes, sail seeds, updrafts and cling resin, `Creatures/` is the rimecoat and letting Miros birds into the Middens, `Towers/` is the lamp and where the Heir starts, `Gate/` is the key, the deep gate, the ending and the Heir's gate costs, `Sluice/` is the great sluice, the water it changes and the creatures' routes for each level, `Screens/` is when the camera moves to the next screen, `Futures/` is the Heir's weather, the broken gates and what became of the scavengers, and `Eras/` picks which version of the world each save uses.
 - `mod/`: what gets installed. Everything under `mod/world` and `mod/modify` is generated, by RoomBuilder or `tools/bake_rooms.py`, except `world_su.txt` and the two `su_c04_settings` files, so change the generator and not the files.
-- `tools/RoomBuilder/`: `Gutterlands.cs`, `Middens.cs` and the four files beside it, `CableCanopy.cs`, `TwinSpires.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs`, `WestWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
+- `tools/RoomBuilder/`: `Gutterlands.cs` and `Middens.cs` with the four files beside each, `CableCanopy.cs`, `TwinSpires.cs`, `Rootdeep.cs`, `Sluiceworks.cs`, `EastWall.cs`, `WestWall.cs` and `Slice.cs` hold the room layouts and creatures, `Parts.cs` the pieces they share, `Journey.cs` how far along each room's colours are, `Scenery.cs` the materials and plants, and `Lighting.cs` the sunlight.
 
 A Forebear's history goes through three stages: **recording** in his own save, so dying undoes it, **locked** in the save slot when he lights the lamp, and **inherited** when an Heir's campaign starts. An Heir never sees a newer history until his campaign is restarted.
 
@@ -232,6 +248,7 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 - Nothing goes on the Steam Workshop until every milestone is done.
 - Any two regions share one connection at most.
 - Regions sit where the region map puts them: the Middens and the West Wall to the west of the start, the Sluiceworks and the East Wall to the east. The way on leads that way too.
+- A region's name shows in its first room, unless waiting makes a better reveal. Shelters and gates have no name.
 - Regions should feel organic and loop back on themselves, not run in a line or look like boxes.
 - The Gutterlands start out like Garbage Wastes, but aren't a copy of it. The dump, the drains, the rooftops and the works near the gate are each built of different things.
 - Colours are one long blend for the Forebear, from the brown of Garbage Wastes to the dusty colours of whichever wall is nearer. Parts of a region don't get palettes of their own.
@@ -279,4 +296,5 @@ A Forebear's history goes through three stages: **recording** in his own save, s
 - **Scavengers and lizards mostly don't jump.** Poles have to touch the ledges they lead to, or creatures get stuck in their dens.
 - **The Middens and the West Wall are written back to front.** Their code runs from left to right, and `Slice.cs` swaps left and right for the whole region, so "right" there is west in the game. Gates are already the right way round.
 - **A gate whose first-named region is on the right needs `SWAPMAPSYMBOL`** in `locks.txt`, or the in-game map shows the wrong side's karma. `check_rooms.py` checks this.
+- **The game measures a region's map from its lowest corner or from 0,0, whichever is lower,** because the den for things off screen is at 0,0. A region that is all above that needs the empty space in its picture. Its height can't just be lowered, because the clouds go by it.
 - **Gates and shelters need exact shapes,** because the game draws their doors at fixed places. The numbers in `Slice.cs` match the game's own rooms.

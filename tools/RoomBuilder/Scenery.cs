@@ -130,6 +130,71 @@ internal static class Scenery
         },
     };
 
+    /// <summary>Somebody's water gardens: old pale stone, soft with moss, and the greenest place in the world.</summary>
+    public static readonly Style Terraces = new()
+    {
+        Walls = new[] { "RainStone", "Tiled Stone", "Bricks" },
+        Back = new[] { "Tiled Stone", "RainStone", "Bricks" },
+        Far = new[] { "RainStone", "Tiled Stone", "Concrete" },
+        Strands = new[] { "Concrete", "Tiled Stone", "BigMetal" },
+        Landmarks = new[] { ("Big Inwards Pipe", 3, 3, 1, 1), ("Big Wheel", 4, 4, 1, 1), ("Round Exhaust Open", 3, 3, 1, 1), ("Light Post", 1, 3, 0, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Erode", 35, "All", null, Where.Everywhere),
+            ("Rain Moss", 80, "All", "Color1", Where.Everywhere),
+            ("Grass", 70, "All", "Color1", Where.Floors),
+            ("Horse Tails", 45, "2+3", "Color1", Where.Floors),
+            ("Root Grass", 45, "All", "Color1", Where.Floors),
+            ("Arm Growers", 20, "2+3", "Color2", Where.Floors),
+            ("Hang Roots", 60, "All", null, Where.Ceilings),
+            ("Slime", 25, "All", null, Where.Everywhere),
+        },
+    };
+
+    /// <summary>The big round pipes under everything: brick three courses thick, black with damp, and no daylight.</summary>
+    public static readonly Style StormDrains = Drains with
+    {
+        Walls = new[] { "3DBricks", "Bricks", "Concrete" },
+        Back = new[] { "3DBricks", "Bricks", "RainStone" },
+        Far = new[] { "3DBricks", "Bricks" },
+        Strands = new[] { "BigMetal", "Standard", "BigMetal" },
+        Sealed = true,
+        Sunlit = false,
+    };
+
+    /// <summary>Where the drowned houses kept their water: concrete, tiles and riveted tanks.</summary>
+    public static readonly Style Cisterns = Rooftops with
+    {
+        Walls = new[] { "Concrete", "Tiled Stone", "RainStone" },
+        Back = new[] { "Tiled Stone", "Scaffolding", "Concrete" },
+        Strands = new[] { "BigMetal", "BigMetal", "Standard" },
+        Landmarks = new[] { ("Big Inwards Pipe", 3, 3, 1, 1), ("Big Wheel", 4, 4, 1, 1), ("Strange Window", 5, 3, 2, 1), ("cage", 5, 2, 2, 0), ("Big Sign", 3, 3, 1, 1) },
+    };
+
+    /// <summary>The lowest ground there is: mud, stones and reeds.</summary>
+    public static readonly Style Marsh = new()
+    {
+        Walls = new[] { "Chaotic Stone", "RainStone", "Concrete" },
+        Back = new[] { "Chaotic Stone", "RainStone", "Trash" },
+        Far = new[] { "Chaotic Stone", "Concrete", "RainStone" },
+        Strands = new[] { "BigMetal", "Concrete", "BigMetal" },
+        Heaped = true,
+        Signs = false,
+        Landmarks = new[] { ("Big Stone", 3, 3, 1, 1), ("Big Wheel", 4, 4, 1, 1), ("Light Post", 1, 3, 0, 1) },
+        Effects = new (string, int, string, string?, Where)[]
+        {
+            ("BlackGoo", 100, "", null, Where.DeepInside),
+            ("Rain Moss", 55, "All", "Color1", Where.Everywhere),
+            ("Horse Tails", 85, "2+3", "Color1", Where.Floors),
+            ("Root Grass", 70, "All", "Color1", Where.Floors),
+            ("Grass", 60, "All", "Color2", Where.Floors),
+            ("Thick Roots", 25, "2+3", null, Where.Everywhere),
+            ("Hang Roots", 70, "All", null, Where.Ceilings),
+            ("Slime", 65, "All", null, Where.Everywhere),
+        },
+    };
+
     /// <summary>Scavenger country: heaps of the biggest rubbish trodden into soil, with scaffolding, signs and lamps left by whoever lives here.</summary>
     public static readonly Style Midden = new()
     {
@@ -284,6 +349,37 @@ internal static class Scenery
     /// <summary>The same, deep under the ground, where there is no daylight.</summary>
     public static readonly Style Culverts = Locks with { Sealed = true, Sunlit = false };
 
+    /// <summary>The flight of locks, out in the weather: cut stone, brick, and iron painted so often that it hasn't rusted yet.</summary>
+    public static readonly Style Flight = Locks with
+    {
+        Walls = new[] { "Tiled Stone", "RainStone", "Bricks" },
+        Back = new[] { "Tiled Stone", "Bricks", "Scaffolding" },
+        Far = new[] { "Concrete", "Tiled Stone", "RainStone" },
+        Strands = new[] { "BigMetal", "Standard", "Scaffolding" },
+        Landmarks = new[] { ("Big Wheel", 4, 4, 1, 1), ("Light Post", 1, 3, 0, 1), ("Strange Window", 5, 3, 2, 1), ("cage", 5, 2, 2, 0) },
+    };
+
+    /// <summary>Where the engines are: riveted plate, pipes and oil.</summary>
+    public static readonly Style PumpHalls = Works with
+    {
+        Walls = new[] { "Standard", "Concrete", "BigMetal" },
+        Back = new[] { "Random Machines", "Dense Pipes", "Small Pipes", "Standard" },
+        Far = new[] { "Dense Pipes", "Standard", "Concrete" },
+        Strands = new[] { "BigMetal", "BigMetal", "Standard" },
+        Sealed = true,
+        Sunlit = false,
+    };
+
+    /// <summary>The bottom tanks: smooth concrete and glazed tile, slimed over.</summary>
+    public static readonly Style Deeps = Culverts with
+    {
+        Walls = new[] { "Tiled Stone", "Concrete", "Tiled Stone" },
+        Back = new[] { "Concrete", "Tiled Stone", "Concrete" },
+        Far = new[] { "Tiled Stone", "Concrete" },
+        Strands = new[] { "BigMetal", "Standard", "BigMetal" },
+    };
+
+
     /// <summary>The bottom of the world: bare rock and earth, with roots through all of it and pale things growing in the dark.</summary>
     public static readonly Style Roots = new()
     {
@@ -309,12 +405,23 @@ internal static class Scenery
         },
     };
 
+    /// <summary>Where the works give out: brick to begin with, then rock and roots.</summary>
+    public static readonly Style Tailrace = Roots with
+    {
+        Walls = new[] { "RainStone", "Chaotic Stone", "Bricks" },
+        Back = new[] { "Chaotic Stone", "Bricks", "RainStone" },
+        Far = new[] { "RainStone", "Chaotic Stone", "Bricks" },
+        Strands = new[] { "BigMetal", "Concrete", "BigMetal" },
+        Landmarks = new[] { ("Big Stone", 3, 3, 1, 1), ("Big Inwards Pipe", 3, 3, 1, 1) },
+    };
+
     /// <summary>Round the deep gate: the only thing down here that anybody built, and older than the rest.</summary>
     public static readonly Style Temple = new()
     {
         Walls = new[] { "Temple Stone", "RainStone", "Chaotic Stone" },
         Back = new[] { "Temple Stone", "RainStone" },
         Far = new[] { "Temple Stone", "Chaotic Stone" },
+        Strands = new[] { "RainStone", "Concrete", "RainStone" },
         Sealed = true,
         Sunlit = false,
         Landmarks = new[] { ("Big Temple Stone No Slopes", 4, 3, 1, 1), ("Big Stone Marked", 3, 3, 1, 1) },
@@ -327,6 +434,26 @@ internal static class Scenery
             ("Thick Roots", 30, "2+3", null, Where.Everywhere),
             ("Hang Roots", 60, "All", null, Where.Ceilings),
         },
+    };
+
+    /// <summary>The railway under the railway: concrete lining, dead lamps, and roots coming through it.</summary>
+    public static readonly Style BuriedLine = Roots with
+    {
+        Walls = new[] { "Concrete", "Bricks", "Chaotic Stone" },
+        Back = new[] { "Concrete", "Bricks", "RainStone" },
+        Far = new[] { "Bricks", "Concrete" },
+        Strands = new[] { "BigMetal", "Standard", "BigMetal" },
+        Landmarks = new[] { ("Light Post", 1, 3, 0, 1), ("Big Sign", 3, 3, 1, 1), ("Big Stone", 3, 3, 1, 1) },
+    };
+
+    /// <summary>Round the lake: rock with the shape washed out of it, black to the tideline.</summary>
+    public static readonly Style Lakeside = Roots with
+    {
+        Walls = new[] { "RainStone", "Chaotic Stone" },
+        Back = new[] { "RainStone", "Chaotic Stone" },
+        Far = new[] { "RainStone", "Temple Stone" },
+        Strands = new[] { "Concrete", "RainStone", "Concrete" },
+        Landmarks = new[] { ("Big Stone", 3, 3, 1, 1), ("Big Stone Marked", 3, 3, 1, 1) },
     };
 
     /// <summary>Past the gate, where light comes in from somewhere else.</summary>
@@ -554,13 +681,19 @@ internal static class Scenery
         foreach ((string tile, int x, int y, int layer, string fit) in Tiles(room, style))
             text.Append($"{{\"{tile}\", {Cell(room, x, y)}, {layer}, \"{fit}\"}}, ");
         text.Append("},\neffects = {\n");
-        foreach (var effect in style.Effects)
+        // What wears surfaces away eats right through a pole, and then it is hard to see what can be climbed. So it is kept off them, but not off what is behind.
+        bool ByPole(int x, int y) => !Layout.At(room.Solid, x, y) && (from dx in new[] { -1, 0, 1 } from dy in new[] { -1, 0, 1 } select Layout.At(room.VerticalPole, x + dx, y + dy) || Layout.At(room.HorizontalPole, x + dx, y + dy)).Any(pole => pole);
+        bool anyPole = room.VerticalPole.Cast<bool>().Concat(room.HorizontalPole.Cast<bool>()).Any(pole => pole);
+        foreach (var (effect, poles) in style.Effects.SelectMany(e => anyPole && e.Layers == "All" && Wearing.Contains(e.Name) ? new[] { (e, (bool?)false), (e with { Layers = "2+3" }, true) } : new[] { (e, (bool?)null) }))
         {
             text.Append($"{{name = \"{effect.Name}\", layers = \"{effect.Layers}\", colour = {(effect.Colour is null ? "nil" : $"\"{effect.Colour}\"")}, strength = [[\n");
             for (int row = 0; row < height; row++)
             {
                 for (int column = 0; column < width; column++)
-                    text.Append(Strength(room, column - Left, room.Height - 1 - (row - Top), effect.Strength, effect.Where, effect.Name.Length));
+                {
+                    int x = column - Left, y = room.Height - 1 - (row - Top);
+                    text.Append(poles is { } only && only != ByPole(x, y) ? '0' : Strength(room, x, y, effect.Strength, effect.Where, effect.Name.Length));
+                }
                 text.Append('\n');
             }
             text.Append("]]},\n");
@@ -570,6 +703,8 @@ internal static class Scenery
         File.WriteAllText(path, text.ToString());
         Lighting.Write(room, Left, Top, width, height, Path.ChangeExtension(path, ".light.png"), style.Sunlit);
     }
+
+    private static readonly string[] Wearing = { "Erode", "Slime", "Barnacles", "Rust", "Melt" };
 
     private static IEnumerable<(string Tile, int X, int Y, int Layer, string Fit)> Tiles(Layout room, Style style)
     {

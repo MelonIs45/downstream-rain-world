@@ -5,19 +5,34 @@ using static Downstream.RoomBuilder.Slice;
 namespace Downstream.RoomBuilder;
 
 /// <summary>
-/// The Gutterlands: 19 rooms so far, out of about 50. The start is in the middle, with a way out at either end.
+/// The Gutterlands: 46 rooms and 4 shelters. The start is in the middle, with a way out at either end.
 ///   West, to the Middens gate: over the heaps (A01 washout, A02 terraces, A06), or under them (A01, A05 undertow, A08 chimney). Both come out in the gatehouse, C01.
 ///   East, to the Sluiceworks gate in A09 (settling tank): through the drain (A02, A03, A04 camp), or below it (A05, A07 crawlways). Short and dry, or wet and tight.
 /// Over the top of the east side, B01 (pipeyard), B02 (rooftops) and B03 (stairwell) lead from the heaps round to the camp, and C02 (valve house) joins them to the drain.
+/// Round the outside of all that runs one long loop, in four parts:
+///   D, the terraces, over the west side, from the gatehouse to the pipeyard (GutterlandsTerraces).
+///   F, the cisterns, over the east side, from the stairwell (GutterlandsCisterns).
+///   G, the marsh, below them, with a way up to the settling tank (GutterlandsMarsh).
+///   E, the storm drains, under everything, from the marsh back to the chimney, with the way down to the Rootdeep (GutterlandsDrains).
 /// </summary>
-internal static class Gutterlands
+internal static partial class Gutterlands
 {
-    public static RegionPlan Region(Layout gate, Layout sluiceGate, Layout canopyGate)
+    public static RegionPlan Region(Layout gate, Layout sluiceGate, Layout canopyGate, Layout rootGate)
     {
         var region = new RegionPlan
         {
             Code = "DGUT",
             Title = "Gutterlands",
+            Named =
+            {
+                ("The Terraces", new[] { "dgut_d02", "dgut_d03", "dgut_d04" }),
+                ("Storm Drains", new[] { "dgut_e02", "dgut_e03", "dgut_e04", "dgut_e05" }),
+                ("The Cisterns", new[] { "dgut_f02", "dgut_f03", "dgut_f04", "dgut_f05", "dgut_f07" }),
+                ("The Marsh", new[] { "dgut_g01", "dgut_g02", "dgut_g03", "dgut_g04" }),
+            },
+            // The ways into each part. The ladder comes out under the sky, the catchpit into the main, and the header tank into the hall.
+            // D07 has nothing to say, because of whose it was. E07 and E08 belong to what is under them.
+            Quiet = new[] { "dgut_d01", "dgut_d05", "dgut_d06", "dgut_d07", "dgut_d08", "dgut_e01", "dgut_e06", "dgut_e07", "dgut_e08", "dgut_f01", "dgut_f06", "dgut_f08", "dgut_g05", "dgut_g06", "dgut_g07" },
             Style = Scenery.Dump,
             Looks = Eras("Flies-0.2-20-20, ", (13, 18)),
             // The low road, the high road and the way to the gate are each built differently. Everything else is dump.
@@ -26,23 +41,47 @@ internal static class Gutterlands
                 (Scenery.Drains, Eras("", (5, 3)), new[] { "dgut_a05", "dgut_a07", "dgut_a09", "dgut_s02" }),
                 (Scenery.Rooftops, Eras("Flies-0.1-20-20, ", (6, 14)), new[] { "dgut_b01", "dgut_b02", "dgut_b03", "dgut_s03" }),
                 (Scenery.Works, Eras("", (10, 15)), new[] { "dgut_a03", "dgut_a04", "dgut_c01", "dgut_c02", "dgut_s04", MiddensGate, SluiceGate, CanopyGate }),
+                (Scenery.Terraces, Eras("Flies-0.2-20-20, ", (5, 3)), new[] { "dgut_d01", "dgut_d02", "dgut_d03", "dgut_d04", "dgut_d05", "dgut_d06", "dgut_d07", "dgut_d08" }),
+                (Scenery.StormDrains, Eras("", (5, 3)), new[] { "dgut_e01", "dgut_e02", "dgut_e03", "dgut_e04", "dgut_e05", "dgut_e06", "dgut_e07", "dgut_e08", RootGate }),
+                (Scenery.Cisterns, Eras("Flies-0.1-20-20, ", (6, 14)), new[] { "dgut_f01", "dgut_f02", "dgut_f03", "dgut_f04", "dgut_f05", "dgut_f06", "dgut_f07", "dgut_f08" }),
+                (Scenery.Marsh, Eras("Flies-0.3-20-20, ", (5, 18)), new[] { "dgut_g01", "dgut_g02", "dgut_g03", "dgut_g04", "dgut_g05", "dgut_g06", "dgut_g07" }),
             },
             Rooms =
             {
-                (A01(), 0, 0), (A02(), 112, 0), (A03(), 224, 14), (A04(), 304, 0), (A05(), 20, -50), (A06(), 10, 60), (A07(), 130, -54),
+                (A01(), 0, 0), (A02(), 112, 0), (A03(), 224, 14), (A04(), 304, 0), (A05(), 27, -50), (A06(), 10, 60), (A07(), 130, -54),
                 (A08(), -76, 2), (A09(), 270, -62), (B01(), 152, 88), (B02(), 270, 118), (B03(), 372, 50), (B04(), -150, 0), (C01(), -136, 66), (C02(), 226, 74),
-                (Shelter("dgut_s01", "DGUT_A02"), 160, 42), (Shelter("dgut_s02", "DGUT_A07"), 130, -100), (Shelter("dgut_s03", "DGUT_B02"), 370, 118), (Shelter("dgut_s04", "DGUT_C01"), -136, 112), (gate, -210, 58), (sluiceGate, 376, -46), (canopyGate, 270, 166),
+                (Shelter("dgut_s01", "DGUT_A02"), 160, 42), (Shelter("dgut_s02", "DGUT_A07"), 130, -100), (Shelter("dgut_s03", "DGUT_B02"), 370, 118), (Shelter("dgut_s04", "DGUT_C01"), -136, 112), (gate, -210, 58), (sluiceGate, 376, -46), (canopyGate, 270, 166), (rootGate, 200, -200),
+                (D01(), -60, 130), (D02(), 50, 150), (D03(), 192, 215), (D04(), 334, 235), (D05(), 50, 195), (D06(), 50, 105), (D07(), -40, 195), (D08(), 160, 150),
+                (E01(), -150, -70), (E02(), -40, -110), (E03(), -200, -140), (E04(), 66, -100), (E05(), -110, -170), (E06(), 220, -150), (E07(), 10, -190), (E08(), 130, -200),
+                (F01(), 450, 60), (F02(), 484, 120), (F03(), 560, 60), (F04(), 630, 130), (F05(), 670, 60), (F06(), 560, 0), (F07(), 740, 130), (F08(), 450, 0),
+                (G01(), 500, -50), (G02(), 650, -60), (G03(), 700, -110), (G04(), 620, -150), (G05(), 450, -110), (G06(), 540, -180), (G07(), 380, -170),
             },
         };
+
+        // The older rooms had their crawlways cut without this, and are drawn that way.
+        foreach ((Layout room, _, _) in region.Rooms)
+            if (!room.Gate && !room.Shelter && room.Name[5] is >= 'd' and <= 'g') room.Tidy();
 
         void Live(string timelines, params (string Room, string Spawns)[] creatures)
         {
             foreach ((string room, string spawns) in creatures) region.Creatures.Add((timelines, room, spawns));
         }
         Live(Forebear, ("DGUT_A02", "{0}-Green"), ("DGUT_A03", "{0}-Pink"), ("DGUT_A05", "{0}-Snail-2"), ("DGUT_A06", "{0}-Pink"), ("DGUT_A07", "{0}-Small Centipede-2"),
-            ("DGUT_A09", "{0}-Salamander"), ("DGUT_B01", "{0}-CicadaB-2"), ("DGUT_B03", "{0}-Green"), ("DGUT_C02", "{0}-Small Centipede-2"));
-        Live(HeirWest, ("DGUT_A02", "{0}-White"), ("DGUT_A03", "{0}-Green"), ("DGUT_A05", "{0}-Snail"), ("DGUT_A07", "{0}-Small Centipede-2"), ("DGUT_A09", "{0}-Salamander"), ("DGUT_B03", "{0}-White"));
-        Live(HeirEast, ("DGUT_A02", "{0}-Green"), ("DGUT_A03", "{0}-Pink"), ("DGUT_A05", "{0}-Snail-3"), ("DGUT_A07", "{0}-Small Centipede-3"), ("DGUT_A09", "{0}-Salamander-2"), ("DGUT_B01", "{0}-CicadaB-2"));
+            ("DGUT_A09", "{0}-Salamander"), ("DGUT_B01", "{0}-CicadaB-2"), ("DGUT_B03", "{0}-Green"), ("DGUT_C02", "{0}-Small Centipede-2"),
+            ("DGUT_D01", "{0}-CicadaA"), ("DGUT_D02", "{0}-Green"), ("DGUT_D03", "{0}-Pink-2"), ("DGUT_D04", "{0}-CicadaA-3"), ("DGUT_D05", "{0}-Snail-2"), ("DGUT_D06", "{0}-Small Centipede-2"), ("DGUT_D08", "{0}-Blue"),
+            ("DGUT_E01", "{0}-DropBug"), ("DGUT_E02", "{0}-Salamander"), ("DGUT_E03", "{0}-Small Centipede-2"), ("DGUT_E04", "{0}-Leech-6"), ("DGUT_E05", "{0}-Black"), ("DGUT_E06", "{0}-Small Centipede-3"), ("DGUT_E07", "{0}-Black"), ("DGUT_E08", "{0}-Spider-6"),
+            ("DGUT_F01", "{0}-Blue"), ("DGUT_F02", "{0}-Blue-2"), ("DGUT_F03", "{0}-Salamander"), ("DGUT_F04", "{0}-Pink-2"), ("DGUT_F05", "{0}-Centipede"), ("DGUT_F06", "{0}-Leech-5"), ("DGUT_F08", "{0}-Green"),
+            ("DGUT_G01", "{0}-Snail-3"), ("DGUT_G02", "{0}-Salamander-2"), ("DGUT_G03", "{0}-Pink"), ("DGUT_G04", "{0}-DropBug"), ("DGUT_G05", "{0}-Leech-5"), ("DGUT_G06", "{0}-Centipede"), ("DGUT_G07", "{0}-Leech-6"));
+        Live(HeirWest, ("DGUT_A02", "{0}-White"), ("DGUT_A03", "{0}-Green"), ("DGUT_A05", "{0}-Snail"), ("DGUT_A07", "{0}-Small Centipede-2"), ("DGUT_A09", "{0}-Salamander"), ("DGUT_B03", "{0}-White"),
+            ("DGUT_D02", "{0}-White"), ("DGUT_D03", "{0}-Green"), ("DGUT_D05", "{0}-Snail"), ("DGUT_D06", "{0}-Small Centipede-2"), ("DGUT_D08", "{0}-White"),
+            ("DGUT_E01", "{0}-DropBug-2"), ("DGUT_E02", "{0}-Salamander"), ("DGUT_E03", "{0}-Small Centipede-2"), ("DGUT_E05", "{0}-Black"), ("DGUT_E06", "{0}-Centipede"), ("DGUT_E07", "{0}-Black-2"), ("DGUT_E08", "{0}-Spider-8"),
+            ("DGUT_F01", "{0}-Blue"), ("DGUT_F02", "{0}-White"), ("DGUT_F03", "{0}-Salamander"), ("DGUT_F04", "{0}-White"), ("DGUT_F05", "{0}-Centipede"), ("DGUT_F06", "{0}-Leech-4"), ("DGUT_F08", "{0}-DropBug"),
+            ("DGUT_G01", "{0}-Snail"), ("DGUT_G02", "{0}-Green"), ("DGUT_G03", "{0}-White"), ("DGUT_G04", "{0}-DropBug-2"), ("DGUT_G06", "{0}-Centipede"), ("DGUT_G07", "{0}-Small Centipede-3"));
+        Live(HeirEast, ("DGUT_A02", "{0}-Green"), ("DGUT_A03", "{0}-Pink"), ("DGUT_A05", "{0}-Snail-3"), ("DGUT_A07", "{0}-Small Centipede-3"), ("DGUT_A09", "{0}-Salamander-2"), ("DGUT_B01", "{0}-CicadaB-2"),
+            ("DGUT_D01", "{0}-CicadaA-2"), ("DGUT_D02", "{0}-Yellow-2"), ("DGUT_D03", "{0}-Pink-2"), ("DGUT_D04", "{0}-CicadaA-2"), ("DGUT_D05", "{0}-Snail-3"), ("DGUT_D06", "{0}-Small Centipede-3"), ("DGUT_D08", "{0}-Blue-2"),
+            ("DGUT_E01", "{0}-DropBug-2"), ("DGUT_E02", "{0}-Salamander-2"), ("DGUT_E03", "{0}-Centipede"), ("DGUT_E04", "{0}-Leech-8"), ("DGUT_E05", "{0}-Black"), ("DGUT_E06", "{0}-Small Centipede-4"), ("DGUT_E07", "{0}-Black-2"), ("DGUT_E08", "{0}-Spider-8"),
+            ("DGUT_F01", "{0}-Blue-2"), ("DGUT_F02", "{0}-Cyan"), ("DGUT_F03", "{0}-Salamander-2"), ("DGUT_F04", "{0}-Yellow-3"), ("DGUT_F05", "{0}-Centipede-2"), ("DGUT_F06", "{0}-Leech-8"), ("DGUT_F08", "{0}-Green"),
+            ("DGUT_G01", "{0}-Leech-6"), ("DGUT_G02", "{0}-Salamander-3"), ("DGUT_G03", "{0}-Green"), ("DGUT_G04", "{0}-DropBug-2"), ("DGUT_G05", "{0}-Leech-8"), ("DGUT_G06", "{0}-Centipede-2"), ("DGUT_G07", "{0}-Leech-8"));
         Live($"{Forebear},{HeirWest},{HeirEast}", ("DGUT_A04", "{0}-Scavenger-2"), ("OFFSCREEN", "0-Scavenger-3"));
         return region;
     }
@@ -163,6 +202,7 @@ internal static class Gutterlands
         Exit(room, "DGUT_A08", 4, 18, -1, 0);
         Exit(room, "DGUT_A01", 64, 33, 0, 1);
         Exit(room, "DGUT_A07", 131, 17, 1, 0);
+        Drop(room, "DGUT_E04", 92, 8);
         Den(room, 28, 3, -1, 0);
         room.Fruit((10, 20), (35, 28), (70, 20), (101, 29), (126, 19));
         Weathered(room, 3);
@@ -211,6 +251,9 @@ internal static class Gutterlands
         Exit(room, "DGUT_A05", 4, 16, -1, 0);
         Exit(room, "DGUT_A09", 63, 21, 1, 0);
         Drop(room, "DGUT_S02", 38, 5);
+        // Off the low road round the bottom.
+        room.Carve(48, 6, 52, 9);
+        Drop(room, "DGUT_E06", 50, 6);
         Den(room, 24, 5, -1, 0);
         room.Fruit((10, 18), (54, 26), (30, 7), (35, 22));
         Weathered(room, 2);
@@ -230,13 +273,14 @@ internal static class Gutterlands
     {
         Layout room = Screens("dgut_a08", 1, 2);
         room.Way(5, (61, 6), (40, 6)).Way(6, (40, 6), (24, 12)).Carve(20, 12, 25, 26).Way(6, (23, 25), (40, 29)).Carve(39, 29, 43, 46);
-        room.Way(5, (41, 45), (28, 45), (18, 43), (6, 43)).Carve(28, 46, 32, 60).Way(6, (30, 60), (48, 64)).Way(5, (48, 64), (61, 64)).Way(4, (52, 24), (57, 24));
+        room.Way(5, (41, 45), (28, 45), (18, 43), (6, 43)).Carve(28, 46, 32, 60).Way(6, (30, 60), (48, 64)).Way(5, (48, 64), (61, 64)).Way(4, (52, 24), (57, 24)).Way(4, (22, 13), (6, 14));
         room.Platform(39, 43, 38).Platform(28, 32, 54);
         Pole(room, 22, 12, 28);
         Pole(room, 41, 29, 47);
         Pole(room, 30, 45, 63);
         Exit(room, "DGUT_A05", 63, 6, 1, 0);
         Exit(room, "DGUT_B04", 4, 43, -1, 0);
+        Exit(room, "DGUT_E01", 4, 14, -1, 0);
         Exit(room, "DGUT_C01", 63, 64, 1, 0);
         Gear(room, "TetherSpool", 56, 24);
         room.Fruit((50, 8), (32, 30), (12, 45), (40, 65));
@@ -264,6 +308,7 @@ internal static class Gutterlands
         Pole(room, 85, 5, 20);
         Pole(room, 100, 41, 71);
         Exit(room, "DGUT_A07", 4, 41, -1, 0);
+        Drop(room, "DGUT_G05", 74, 7);
         Exit(room, "DGUT_A04", 100, 71, 0, 1);
         Exit(room, SluiceGate.ToUpperInvariant(), 131, 41, 1, 0);
         Den(room, 42, 5, 0, -1);
@@ -285,18 +330,20 @@ internal static class Gutterlands
         Layout room = Screens("dgut_b01", 1, 1);
         room.Carve(4, 6, 63, 10).Carve(8, 15, 24, 19).Carve(32, 15, 46, 18).Carve(14, 24, 40, 28).Carve(50, 22, 63, 28).Carve(47, 16, 55, 18);
         room.Carve(12, 11, 14, 14).Carve(42, 11, 44, 14).Carve(18, 20, 20, 23).Carve(53, 19, 55, 21);
-        room.Block(24, 27, 30, 28).Block(56, 27, 60, 28);
+        room.Block(24, 27, 30, 28).Block(56, 27, 60, 28).Carve(15, 29, 17, 33);
         room.Platform(26, 33, 9).Platform(32, 36, 26);
         Pole(room, 13, 6, 18);
         Pole(room, 43, 6, 17);
         Pole(room, 19, 15, 26);
         Pole(room, 54, 16, 25);
+        Pole(room, 16, 24, 33);
         Exit(room, "DGUT_A06", 4, 6, -1, 0);
+        Exit(room, "DGUT_D08", 16, 33, 0, 1);
         Exit(room, "DGUT_C02", 63, 6, 1, 0);
         Exit(room, "DGUT_B02", 63, 22, 1, 0);
         Den(room, 38, 28, 0, 1);
         Spear(room, 36, 15);
-        room.Fruit((22, 8), (10, 17), (50, 8), (16, 26));
+        room.Fruit((22, 8), (10, 17), (50, 8), (22, 26));
         Weathered(room, 2);
         room.Tunnel(25, 16, 31, 16).Tunnel(41, 25, 49, 25);
         return room;
@@ -335,12 +382,19 @@ internal static class Gutterlands
         return room;
     }
 
+    /// <summary>An opening right through something, with the back of it still there, so that whatever is above still looks held up.</summary>
+    internal static void Through(Layout room, int left, int bottom, int right, int top)
+    {
+        room.Tunnel(left, bottom, right, top);
+        room.Fill(room.Backing, left, bottom, right, top);
+    }
+
     /// <summary>Stairwell: five floors down from the rooftops to the camp, or straight down the old chute behind them.</summary>
     private static Layout B03()
     {
         Layout room = Screens("dgut_b03", 1, 2);
         room.Carve(4, 6, 40, 10).Carve(36, 11, 40, 18).Carve(14, 19, 40, 23).Carve(14, 24, 18, 30).Carve(14, 31, 50, 35).Carve(46, 36, 50, 42).Carve(24, 43, 54, 47).Carve(24, 48, 28, 54).Carve(24, 55, 60, 60).Carve(51, 61, 53, 71);
-        room.Carve(52, 7, 62, 11).Carve(8, 44, 14, 48).Carve(58, 43, 62, 47);
+        room.Carve(52, 7, 62, 11).Carve(8, 44, 14, 48).Carve(58, 43, 63, 47);
         room.Block(22, 6, 25, 6).Block(24, 22, 28, 23).Block(28, 31, 31, 32).Block(38, 46, 41, 47).Block(36, 55, 39, 56);
         room.Platform(46, 50, 38).Platform(30, 35, 21).Platform(20, 24, 33).Platform(42, 47, 57);
         Pole(room, 38, 6, 22);
@@ -350,6 +404,7 @@ internal static class Gutterlands
         Pole(room, 52, 55, 71);
         Exit(room, "DGUT_A04", 4, 6, -1, 0);
         Exit(room, "DGUT_B02", 52, 71, 0, 1);
+        Exit(room, "DGUT_F01", 63, 43, 1, 0);
         Den(room, 62, 7, 1, 0);
         room.Fruit((12, 8), (34, 22), (42, 33), (11, 46), (34, 58), (58, 9));
         Weathered(room, 2);
@@ -379,16 +434,17 @@ internal static class Gutterlands
     private static Layout C01()
     {
         Layout room = Screens("dgut_c01", 1, 1);
-        room.Carve(4, 6, 49, 26).Carve(50, 17, 63, 21).Carve(53, 5, 62, 10).Carve(50, 6, 52, 9).Carve(56, 11, 58, 16).Carve(26, 27, 28, 33);
+        room.Carve(4, 6, 49, 26).Carve(50, 17, 63, 21).Carve(53, 5, 62, 10).Carve(50, 6, 52, 9).Carve(56, 11, 58, 16).Carve(26, 27, 28, 33).Carve(40, 27, 42, 33);
         room.Block(43, 14, 49, 16).Block(4, 20, 10, 26);
         room.Platform(20, 34, 18).Platform(56, 58, 16);
         Pole(room, 57, 5, 19);
-        Pole(room, 41, 6, 19);
+        Pole(room, 41, 6, 33);
         Pole(room, 27, 19, 33);
         Pole(room, 19, 6, 21);
         Drop(room, "DGUT_A08", 60, 5);
         Exit(room, "DGUT_A06", 63, 17, 1, 0);
         Exit(room, "DGUT_S04", 27, 33, 0, 1);
+        Exit(room, "DGUT_D01", 41, 33, 0, 1);
         Exit(room, MiddensGate.ToUpperInvariant(), 4, 6, -1, 0);
         Spear(room, 46, 17);
         room.Fruit((60, 19), (37, 22), (14, 22));

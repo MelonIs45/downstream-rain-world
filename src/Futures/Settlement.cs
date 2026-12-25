@@ -17,8 +17,11 @@ internal static class Settlement
 
     /// <summary>In room settings: a lantern on a stick, with who lights it. 0 is always lit, 1 needs a camp and 2 needs a town. Saved, so don't rename it.</summary>
     public static PlacedObject.Type Hearth = null!;
-    /// <summary>In room settings: where the survivors of a ruin painted what happened to them. Saved, so don't rename it.</summary>
+    /// <summary>In room settings: where the survivors of a ruin painted what happened to them, as the middle of its foot, with which picture it is. Saved, so don't rename it.</summary>
     public static PlacedObject.Type Painting = null!;
+
+    /// <summary>The sides of the pictures in mod/decals, which tools/make_graffiti.py makes. One pixel of them is one pixel of the game.</summary>
+    private const float PaintingSize = 120f;
 
     // He starts at 0 with them. A few trades or one bad day gets past these.
     private const float Friends = 0.25f, Enemies = -0.25f;
@@ -65,7 +68,7 @@ internal static class Settlement
     private static void PlacedObject_GenerateEmptyData(On.PlacedObject.orig_GenerateEmptyData orig, PlacedObject self)
     {
         orig(self);
-        if (self.type == Hearth) self.data = new Need(self);
+        if (self.type == Hearth || self.type == Painting) self.data = new Need(self);
     }
 
     private static void Room_Loaded(On.Room.orig_Loaded orig, Room self)
@@ -81,6 +84,26 @@ internal static class Settlement
         orig(self);
     }
 
+    /// <summary>A blue slugcat with a spear, crossed out in red. It is one of the game's own decals, so it lies on the back wall, behind the poles, in the light of the room.</summary>
+    private static CustomDecal Graffiti(Vector2 foot, int picture)
+    {
+        // Whole numbers keep its pixels lined up with the wall's.
+        var corner = new Vector2(Mathf.Round(foot.x - PaintingSize / 2f), Mathf.Round(foot.y));
+        var placed = new PlacedObject(PlacedObject.Type.CustomDecal, null) { pos = corner, save = false };
+        var data = new PlacedObject.CustomDecalData(placed) { imageName = "downstream_outcast" + picture, fromDepth = 0.3f, toDepth = 1f };
+        data.handles[0] = new Vector2(0f, PaintingSize);
+        data.handles[1] = new Vector2(PaintingSize, PaintingSize);
+        data.handles[2] = new Vector2(PaintingSize, 0f);
+        for (int i = 0; i < 4; i++)
+        {
+            // How strong it is, then how much has worn off.
+            data.vertices[i, 0] = 0.85f;
+            data.vertices[i, 1] = 0.15f;
+        }
+        placed.data = data;
+        return new CustomDecal(placed);
+    }
+
     private static void Furnish(Room room)
     {
         List<PlacedObject> placed = room.roomSettings.placedObjects;
@@ -92,7 +115,7 @@ internal static class Settlement
         {
             if (mark.type == Painting)
             {
-                if (settled == Settled.Ruin) room.AddObject(new ScavengerPainting(room, mark.pos));
+                if (settled == Settled.Ruin && mark.data is Need picture) room.AddObject(Graffiti(mark.pos, Mathf.Clamp(picture.Rank, 1, 4)));
             }
             else if (mark.data is Need need && Lit(settled, need.Rank))
             {
@@ -103,49 +126,4 @@ internal static class Settlement
             }
         }
     }
-}
-
-/// <summary>A blue slugcat, painted by the ones who lived, and crossed out.</summary>
-internal sealed class ScavengerPainting : UpdatableAndDeletable, IDrawable
-{
-    private static readonly Color Blue = new(0.25f, 0.45f, 0.75f), Red = new(0.65f, 0.16f, 0.12f);
-
-    private readonly Vector2 middle;
-
-    public ScavengerPainting(Room room, Vector2 middle)
-    {
-        this.room = room;
-        this.middle = middle;
-    }
-
-    public void InitiateSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
-    {
-        sLeaser.sprites = new FSprite[]
-        {
-            new("Kill_Slugcat") { scale = 2.4f, rotation = -4f },
-            // The spear he carried.
-            new("pixel") { scaleX = 2.5f, scaleY = 58f, rotation = 24f },
-            new("pixel") { scaleX = 4f, scaleY = 74f, rotation = 47f },
-            new("pixel") { scaleX = 4f, scaleY = 70f, rotation = -43f },
-        };
-        AddToContainer(sLeaser, rCam, null!);
-    }
-
-    public void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
-    {
-        for (int i = 0; i < sLeaser.sprites.Length; i++) sLeaser.sprites[i].SetPosition(middle + new Vector2(i == 1 ? 24f : 0f, 0f) - camPos);
-        if (slatedForDeletetion || room != rCam.room) sLeaser.CleanSpritesAndRemove();
-    }
-
-    public void ApplyPalette(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, RoomPalette palette)
-    {
-        for (int i = 0; i < sLeaser.sprites.Length; i++)
-        {
-            sLeaser.sprites[i].color = Color.Lerp(i < 2 ? Blue : Red, palette.fogColor, 0.2f);
-            sLeaser.sprites[i].alpha = i < 2 ? 0.8f : 0.7f;
-        }
-    }
-
-    public void AddToContainer(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, FContainer newContatiner) =>
-        GateTypes.Add(sLeaser, newContatiner ?? rCam.ReturnFContainer("Midground"));
 }

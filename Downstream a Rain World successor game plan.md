@@ -30,7 +30,7 @@ Both sit at Survivor difficulty. The Forebear is the familiar baseline, and the 
 | Era | First | Centuries later |
 | Journey | From the bottom to the top of either tower | From that tower down to the bottom of the world |
 | Unlocked | From the start | When the Forebear reaches a tower |
-| Colour | Sky blue | Dull rust, brightening to amber as he fills up |
+| Colour | Slate blue | Dull rust, brightening to amber as he fills up |
 | Pips to hibernate / max | 4 / 7 | 3 / 8 |
 | Run speed | 1.0× | 1.0× empty to 1.75× full |
 | Pole climbing | 1.0× | 1.0× empty to 1.8× full |

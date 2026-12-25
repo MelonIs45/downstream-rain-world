@@ -3,16 +3,16 @@ DGUT_A01 : DGUT_A02, DGUT_A05
 DGUT_A02 : DGUT_A06, DGUT_S01, DGUT_A01, DGUT_A03
 DGUT_A03 : DGUT_C02, DGUT_A04, DGUT_A02
 DGUT_A04 : DGUT_B03, DGUT_A03, DGUT_A09
-DGUT_A05 : DGUT_A01, DGUT_A08, DGUT_A07
+DGUT_A05 : DGUT_A01, DGUT_A08, DGUT_A07, DGUT_E04
 DGUT_A06 : DGUT_C01, DGUT_B01, DGUT_A02
-DGUT_A07 : DGUT_A09, DGUT_A05, DGUT_S02
-DGUT_A08 : DGUT_C01, DGUT_B04, DGUT_A05
-DGUT_A09 : DGUT_A04, DGUT_A07, GATE_DGUT_DSLU
-DGUT_B01 : DGUT_B02, DGUT_A06, DGUT_C02
+DGUT_A07 : DGUT_A09, DGUT_A05, DGUT_S02, DGUT_E06
+DGUT_A08 : DGUT_C01, DGUT_B04, DGUT_E01, DGUT_A05
+DGUT_A09 : DGUT_A04, DGUT_A07, GATE_DGUT_DSLU, DGUT_G05
+DGUT_B01 : DGUT_D08, DGUT_B02, DGUT_A06, DGUT_C02
 DGUT_B02 : GATE_DGUT_DCAN, DGUT_S03, DGUT_B01, DGUT_C02, DGUT_B03
-DGUT_B03 : DGUT_B02, DGUT_A04
+DGUT_B03 : DGUT_B02, DGUT_F01, DGUT_A04
 DGUT_B04 : DGUT_A08
-DGUT_C01 : DGUT_S04, DGUT_A06, GATE_DGUT_DMID, DGUT_A08
+DGUT_C01 : DGUT_S04, DGUT_D01, DGUT_A06, GATE_DGUT_DMID, DGUT_A08
 DGUT_C02 : DGUT_B02, DGUT_B01, DGUT_A03
 DGUT_S01 : DGUT_A02 : SHELTER
 DGUT_S02 : DGUT_A07 : SHELTER
@@ -21,30 +21,145 @@ DGUT_S04 : DGUT_C01 : SHELTER
 GATE_DGUT_DMID : DISCONNECTED, DGUT_C01 : GATE
 GATE_DGUT_DSLU : DGUT_A09, DISCONNECTED : GATE
 GATE_DGUT_DCAN : DGUT_B02, DISCONNECTED : GATE
+GATE_DGUT_DROT : DGUT_E08, DISCONNECTED : GATE
+DGUT_D01 : DGUT_D02, DGUT_D06, DGUT_C01
+DGUT_D02 : DGUT_D03, DGUT_D01, DGUT_D06
+DGUT_D03 : DGUT_D04, DGUT_D02, DGUT_D05
+DGUT_D04 : DGUT_D03, DGUT_D08
+DGUT_D05 : DGUT_D03, DGUT_D08, DGUT_D07
+DGUT_D06 : DGUT_D02, DGUT_D01
+DGUT_D07 : DGUT_D05
+DGUT_D08 : DGUT_D04, DGUT_D05, DGUT_B01
+DGUT_E01 : DGUT_A08, DGUT_E03, DGUT_E02
+DGUT_E02 : DGUT_E04, DGUT_E01, DGUT_E05
+DGUT_E03 : DGUT_E01, DGUT_E05
+DGUT_E04 : DGUT_A05, DGUT_E02, DGUT_E06
+DGUT_E05 : DGUT_E02, DGUT_E03, DGUT_E07
+DGUT_E06 : DGUT_A07, DGUT_E04, DGUT_G07
+DGUT_E07 : DGUT_E05, DGUT_E08
+DGUT_E08 : DGUT_E07, GATE_DGUT_DROT
+DGUT_F01 : DGUT_F02, DGUT_F03, DGUT_B03
+DGUT_F02 : DGUT_F04, DGUT_F01
+DGUT_F03 : DGUT_F05, DGUT_F01, DGUT_F06
+DGUT_F04 : DGUT_F07, DGUT_F02, DGUT_F05
+DGUT_F05 : DGUT_F04, DGUT_F03
+DGUT_F06 : DGUT_F03, DGUT_F08
+DGUT_F07 : DGUT_F04
+DGUT_F08 : DGUT_F06, DGUT_G01
+DGUT_G01 : DGUT_F08, DGUT_G02, DGUT_G05
+DGUT_G02 : DGUT_G01, DGUT_G03
+DGUT_G03 : DGUT_G02, DGUT_G04
+DGUT_G04 : DGUT_G03, DGUT_G05, DGUT_G06
+DGUT_G05 : DGUT_A09, DGUT_G01, DGUT_G04
+DGUT_G06 : DGUT_G04, DGUT_G07
+DGUT_G07 : DGUT_G06, DGUT_E06
 END ROOMS
 
 CREATURES
 (DownstreamForebear)DGUT_A02 : 4-Green
 (DownstreamForebear)DGUT_A03 : 3-Pink
-(DownstreamForebear)DGUT_A05 : 3-Snail-2
+(DownstreamForebear)DGUT_A05 : 4-Snail-2
 (DownstreamForebear)DGUT_A06 : 3-Pink
-(DownstreamForebear)DGUT_A07 : 3-Small Centipede-2
-(DownstreamForebear)DGUT_A09 : 3-Salamander
-(DownstreamForebear)DGUT_B01 : 3-CicadaB-2
-(DownstreamForebear)DGUT_B03 : 2-Green
+(DownstreamForebear)DGUT_A07 : 4-Small Centipede-2
+(DownstreamForebear)DGUT_A09 : 4-Salamander
+(DownstreamForebear)DGUT_B01 : 4-CicadaB-2
+(DownstreamForebear)DGUT_B03 : 3-Green
 (DownstreamForebear)DGUT_C02 : 3-Small Centipede-2
+(DownstreamForebear)DGUT_D01 : 3-CicadaA
+(DownstreamForebear)DGUT_D02 : 3-Green
+(DownstreamForebear)DGUT_D03 : 3-Pink-2
+(DownstreamForebear)DGUT_D04 : 2-CicadaA-3
+(DownstreamForebear)DGUT_D05 : 3-Snail-2
+(DownstreamForebear)DGUT_D06 : 2-Small Centipede-2
+(DownstreamForebear)DGUT_D08 : 3-Blue
+(DownstreamForebear)DGUT_E01 : 3-DropBug
+(DownstreamForebear)DGUT_E02 : 3-Salamander
+(DownstreamForebear)DGUT_E03 : 2-Small Centipede-2
+(DownstreamForebear)DGUT_E04 : 3-Leech-6
+(DownstreamForebear)DGUT_E05 : 3-Black
+(DownstreamForebear)DGUT_E06 : 3-Small Centipede-3
+(DownstreamForebear)DGUT_E07 : 2-Black
+(DownstreamForebear)DGUT_E08 : 2-Spider-6
+(DownstreamForebear)DGUT_F01 : 3-Blue
+(DownstreamForebear)DGUT_F02 : 2-Blue-2
+(DownstreamForebear)DGUT_F03 : 3-Salamander
+(DownstreamForebear)DGUT_F04 : 3-Pink-2
+(DownstreamForebear)DGUT_F05 : 2-Centipede
+(DownstreamForebear)DGUT_F06 : 2-Leech-5
+(DownstreamForebear)DGUT_F08 : 2-Green
+(DownstreamForebear)DGUT_G01 : 3-Snail-3
+(DownstreamForebear)DGUT_G02 : 2-Salamander-2
+(DownstreamForebear)DGUT_G03 : 2-Pink
+(DownstreamForebear)DGUT_G04 : 3-DropBug
+(DownstreamForebear)DGUT_G05 : 3-Leech-5
+(DownstreamForebear)DGUT_G06 : 2-Centipede
+(DownstreamForebear)DGUT_G07 : 2-Leech-6
 (DownstreamHeirWest)DGUT_A02 : 4-White
 (DownstreamHeirWest)DGUT_A03 : 3-Green
-(DownstreamHeirWest)DGUT_A05 : 3-Snail
-(DownstreamHeirWest)DGUT_A07 : 3-Small Centipede-2
-(DownstreamHeirWest)DGUT_A09 : 3-Salamander
-(DownstreamHeirWest)DGUT_B03 : 2-White
+(DownstreamHeirWest)DGUT_A05 : 4-Snail
+(DownstreamHeirWest)DGUT_A07 : 4-Small Centipede-2
+(DownstreamHeirWest)DGUT_A09 : 4-Salamander
+(DownstreamHeirWest)DGUT_B03 : 3-White
+(DownstreamHeirWest)DGUT_D02 : 3-White
+(DownstreamHeirWest)DGUT_D03 : 3-Green
+(DownstreamHeirWest)DGUT_D05 : 3-Snail
+(DownstreamHeirWest)DGUT_D06 : 2-Small Centipede-2
+(DownstreamHeirWest)DGUT_D08 : 3-White
+(DownstreamHeirWest)DGUT_E01 : 3-DropBug-2
+(DownstreamHeirWest)DGUT_E02 : 3-Salamander
+(DownstreamHeirWest)DGUT_E03 : 2-Small Centipede-2
+(DownstreamHeirWest)DGUT_E05 : 3-Black
+(DownstreamHeirWest)DGUT_E06 : 3-Centipede
+(DownstreamHeirWest)DGUT_E07 : 2-Black-2
+(DownstreamHeirWest)DGUT_E08 : 2-Spider-8
+(DownstreamHeirWest)DGUT_F01 : 3-Blue
+(DownstreamHeirWest)DGUT_F02 : 2-White
+(DownstreamHeirWest)DGUT_F03 : 3-Salamander
+(DownstreamHeirWest)DGUT_F04 : 3-White
+(DownstreamHeirWest)DGUT_F05 : 2-Centipede
+(DownstreamHeirWest)DGUT_F06 : 2-Leech-4
+(DownstreamHeirWest)DGUT_F08 : 2-DropBug
+(DownstreamHeirWest)DGUT_G01 : 3-Snail
+(DownstreamHeirWest)DGUT_G02 : 2-Green
+(DownstreamHeirWest)DGUT_G03 : 2-White
+(DownstreamHeirWest)DGUT_G04 : 3-DropBug-2
+(DownstreamHeirWest)DGUT_G06 : 2-Centipede
+(DownstreamHeirWest)DGUT_G07 : 2-Small Centipede-3
 (DownstreamHeirEast)DGUT_A02 : 4-Green
 (DownstreamHeirEast)DGUT_A03 : 3-Pink
-(DownstreamHeirEast)DGUT_A05 : 3-Snail-3
-(DownstreamHeirEast)DGUT_A07 : 3-Small Centipede-3
-(DownstreamHeirEast)DGUT_A09 : 3-Salamander-2
-(DownstreamHeirEast)DGUT_B01 : 3-CicadaB-2
+(DownstreamHeirEast)DGUT_A05 : 4-Snail-3
+(DownstreamHeirEast)DGUT_A07 : 4-Small Centipede-3
+(DownstreamHeirEast)DGUT_A09 : 4-Salamander-2
+(DownstreamHeirEast)DGUT_B01 : 4-CicadaB-2
+(DownstreamHeirEast)DGUT_D01 : 3-CicadaA-2
+(DownstreamHeirEast)DGUT_D02 : 3-Yellow-2
+(DownstreamHeirEast)DGUT_D03 : 3-Pink-2
+(DownstreamHeirEast)DGUT_D04 : 2-CicadaA-2
+(DownstreamHeirEast)DGUT_D05 : 3-Snail-3
+(DownstreamHeirEast)DGUT_D06 : 2-Small Centipede-3
+(DownstreamHeirEast)DGUT_D08 : 3-Blue-2
+(DownstreamHeirEast)DGUT_E01 : 3-DropBug-2
+(DownstreamHeirEast)DGUT_E02 : 3-Salamander-2
+(DownstreamHeirEast)DGUT_E03 : 2-Centipede
+(DownstreamHeirEast)DGUT_E04 : 3-Leech-8
+(DownstreamHeirEast)DGUT_E05 : 3-Black
+(DownstreamHeirEast)DGUT_E06 : 3-Small Centipede-4
+(DownstreamHeirEast)DGUT_E07 : 2-Black-2
+(DownstreamHeirEast)DGUT_E08 : 2-Spider-8
+(DownstreamHeirEast)DGUT_F01 : 3-Blue-2
+(DownstreamHeirEast)DGUT_F02 : 2-Cyan
+(DownstreamHeirEast)DGUT_F03 : 3-Salamander-2
+(DownstreamHeirEast)DGUT_F04 : 3-Yellow-3
+(DownstreamHeirEast)DGUT_F05 : 2-Centipede-2
+(DownstreamHeirEast)DGUT_F06 : 2-Leech-8
+(DownstreamHeirEast)DGUT_F08 : 2-Green
+(DownstreamHeirEast)DGUT_G01 : 3-Leech-6
+(DownstreamHeirEast)DGUT_G02 : 2-Salamander-3
+(DownstreamHeirEast)DGUT_G03 : 2-Green
+(DownstreamHeirEast)DGUT_G04 : 3-DropBug-2
+(DownstreamHeirEast)DGUT_G05 : 3-Leech-8
+(DownstreamHeirEast)DGUT_G06 : 2-Centipede-2
+(DownstreamHeirEast)DGUT_G07 : 2-Leech-8
 (DownstreamForebear,DownstreamHeirWest,DownstreamHeirEast)DGUT_A04 : 3-Scavenger-2
 (DownstreamForebear,DownstreamHeirWest,DownstreamHeirEast)OFFSCREEN : 0-Scavenger-3
 END CREATURES

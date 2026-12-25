@@ -1,16 +1,16 @@
 GATE_DGUT_DCAN: 84><-198><84><-198><0><
-DCAN_A01: 450><-198><450><-198><0><Cable Canopy
-DCAN_A02: 450><60><450><60><0><Cable Canopy
-DCAN_A03: 30><30><30><30><0><Cable Canopy
-DCAN_A04: -390><48><-390><48><0><Cable Canopy
+DCAN_A01: 450><-198><450><-198><0><
+DCAN_A02: 450><60><450><60><0><
+DCAN_A03: 30><30><30><30><0><
+DCAN_A04: -390><48><-390><48><0><
 GATE_DMID_DCAN: -630><-30><-630><-30><0><
-DCAN_A05: 900><-180><900><-180><0><Cable Canopy
-DCAN_S01: -600><150><-600><150><0><Cable Canopy
+DCAN_A05: 900><-180><900><-180><0><
+DCAN_S01: -600><150><-600><150><0><
 DCAN_B01: -450><300><-450><300><0><Cable Canopy
 DCAN_B03: 180><243><180><243><0><Cable Canopy
 DCAN_B04: 630><330><630><330><0><Cable Canopy
 DCAN_B06: 870><390><870><390><0><Cable Canopy
-DCAN_S02: 888><540><888><540><0><Cable Canopy
+DCAN_S02: 888><540><888><540><0><
 DCAN_B02: 1260><120><1260><120><0><Cable Canopy
 DCAN_X01: 600><708><600><708><0><Cable Canopy
 DCAN_C01: 0><708><0><708><0><Cable Canopy
@@ -23,7 +23,7 @@ DCAN_D02: 1770><708><1770><708><0><Cable Canopy
 DCAN_D03: 1620><408><1620><408><0><Cable Canopy
 DCAN_D04: 2130><708><2130><708><0><Cable Canopy
 GATE_DCAN_DEWL: 2370><708><2370><708><0><
-DCAN_S03: 2340><870><2340><870><0><Cable Canopy
+DCAN_S03: 2340><870><2340><870><0><
 DCAN_B05: 600><1050><600><1050><0><Cable Canopy
 DCAN_E01: 810><1410><810><1410><0><Cable Canopy
 DCAN_E02: 1260><1530><1260><1530><0><Cable Canopy
