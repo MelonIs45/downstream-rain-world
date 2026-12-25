@@ -429,7 +429,7 @@ if __name__ == "__main__":
     os.makedirs(output_folder, exist_ok=True)
     with open(os.path.join(output_folder, "slugcats.json"), "w") as file:
         json.dump(slugcats, file)
-    # Each region holds a picture of several hundred megabytes while it works, so not too many at once.
-    with ProcessPoolExecutor(5) as pool:
+    # A region can take over 2 GB while it works, so only a few at once.
+    with ProcessPoolExecutor(3) as pool:
         for job in [pool.submit(do_region, slugcat, region.lower()) for slugcat, about in slugcats.items() for region in about["regions"]]:
             print(job.result(), flush=True)

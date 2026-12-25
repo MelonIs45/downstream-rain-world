@@ -116,7 +116,7 @@ Sessions 4 to 6 of the playtest pass through most of these, and nothing was repo
   - It is number 27 on the checklist, which passed in the west, most likely before creatures had real routes. The east Heir also finished his campaign, in session 5, but nobody noted how hard his first gate was. If he can get stuck, that is a bug, but ask before making the gate cheaper.
 - **Rain couldn't kill in the open from 0.4.0 until 0.10.0, so earlier difficulty testing doesn't count.** Every one of the mod's rooms asked for a strength of exactly 0.5, and it has to be above that. That includes the playthrough of 0.5.1.
 - **Resin lying in grass in a dark room is only partly visible.** Not fixed.
-- **The map in `map/` is from 0.9.0,** so it still shows the Middens and the West Wall the wrong way round. Remake it only when asked.
+- **The map in `map/` is from 0.12.0.** Remake it only when asked.
 
 ## Audit
 
@@ -212,7 +212,7 @@ Run these from the project folder.
 | Check in the real game that every room's routes fit, at every water level | `python tools/playtest/run.py <steamapps folder> <output folder> paths heirpaths` |
 | Take a picture of every screen of a room in the real game | `python tools/playtest/run.py <steamapps folder> <output folder> view@DWWL_E02`, or `heirview@` or `heireastview@` for the Heir |
 | Redraw the region map | `python tools/region_map.py` |
-| Make the zoomable map of every room, with the game closed (about 2 minutes) | `python tools/map/build_map.py <steamapps folder>`, then open `map/index.html`. The result is in the repository, so commit it only now and then: each new version can add up to 250 MB |
+| Make the zoomable map of every room, with the game closed (about 9 minutes) | `python tools/map/build_map.py <steamapps folder>`, then open `map/index.html`. The result is in the repository, so commit it only now and then: each new version can add up to 250 MB |
 
 - The **work folder** can be any empty folder outside the project. The room check compares the finished rooms with what Rained left there, so redraw every room into a new work folder before checking them all.
 - For the tests, a Steam library somewhere else goes in `$env:STEAMAPPS`.
