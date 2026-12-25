@@ -15,7 +15,7 @@ GEAR = {"dcan_e01", "dspr_w02", "dspr_w05", "dspr_e02", "dspr_e05", "dewl_c02", 
 # The last room is one long slow fall to the ending, on purpose. The Ending code sets how fast.
 LAST = "drot_e01"
 # Climbs only in the Heir's time, when the way across on foot has fallen. There has to be another way round.
-LATER_GEAR = {"dwwl_c06down", "dwwl_d05down"}
+LATER_GEAR = {"dewl_a02down"}
 OLD_WALLS = {"dewl_a02", "dwwl_a01", "dwwl_b01"}
 
 def load(path):

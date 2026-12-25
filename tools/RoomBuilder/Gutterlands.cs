@@ -102,6 +102,8 @@ internal static partial class Gutterlands
         Exit(room, "DGUT_A02", 63, 16, 1, 0);
         Drop(room, "DGUT_A05", 31, 5);
         Spear(room, 10, 24);
+        // The first rope, somewhere nothing lives, under a hollow in the roof with fruit in it.
+        Gear(room, "TetherSpool", 36, 17);
         room.Fruit((12, 26), (34, 29), (41, 15), (38, 7));
         Weathered(room, 3);
         room.Sluice(-1, 8);
@@ -128,7 +130,7 @@ internal static partial class Gutterlands
         Exit(room, "DGUT_S01", 131, 22, 1, 0);
         Exit(room, "DGUT_A03", 131, 8, 1, 0);
         Exit(room, "DGUT_A06", 40, 33, 0, 1);
-        Den(room, 122, 8, 0, -1);
+        Den(room, 32, 14, 0, -1);
         Spear(room, 95, 15);
         room.Fruit((10, 30), (26, 29), (46, 11), (70, 12), (94, 16), (124, 10));
         Weathered(room, 3);
@@ -155,7 +157,6 @@ internal static partial class Gutterlands
         Exit(room, "DGUT_A04", 63, 22, 1, 0);
         Exit(room, "DGUT_C02", 44, 71, 0, 1);
         Den(room, 56, 6, 1, 0);
-        Gear(room, "TetherSpool", 12, 29);
         Gear(room, "TetherSpool", 38, 58);
         room.Fruit((36, 8), (28, 31), (58, 24), (50, 45), (22, 60));
         Weathered(room, 2);
@@ -419,6 +420,8 @@ internal static partial class Gutterlands
         Layout room = Screens("dgut_b04", 1, 1);
         room.Way(5, (61, 8), (48, 9)).Way(7, (16, 9), (24, 7), (32, 10)).Way(5, (16, 21), (28, 22)).Carve(21, 14, 23, 21);
         Pole(room, 22, 8, 24);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Carve(56, 11, 58, 22).Fruit((57, 21));
         Exit(room, "DGUT_A08", 63, 8, 1, 0);
         Spear(room, 15, 9);
         Gear(room, "SailSeed", 27, 22);

@@ -290,7 +290,7 @@ Built in 0.5.0. In the game on Dec 23, 2026, the Forebear reached the tower and 
 The way up at first was one straight path of ten rooms. Milestone 5b replaces its Gutterlands half. On the wall it was `GATE_DMID_DWWL` → foot `DWWL_A01` → the climb `B01` (shelter `S01`) → tower `T01`, until milestone 6 built the rest.
 
 - **Stand-ins:** the Heir starts in the stand-in tower, so the way down can be tested early.
-- **Learning the gear:** ropes first turn up in the drain. The first sail seed lies by the door at the foot of the wall, beside a small updraft where falling costs nothing.
+- **Learning the gear:** the first rope is in the first room, under a hollow in the roof with fruit in it. The first sail seed lies by the door at the foot of the wall, beside a small updraft where falling costs nothing.
 - **Stashes:** up to 12 items per shelter that would last for centuries: rocks, spears, bombs, lanterns, masks, pearls and climbing gear. Recorded when he hibernates, leaves the region or lights the lamp.
 - **Lizard dens:** a den is wiped out once as many lizards are killed as lived there. For the Heir, egg bugs and a centipede have moved in.
 - **Scavengers:** the Heir starts with the reputation the Forebear ended on, region by region.
@@ -588,7 +588,7 @@ This is the side of the iterator that still works, where the West Wall is the de
 
 The ring is this wall's landmark, as the orb is the west's: a huge broken wheel standing out over the drop. One of its missing pieces has fallen as far as the wall and stuck. Warm air goes straight up through the gaps. `E01` is the only way past the reservoir, and has to be climbed with gear.
 
-The east spire has the same shape of route as the west one, but this tower still sends, so nothing on it is broken and everything matches from side to side:
+The east spire has the same shape of route as the west one, but this tower still sends, so in the Forebear's time nothing on it is broken and everything matches from side to side:
 
 | East spire | Outside | Inside |
 | --- | --- | --- |
@@ -648,6 +648,12 @@ What decides what:
 | West Wall, middle | `C06`, the orb: its strut snapped, so it swung down until half the strut jammed against the wall and caught it. The arm is a ramp now, and the gate to the Canopy hangs alone on its cable. `D02`, `C02`: gangways and machines hang lower or are gone. `C05`: the middle of the gantry is gone, with two cables to swing across on. `C04`: the fan is off its bearing. `C01`: the hanging lump is in the street |
 | Middens | `B02`: the stilt village collapsed. `C02`: the water is lower. `C03`: the hanging carriage dropped. `E02`: the bucket turned over and jammed further down. `E05`: the pond has mostly drained. `H06`: the hull has been stripped further |
 | Cable Canopy | `B01`: the nest tipped over when a cable slipped out from under it. `B02`: most of the net tore, and the carriage went nose down through the bottom. `B04`: the spool ran out and fell against the ledge. `B05`: the bottom pulley came off and rolled. `B06`: the hut hangs from one corner of its roof. `X01`: two of the three cables parted, and the knot's heart split. `C01`, `D01`: the long spans parted. `C02`: the cable car hangs by one arm. `C03`: three of the five strands snapped. `D02`: the first string of insulators came down on the third. `D03`: the pylon broke in the middle. `E01`: the mast snapped, and the piece between is caught slantwise |
+| East Wall, foot | `A02`: a downpipe burst and three gutters came down. `A03`: the lower hall has flooded and the floor over it gave way, so salamanders live there now. `A04`: the lift is jammed on its corner, over water. `B01`: a storm blew the signal mast over, and it lies against the steps |
+| East Wall, middle | `C06`, the ring: it lost its hanger and dropped twenty tiles, until it caught between the walkway and the cable to the Canopy. The way to the Canopy is over the top of it now, and its hub lies loose inside. `C05`: the aqueduct split in the middle. `C01`: the channel snapped and its roof slid along it. `C02`: the cistern came down on a gutter. `C03`: the switch room is under water with the coils still live |
+| East Wall, top | `D01`: the hood is in the basin under it. `D02`: the tank fell into the bowl below. `D03`: a cylinder dropped and the sump came up. `D04`: the reservoir leaks, and a baffle leans on the middle. `E01`: the biggest vent broke off. `E02`: one dish landed in the gap, which makes it easier to cross, and another tipped over |
+| East spire | `E04`, the great dish: it tipped until its rim caught under the cabin, and the horn is in the bottom of it. `E01`: two of the fins lean on their neighbours. `E02`: the top plate slid down the mast. `E05`: one side of the chimney is open. `E06`: one lens ring rolled off and one broke in half. `E07`: people have built lofts in the listening hall |
+
+**The two sides fail differently.** The west rusted and dropped what it was holding. The east was built to shed water, and water got into it: burst pipes, flooded halls, and masts and dishes blown over by storms. Lantern's tower still sends, so `E03` and the lamp in `T02` are as they were.
 
 **Long jumps for a well-fed Heir.** In the real game his running jump clears 4.7 tiles on the level when he is empty, 6.5 at half and 8.3 when full. Three of the Canopy's rooms have a gap made for that: the gangway over the net in `DCAN_B02`, the roof of the cable car in `DCAN_C02`, and out of the nest in `DCAN_B01`. **They only ever save time.** There is always a slower way below, because a hungry Heir must never be stuck.
 

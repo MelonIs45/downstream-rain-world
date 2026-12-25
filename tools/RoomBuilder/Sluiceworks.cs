@@ -103,6 +103,8 @@ internal static partial class Sluiceworks
         foreach (int x in new[] { 20, 34, 56, 78, 98, 116 }) Pole(room, x, 5, 18);
         Pole(room, 66, 15, 28);
         room.Carve(65, 23, 67, 25).Platform(65, 67, 25);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Carve(9, 22, 13, 33).Block(12, 27, 13, 28).Fruit((10, 32));
         Exit(room, "DSLU_A01", 4, 15, -1, 0);
         Exit(room, "DSLU_B01", 131, 15, 1, 0);
         Drop(room, "DSLU_C01", 74, 5);
@@ -193,10 +195,12 @@ internal static partial class Sluiceworks
         room.WaterLevel = 12;
         room.Platform(64, 66, 25);
         Pole(room, 65, 16, 33);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Way(3, (30, 12), (28, 18), (29, 24)).Fruit((28, 23));
         Exit(room, "DSLU_A02", 65, 33, 0, 1);
         Exit(room, "DSLU_C02", 131, 14, 1, 0);
         Drop(room, "DSLU_G01", 27, 9);
-        Den(room, 32, 9, 0, -1);
+        Den(room, 98, 8, 0, -1);
         Gear(room, "TetherSpool", 10, 15);
         Spear(room, 104, 22);
         room.Fruit((12, 18), (58, 19), (72, 29), (102, 24), (124, 17));

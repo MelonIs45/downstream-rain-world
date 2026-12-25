@@ -161,7 +161,7 @@ internal static partial class Middens
         Exit(room, "DMID_G05", 4, 7, -1, 0);
         Exit(room, "DMID_G04", 131, 7, 1, 0);
         Drop(room, "DMID_G02", 62, 8);
-        Den(room, 127, 7, 0, -1);
+        Den(room, 71, 7, 0, -1);
         Spear(room, 48, 19);
         Spear(room, 80, 10);
         Gear(room, "TetherSpool", 114, 23);
@@ -184,6 +184,8 @@ internal static partial class Middens
         room.Tunnel(49, 14, 49, 16).Platform(49, 49, 16);
         Pole(room, 49, 9, 19);
         room.Block(24, 25, 27, 27);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Carve(9, 12, 12, 24).Carve(4, 22, 8, 25).Fruit((6, 24));
         Exit(room, "DMID_G03", 4, 9, -1, 0);
         Exit(room, "DMID_S05", 63, 12, 1, 0);
         Den(room, 37, 8, 0, -1);

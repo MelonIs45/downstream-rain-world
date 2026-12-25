@@ -216,6 +216,8 @@ internal static partial class Sluiceworks
         Pole(room, 35, 20, 31);
         room.Tunnel(35, 20, 35, 24);
         room.Block(18, 7, 20, 8).Block(48, 7, 51, 7);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Carve(16, 23, 18, 33).Carve(12, 30, 15, 33).Fruit((13, 32));
         Exit(room, "DSLU_E01", 4, 10, -1, 0);
         Exit(room, "DSLU_E04", 63, 10, 1, 0);
         room.Block(4, 7, 5, 9).Block(6, 7, 6, 8).Block(7, 7, 7, 7).Block(62, 7, 63, 9).Block(61, 7, 61, 8).Block(60, 7, 60, 7);

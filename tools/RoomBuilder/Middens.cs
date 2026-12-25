@@ -218,7 +218,7 @@ internal static partial class Middens
         Exit(room, "DMID_A06", 63, 6, 1, 0);
         Exit(room, "DMID_D01", 63, 52, 1, 0);
         Drop(room, "DMID_C03", 30, 6);
-        Den(room, 58, 6, 0, -1);
+        Den(room, 40, 6, 0, -1);
         Gear(room, "TetherSpool", 34, 6);
         room.Place("DownstreamWornPainting2", 34, 11);
         room.Fruit((34, 20), (10, 53), (57, 9), (58, 55));
@@ -481,6 +481,8 @@ internal static partial class Middens
         room.Way(5, (6, 12), (18, 12), (26, 16)).Cave(new[] { (26, 16), (34, 14), (50, 14), (58, 17) }, new[] { (26, 21), (32, 27), (44, 29), (54, 26), (58, 21) });
         room.Place("TradeOutpost", 44, 15, "0~130");
         room.Ledge(48, 21, 54, 22);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Carve(7, 15, 10, 27).Block(10, 20, 10, 21).Fruit((8, 26));
         Exit(room, "DMID_A05", 4, 12, -1, 0);
         room.Door(PipeKind.ScavengerHole, "", 58, 17, 1, 0);
         Spear(room, 32, 15);

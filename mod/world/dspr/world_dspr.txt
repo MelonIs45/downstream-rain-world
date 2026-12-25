@@ -4,6 +4,12 @@ DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_W02 : DSPR_W02DOWN
 DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_W04 : DSPR_W04DOWN
 DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_W05 : DSPR_W05DOWN
 DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_W07 : DSPR_W07DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_E01 : DSPR_E01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_E02 : DSPR_E02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_E04 : DSPR_E04DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_E05 : DSPR_E05DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_E06 : DSPR_E06DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DSPR_E07 : DSPR_E07DOWN
 END CONDITIONAL LINKS
 
 ROOMS

@@ -62,6 +62,8 @@ internal static partial class Sluiceworks
         CableCanopy.Rope(room, 36, 5, 23);
         Pole(room, 22, 6, 12);
         CableCanopy.Rope(room, 54, 6, 17);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Carve(5, 26, 7, 33).Fruit((6, 32));
         Exit(room, "DSLU_H01", 4, 22, -1, 0);
         Exit(room, "DSLU_H04", 63, 8, 1, 0);
         Den(room, 9, 9, -1, 0);

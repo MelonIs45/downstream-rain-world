@@ -1,3 +1,21 @@
+CONDITIONAL LINKS
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_A02 : DEWL_A02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_A03 : DEWL_A03DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_A04 : DEWL_A04DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_B01 : DEWL_B01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_C01 : DEWL_C01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_C02 : DEWL_C02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_C03 : DEWL_C03DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_C05 : DEWL_C05DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_C06 : DEWL_C06DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_D01 : DEWL_D01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_D02 : DEWL_D02DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_D03 : DEWL_D03DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_D04 : DEWL_D04DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_E01 : DEWL_E01DOWN
+DownstreamHeirWest,DownstreamHeirEast : REPLACEROOM : DEWL_E02 : DEWL_E02DOWN
+END CONDITIONAL LINKS
+
 ROOMS
 GATE_DSLU_DEWL : DISCONNECTED, DEWL_A01 : GATE
 DEWL_A01 : DEWL_A02, DEWL_A03, GATE_DSLU_DEWL
@@ -41,7 +59,7 @@ CREATURES
 (DownstreamForebear)DEWL_D04 : 3-Salamander-2
 (DownstreamForebear)OFFSCREEN : 0-Vulture-2
 (DownstreamHeirWest)DEWL_A01 : 3-Blue
-(DownstreamHeirWest)DEWL_A03 : 2-White
+(DownstreamHeirWest)DEWL_A03 : 2-Salamander
 (DownstreamHeirWest)DEWL_A04 : 3-Mouse
 (DownstreamHeirWest)DEWL_B01 : 4-Blue
 (DownstreamHeirWest)DEWL_C01 : 3-White
@@ -53,7 +71,7 @@ CREATURES
 (DownstreamHeirWest)OFFSCREEN : 0-Vulture-1
 (DownstreamHeirEast)DEWL_A01 : 3-Blue-2
 (DownstreamHeirEast)DEWL_A02 : 4-CicadaA
-(DownstreamHeirEast)DEWL_A03 : 2-Mouse-2
+(DownstreamHeirEast)DEWL_A03 : 2-Salamander-2
 (DownstreamHeirEast)DEWL_A04 : 3-Blue
 (DownstreamHeirEast)DEWL_B01 : 4-Cyan
 (DownstreamHeirEast)DEWL_C01 : 3-Blue-2

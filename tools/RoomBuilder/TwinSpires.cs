@@ -60,8 +60,9 @@ internal static class TwinSpires
                 (E05(), 470, 1550), (E06(), 590, 1535), (E07(), 500, 1640), (T02(), 490, 1700),
             },
         };
-        // Everything on the west one hung, and for the Heir most of it has let go.
-        foreach ((string room, Layout instead) in new[] { ("DSPR_W01", W01(true)), ("DSPR_W02", W02(true)), ("DSPR_W04", W04(true)), ("DSPR_W05", W05(true)), ("DSPR_W07", W07(true)) })
+        // Everything on the west one hung, and for the Heir most of it has let go. The east one has stood in the wind.
+        foreach ((string room, Layout instead) in new[] { ("DSPR_W01", W01(true)), ("DSPR_W02", W02(true)), ("DSPR_W04", W04(true)), ("DSPR_W05", W05(true)), ("DSPR_W07", W07(true)),
+            ("DSPR_E01", E01(true)), ("DSPR_E02", E02(true)), ("DSPR_E04", E04(true)), ("DSPR_E05", E05(true)), ("DSPR_E06", E06(true)), ("DSPR_E07", E07(true)) })
             region.Changed.Add(($"{HeirWest},{HeirEast}", room, instead));
         foreach (Layout room in region.Rooms.Select(r => r.Room).Concat(region.Changed.Select(c => c.Instead)))
             if (!room.Gate && !room.Shelter) { room.AboveRain = true; room.Tidy(); }
@@ -133,7 +134,7 @@ internal static class TwinSpires
         Chute(room, "DSPR_W02", 52, 29, 9);
         Chute(room, "DSPR_W03", 32, 16, 9);
         Exit(room, GateName(WestSpireGate), 131, 11, 1, 0);
-        Den(room, 120, 11, 0, -1);
+        Den(room, 44, 9, 0, -1);
         Gear(room, "TetherSpool", 38, 9);
         Gear(room, "TetherSpool", 39, 9);
         Spear(room, 102, 11);
@@ -170,7 +171,10 @@ internal static class TwinSpires
         room.Block(12, 103, 50, 113).Block(33, 100, 37, 102);
         Pole(room, 54, 11, 40);
         Pole(room, 49, 40, 59);
-        Pole(room, 9, 40, 66);
+        Pole(room, 9, 33, 66);
+        Pole(room, 5, 60, 84);
+        // A way through behind the yard.
+        Open(room, 20, 84, 32, 88);
         Pole(room, 53, 60, 90);
         Pole(room, 8, 84, 98);
         Rail(room, 4, 22, 58);
@@ -206,6 +210,9 @@ internal static class TwinSpires
             Pole(room, 14, 72, 102);
             Pole(room, 54, 11, 40);
             Pole(room, 49, 38, 58);
+            // Whatever is down there breathes, on both sides.
+            room.PlaceUpdraft(2, 24, 7, 101);
+            room.PlaceUpdraft(58, 0, 63, 100);
             Chute(room, "DSPR_W04", 42, 103, 74);
             Drop(room, "DSPR_W01", 43, 8);
             Gear(room, "TetherSpool", 38, 8);
@@ -298,7 +305,11 @@ internal static class TwinSpires
         EastWall.Remains(room, 120, 131, 30);
         // The way in, and the walk out to the first rope.
         room.Block(44, 0, 59, 9);
-        room.Carve(60, 10, 72, 16);
+        room.Carve(60, 10, 75, 16);
+        // It goes right through, to a stage under the other rope.
+        room.Block(76, 8, 91, 9).Block(76, 6, 83, 7);
+        Pole(room, 88, 10, 29);
+        Rail(room, 84, 98, 28);
         if (!down)
         {
             room.Block(44, 10, 45, 10);
@@ -380,6 +391,10 @@ internal static class TwinSpires
         room.Block(24, 100, 46, 113).Block(28, 97, 30, 99);
         // The one that fell took its cable with it and is caught in the mast's side.
         for (int i = 0; i < 6; i++) room.Block(37 + i, 88 + i / 2, 37 + i, 93 + i / 2);
+        // For anyone who would sooner ride than climb.
+        room.PlaceUpdraft(59, 0, 64, 62);
+        room.PlaceUpdraft(3, 30, 8, 100);
+        room.PlaceUpdraft(58, 58, 63, 100);
         Chute(room, "DSPR_W07", 44, 100, 89);
         Drop(room, "DSPR_W04", 43, 8);
         Gear(room, "TetherSpool", 39, 8);
@@ -485,21 +500,32 @@ internal static class TwinSpires
     // --- East: warm, level, and still at work ---
 
     /// <summary>Fins: rows of them, shedding heat, with nothing between. The way across is over their tops.</summary>
-    private static Layout E01()
+    private static Layout E01(bool down = false)
     {
-        Layout room = Air("dspr_e01", 2, 1);
+        Layout room = Air(down ? "dspr_e01down" : "dspr_e01", 2, 1);
         room.Block(0, 0, 30, 37);
         room.Carve(4, 11, 30, 17);
         room.Block(31, 9, 46, 10).Block(31, 7, 40, 8);
-        foreach ((int x, int top) in new[] { (51, 11), (58, 13), (65, 12), (72, 9), (79, 11), (86, 13) }) room.Block(x, 0, x + 2, top).Block(x - 1, top - 2, x + 3, top - 1);
+        foreach ((int x, int top) in down ? new[] { (51, 11), (58, 13), (72, 9) } : new[] { (51, 11), (58, 13), (65, 12), (72, 9), (79, 11), (86, 13) }) room.Block(x, 0, x + 2, top).Block(x - 1, top - 2, x + 3, top - 1);
+        if (down)
+        {
+            // They went over like dominoes, each against the next, and the last has lost its head.
+            foreach ((int x, int top) in new[] { (65, 11), (79, 9) })
+            {
+                for (int y = 0; y <= top; y++) room.Block(x + 2 - (top - y) * 3 / 5, y, x + 4 - (top - y) * 3 / 5, y);
+                room.Block(x + 1, top - 2, x + 5, top - 1);
+            }
+            room.Block(86, 0, 88, 10);
+        }
         room.Block(93, 0, 116, 37);
         room.Carve(93, 12, 112, 18);
         room.Block(82, 29, 92, 37);
-        room.Block(117, 5, 124, 9).Block(117, 20, 122, 24);
+        room.Block(117, 5, 124, 9);
+        if (!down) room.Block(117, 20, 122, 24);
         Chute(room, "DSPR_E02", 88, 29, 14);
         Chute(room, "DSPR_E03", 106, 19, 12);
         Exit(room, GateName(EastSpireGate), 4, 11, -1, 0);
-        Den(room, 16, 11, 0, -1);
+        Den(room, 110, 12, 0, -1);
         // The air off them goes straight up.
         room.PlaceUpdraft(61, 0, 64, 34);
         room.PlaceUpdraft(75, 0, 78, 34);
@@ -520,15 +546,34 @@ internal static class TwinSpires
     }
 
     /// <summary>Condensers: plates threaded on the mast. The warm air goes up past their rims, so each has to be flown out round.</summary>
-    private static Layout E02()
+    private static Layout E02(bool down = false)
     {
-        Layout room = Air("dspr_e02", 1, 3);
+        Layout room = Air(down ? "dspr_e02down" : "dspr_e02", 1, 3);
         room.Block(30, 0, 37, 113);
         room.Block(38, 0, 49, 7).Block(48, 8, 49, 8);
-        foreach ((int half, int top) in new[] { (13, 26), (19, 46), (11, 64), (17, 84) }) Plate(room, 33, half, top);
+        foreach ((int half, int top) in down ? new[] { (13, 26), (19, 46), (11, 64) } : new[] { (13, 26), (19, 46), (11, 64), (17, 84) }) Plate(room, 33, half, top);
         foreach (int y in new[] { 27, 47, 65, 85 }) room.Carve(30, y, 37, y + 4);
+        // Each has a gap in it, first on one side and then on the other, where a rope can go up.
+        Open(room, 42, 22, 46, 26);
+        Open(room, 23, 40, 25, 46);
+        if (!down)
+        {
+            Open(room, 41, 60, 44, 64);
+            Open(room, 24, 80, 26, 84);
+        }
+        if (down)
+        {
+            // The top one slid down the mast and stopped on the next. The bottom one has lost an end.
+            Slab(room, 15, 75, 51, 63, 3);
+            Open(room, 41, 23, 46, 26);
+            Open(room, 21, 60, 23, 77);
+        }
+        // Struts behind the gaps, so the far ends don't float. Ropes go past in front of them.
+        Panel(room, 20, 45, 28, 45);
+        if (down) Panel(room, 19, 72, 25, 72);
+        else Panel(room, 21, 83, 29, 83);
         room.Block(18, 101, 49, 113).Block(26, 98, 29, 100).Block(38, 98, 41, 100);
-        Chute(room, "DSPR_E04", 22, 101, 85);
+        Chute(room, "DSPR_E04", 22, 101, down ? 57 : 85);
         Drop(room, "DSPR_E01", 42, 8);
         room.PlaceUpdraft(54, 0, 59, 40);
         room.PlaceUpdraft(4, 22, 9, 62);
@@ -538,11 +583,11 @@ internal static class TwinSpires
         Gear(room, "SailSeed", 45, 8);
         Gear(room, "SailSeed", 33, 27);
         Gear(room, "SailSeed", 34, 47);
-        Gear(room, "SailSeed", 33, 65);
+        Gear(room, "SailSeed", down ? 26 : 33, down ? 72 : 65);
         Gear(room, "TetherSpool", 34, 85);
         Gear(room, "TetherSpool", 32, 47);
-        Spear(room, 35, 65);
-        room.Fruit((33, 30), (33, 68), (41, 40), (25, 78));
+        Spear(room, down ? 42 : 35, down ? 67 : 65);
+        room.Fruit((33, 30), (down ? 27 : 33, down ? 66 : 68), (41, 40), (down ? 19 : 25, down ? 68 : 78));
         room.Soften(2);
         return room;
     }
@@ -583,11 +628,13 @@ internal static class TwinSpires
     /// <summary>
     /// The great dish: two screens across, still facing up and still listening. The way up is through a hole in the bottom of it, then by the mast of its horn.
     /// </summary>
-    private static Layout E04()
+    private static Layout E04(bool down = false)
     {
-        Layout room = Air("dspr_e04", 2, 2);
+        Layout room = Air(down ? "dspr_e04down" : "dspr_e04", 2, 2);
         const int X = 64, Half = 42;
-        for (int x = X - Half; x <= X + Half; x++)
+        // It has tipped over in the wind, until its rim caught under the cabin.
+        if (down) TippedDish(room, X, 22, Half, 15, along => System.Math.Abs(along) <= 18 ? -2 : along * along / 44 - 1, along => along * along / 44 + 1 + System.Math.Abs(along) / 12);
+        for (int x = X - Half; x <= X + Half && !down; x++)
         {
             int up = (int)System.Math.Round((x - X) * (x - X) / 44.0);
             // Filled in underneath, near the middle.
@@ -599,16 +646,31 @@ internal static class TwinSpires
         room.Block(40, 0, 55, 7).Block(40, 8, 41, 8);
         room.Carve(56, 8, 69, 13);
         // The horn, held at the focus.
-        Disc(room, room.Solid, X, 46, 6);
-        Disc(room, room.Solid, X, 46, 3, false);
-        Disc(room, room.Backing, X, 46, 3);
-        Open(room, X - 1, 40, X + 1, 52);
-        room.Fill(room.Backing, X - 1, 42, X + 1, 50);
-        Open(room, X - 1, 20, X + 1, 24);
+        if (!down)
+        {
+            Disc(room, room.Solid, X, 46, 6);
+            Disc(room, room.Solid, X, 46, 3, false);
+            Disc(room, room.Backing, X, 46, 3);
+            Open(room, X - 1, 40, X + 1, 52);
+            room.Fill(room.Backing, X - 1, 42, X + 1, 50);
+        }
+        else
+        {
+            // Or was. It is in the bottom of the bowl now.
+            Disc(room, room.Solid, 78, 30, 6);
+            Disc(room, room.Solid, 78, 30, 3, false);
+            Disc(room, room.Backing, 78, 30, 3);
+            room.Carve(70, 28, 86, 31);
+            Pole(room, 70, 23, 32);
+        }
+        Open(room, X - 1, 20, X + 1, 25);
         room.Carve(X - 1, 14, X + 1, 22);
         Pole(room, X, 8, 71);
-        Rail(room, 34, 57, 46);
-        Rail(room, 71, 94, 46);
+        if (!down)
+        {
+            Rail(room, 34, 57, 46);
+            Rail(room, 71, 94, 46);
+        }
         // What the horn hangs from.
         room.Block(56, 66, 72, 75).Block(60, 63, 63, 65).Block(65, 63, 68, 65);
         room.Carve(X - 1, 63, X + 1, 71);
@@ -617,6 +679,7 @@ internal static class TwinSpires
         room.Block(110, 48, 135, 57).Block(118, 65, 135, 75).Block(132, 58, 135, 64);
         room.Carve(118, 58, 131, 64);
         Pole(room, 112, 58, 70);
+        if (down) Pole(room, 109, 49, 64);
         Drop(room, "DSPR_E02", 46, 8);
         Drop(room, "DSPR_E03", 59, 8);
         Chute(room, "DSPR_E06", 122, 65, 58);
@@ -641,19 +704,27 @@ internal static class TwinSpires
     }
 
     /// <summary>Chimney: here the mast is hollow, and the way up is inside it on the hot air. There is nothing at the bottom.</summary>
-    private static Layout E05()
+    private static Layout E05(bool down = false)
     {
-        Layout room = Air("dspr_e05", 1, 3);
+        Layout room = Air(down ? "dspr_e05down" : "dspr_e05", 1, 3);
         room.Block(22, 0, 24, 113).Block(43, 0, 45, 113);
         room.Fill(room.Backing, 25, 0, 42, 113);
         room.Block(46, 0, 58, 7).Block(57, 8, 58, 8);
+        if (down)
+        {
+            // Lightning has opened one side of it, and a piece of that is jammed across the inside.
+            for (int y = 54; y <= 82; y++) Open(room, 43 + (y is 54 or 82 ? 1 : 0), y, 45, y);
+            Slab(room, 25, 62, 35, 57, 3);
+        }
         // Vents in its sides, on alternate floors.
         foreach (int y in new[] { 8, 50, 86 }) room.Carve(43, y, 45, y + 5);
         foreach (int y in new[] { 30, 68 }) room.Carve(22, y, 24, y + 5);
-        Step(room, 42, 38, 7, 2);
-        Step(room, 25, 31, 29);
+        Step(room, 42, 35, 7, 2);
+        Step(room, 25, 33, 29);
         Step(room, 42, 36, 49);
-        Step(room, 25, 32, 67);
+        Step(room, 25, 33, 67);
+        // Something for a rope to bite on from the floor.
+        room.Block(36, 46, 37, 48);
         Step(room, 42, 35, 85);
         // And somewhere to stand outside each.
         Step(room, 21, 12, 29);
@@ -664,7 +735,8 @@ internal static class TwinSpires
         Chute(room, "DSPR_E07", 40, 102, 86);
         Drop(room, "DSPR_E04", 51, 8);
         room.PlaceUpdraft(32, 0, 35, 44);
-        room.PlaceUpdraft(33, 34, 35, 80);
+        room.PlaceUpdraft(33, 34, 35, down ? 54 : 80);
+        if (down) room.PlaceUpdraft(36, 51, 39, 79);
         room.PlaceUpdraft(28, 70, 33, 100);
         Gear(room, "SailSeed", 48, 8);
         Gear(room, "SailSeed", 49, 8);
@@ -680,11 +752,11 @@ internal static class TwinSpires
     }
 
     /// <summary>Lens hall: three great rings with the glass long gone. The floor between them is live and there is hardly any weight, so the way is through them.</summary>
-    private static Layout E06()
+    private static Layout E06(bool down = false)
     {
-        Layout room = Screens("dspr_e06", 2, 1);
+        Layout room = Screens(down ? "dspr_e06down" : "dspr_e06", 2, 1);
         room.Carve(6, 8, 129, 31);
-        foreach (int x in new[] { 34, 66, 98 })
+        foreach (int x in down ? new[] { 98 } : new[] { 34, 66, 98 })
         {
             Disc(room, room.Solid, x, 19, 10);
             Disc(room, room.Solid, x, 19, 7, false);
@@ -692,6 +764,17 @@ internal static class TwinSpires
             // Open on both sides, but not at the same height.
             int lift = x == 66 ? 5 : 0;
             room.Carve(x - 10, 16 + lift, x - 6, 20 + lift).Carve(x + 6, 21 - lift, x + 10, 25 - lift);
+        }
+        if (down)
+        {
+            // The first has dropped and rolled back against the end. The middle one broke in half, and the bottom half rocks on the floor.
+            Disc(room, room.Solid, 31, 18, 10);
+            Disc(room, room.Solid, 31, 18, 7, false);
+            room.Carve(21, 13, 25, 18).Carve(37, 15, 41, 20).Block(33, 29, 35, 31).Block(65, 29, 67, 31);
+            for (int y = 7; y <= 18; y++)
+                for (int x = 56; x <= 76; x++)
+                    if ((x - 66) * (x - 66) + (y - 17) * (y - 17) is <= 108 and > 54) room.Block(x, y, x, y);
+            Pole(room, 61, 11, 23);
         }
         Coil(room, 47, 6, 53, 7);
         Coil(room, 79, 6, 85, 7);
@@ -711,9 +794,9 @@ internal static class TwinSpires
     }
 
     /// <summary>The listening hall: seats in rings going down to the middle, under a dome. This is where they sat to hear what the dish brought in.</summary>
-    private static Layout E07()
+    private static Layout E07(bool down = false)
     {
-        Layout room = Screens("dspr_e07", 2, 1);
+        Layout room = Screens(down ? "dspr_e07down" : "dspr_e07", 2, 1);
         int Out(int x) => x < 68 ? 67 - x : x - 68;
         int Floor(int x) => 8 + 2 * (System.Math.Max(0, Out(x) - 7) / 9);
         for (int x = 7; x <= 128; x++)
@@ -724,7 +807,16 @@ internal static class TwinSpires
         // A bench along the back of each.
         for (int row = 1; row <= 5; row++) foreach (int x in new[] { 61 - 9 * row, 62 - 9 * row, 73 + 9 * row, 74 + 9 * row }) room.Block(x, Floor(x), x, Floor(x));
         // Ribs of the dome.
-        foreach (int x in new[] { 30, 48, 86, 104 }) room.Block(x, 26, x + 1, 32);
+        foreach (int x in down ? new[] { 30, 104 } : new[] { 30, 48, 86, 104 }) room.Block(x, 26, x + 1, 32);
+        if (down)
+        {
+            // People have lived in here. There are lofts over the back seats, and one of the ribs lies where it fell.
+            room.Ledge(24, 20, 45, 21).Ledge(92, 20, 113, 21);
+            Pole(room, 44, 12, 25);
+            Pole(room, 94, 12, 25);
+            Slab(room, 52, 12, 60, 9, 2);
+            room.Hearth(33, 22, 0);
+        }
         Pole(room, 74, 8, 30);
         Drop(room, "DSPR_E05", 55, 8);
         Drop(room, "DSPR_E06", 80, Floor(80));

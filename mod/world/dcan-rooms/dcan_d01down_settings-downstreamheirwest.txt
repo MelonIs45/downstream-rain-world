@@ -4,7 +4,7 @@ RainIntensity: 0.7
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
-RandomItemDensity: 0.389
+RandomItemDensity: 0.383
 RandomItemSpearChance: 0.2
 Palette: 13
 EffectColorA: 5

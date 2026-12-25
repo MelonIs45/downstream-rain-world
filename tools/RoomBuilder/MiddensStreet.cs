@@ -253,7 +253,7 @@ internal static partial class Middens
         Pole(room, 46, 9, 17);
         Exit(room, "DMID_F04", 63, 16, 1, 0);
         Drop(room, "DMID_F02", 29, 12);
-        Den(room, 30, 7, 1, 0);
+        Den(room, 17, 6, -1, 0);
         Spear(room, 18, 17);
         Gear(room, "TetherSpool", 49, 22);
         room.Fruit((15, 22), (24, 24), (48, 28), (57, 18), (22, 8));

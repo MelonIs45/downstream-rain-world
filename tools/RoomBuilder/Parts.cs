@@ -1,3 +1,4 @@
+using System;
 using static Downstream.RoomBuilder.Slice;
 
 namespace Downstream.RoomBuilder;
@@ -102,5 +103,47 @@ internal static class Parts
                     if ((i + bay) % 2 == 1) room.Platform(x, x, heights[i]);
                     else room.HorizontalPole[x, heights[i]] = true;
                 }
+    }
+
+    /// <summary>Takes everything between two corners, turns it clockwise about a point and lets it drop. Poles don't go with it.</summary>
+    internal static void Tip(Layout room, int left, int bottom, int right, int top, double pivotX, double pivotY, double degrees, int dropX = 0, int dropY = 0)
+    {
+        var was = new (bool Solid, bool Cable, bool Backing)[room.Width, room.Height];
+        for (int x = left; x <= right; x++)
+            for (int y = bottom; y <= top; y++)
+            {
+                was[x, y] = (room.Solid[x, y], room.Cable[x, y], room.Backing[x, y]);
+                room.Solid[x, y] = room.Cable[x, y] = room.Backing[x, y] = false;
+            }
+        double cos = Math.Cos(degrees * Math.PI / 180), sin = Math.Sin(degrees * Math.PI / 180);
+        for (int x = 0; x < room.Width; x++)
+            for (int y = 0; y < room.Height; y++)
+            {
+                double right2 = x - dropX - pivotX, up = y - dropY - pivotY;
+                int wasX = (int)Math.Round(pivotX + right2 * cos - up * sin), wasY = (int)Math.Round(pivotY + right2 * sin + up * cos);
+                if (wasX < left || wasX > right || wasY < bottom || wasY > top) continue;
+                if (was[wasX, wasY].Solid) room.Solid[x, y] = true;
+                if (was[wasX, wasY].Cable) room.Cable[x, y] = true;
+                if (was[wasX, wasY].Backing) room.Backing[x, y] = true;
+            }
+    }
+
+    /// <summary>A dish turned clockwise. Its underside and its face are heights over the middle, for each distance from the middle.</summary>
+    internal static void TippedDish(Layout room, int x, int y, int half, double degrees, Func<double, double> under, Func<double, double> face)
+    {
+        double cos = Math.Cos(degrees * Math.PI / 180), sin = Math.Sin(degrees * Math.PI / 180);
+        for (int tileX = 0; tileX < room.Width; tileX++)
+            for (int tileY = 0; tileY < room.Height; tileY++)
+            {
+                double along = (tileX - x) * cos - (tileY - y) * sin, up = (tileX - x) * sin + (tileY - y) * cos;
+                if (Math.Abs(along) <= half + 0.5 && up >= under(along) - 0.5 && up <= face(along) + 0.5) room.Solid[tileX, tileY] = true;
+            }
+    }
+
+    /// <summary>Where something goes out through the bottom of the picture, leaves no slits along the edge.</summary>
+    internal static void Sink(Layout room, int left, int right)
+    {
+        for (int x = left; x <= right; x++)
+            for (int y = 2; y >= 0; y--) if (room.Solid[x, y + 1]) room.Solid[x, y] = true;
     }
 }

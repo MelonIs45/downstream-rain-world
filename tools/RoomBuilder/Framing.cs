@@ -121,5 +121,5 @@ internal static class Framing
 
     public static (int From, int To)[]? CutsIn(string room) => Cuts.TryGetValue(room, out (int From, int To)[] cuts) ? cuts : null;
 
-    public static int[][]? Of(string room) => Rows.TryGetValue(room, out int[][] rows) ? rows : null;
+    public static int[][]? Of(string room) => Rows.TryGetValue(Slice.Before(room), out int[][] rows) ? rows : null;
 }

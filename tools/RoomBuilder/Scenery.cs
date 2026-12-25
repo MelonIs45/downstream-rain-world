@@ -806,6 +806,8 @@ internal static class Scenery
             if (y > height * 2 / 3) width -= 1 + Hash(tower, 9, 4) % 2;
             return Mod(tower, 3) != 1 && y < height && Mod(x, 9) < width;
         }
+        // A strut one tile high is all beam. With panels missing it would hold nothing up.
+        if (!Layout.At(room.Backing, x, y - 1) && !Layout.At(room.Backing, x, y + 1) && Layout.At(room.Backing, x - 1, y) | Layout.At(room.Backing, x + 1, y)) return true;
         int spacing = layer == 1 ? 17 : 11, thickness = layer == 1 ? 3 : 2;
         // Slightly crooked rows and columns.
         int column = Floor(x + 3 * layer, spacing), row = Floor(y + 5 * layer, spacing - 3);

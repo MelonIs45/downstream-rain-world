@@ -30,10 +30,29 @@ A new Claude session won't remember earlier conversations. Have it read this fil
 **The Heir's own versions of the west rooms and the Cable Canopy, December 25. Installed on this PC, and pushed.** 21 rooms of the Middens, the West Wall and the west spire have fallen further by his time, in both futures, and so have 11 more in the Canopy. The user thought two were too few there. `OUTLINE.md` lists them under milestone 10.
 
 - **They are called `<room>down`** and are built by the same method as the room they replace, with `down` set, so a change to one usually changes both. The exception is the orb, `C06Fallen`, which draws the Forebear's orb and turns it 37 degrees about the hinge of its arm. The user drew how it should hang: both bars of the arm still on the orb, the top one torn off the wall, half of the strut jammed against the wall, and the other half sagging below it. The jammed half has to touch the wall.
-- **`Slice.cs` gives them the look and the `Cuts` of the room they replace.** `check_rooms.py` does the same, and lets two of them, `DWWL_C06DOWN` and `DWWL_D05DOWN`, need gear when the original doesn't.
+- **`Slice.cs` gives them the look and the `Cuts` of the room they replace.** `check_rooms.py` does the same. `DWWL_C06DOWN` and `DWWL_D05DOWN` used to need gear when the original doesn't, but they have a way on foot now.
 - **Three Canopy rooms have long jumps for a well-fed Heir,** which the user asked about. `heirleap@DCAN_C01` in `tools/playtest/run.py` measured what he can clear. `check_rooms.py` allows for 6 tiles, so a gap wider than that never counts as a way through, and there has to be another. `heirgaps@DCAN_B01` tries each gap at three amounts of food. Run it again if one of those rooms changes.
 - **If a test in a room over a drop makes no sense, check that the player is alive.** Players start at 15, 25, which is open sky in `DCAN_B02`. He fell to his death before the test began, and it looked as if the camera had stopped following him.
-- **The east side hasn't been done.** The East Wall, the east spire and the Sluiceworks have the Forebear's shapes for both Heirs. The user was offered that next and hasn't answered.
+
+**Every room checked against the user's own checklist, December 25. Installed on this PC, and pushed.** The user sent 14 questions a room has to answer, such as whether it can be done without one particular item, and whether there are two ways through that feel different. 219 rooms were checked, shelters and gates left out, and 54 changed. `Downstream room checklist (filled in).xlsx`, which is only on this PC, says what was wrong with each and what was done. It is the user's own file with the Rooms sheet filled in.
+
+- **Both the rope and the sail are enough on their own now, on every climb.** Ten rooms needed one of the two, or both. Keep it like that: `climbs` in `check_rooms.py` allows both together, so to test one alone, leave the other out.
+- **That is about the shape of the rooms, not what lies in them.** `DSPR_E02` takes four ropes and has two, and `DSPR_E05` has two as well. The user knows and is fine with it, because the east is for gliding and one sail does the whole climb.
+- **A rope only bites within 38 tiles.** A gap or a hook in a ledge is often all a rope needs, without making the climb any easier.
+- **The way behind a wall is always the slow one:** a crawl one or two tiles wide, never all the way up, so the view stays the main way.
+- **Dens are at least 8 tiles from any way in.** When moving one, both versions of a room need it in the same place, and what lives there has to be able to walk or climb from it. `check_rooms.py` checks both.
+- **Bare shafts** are for spears, ropes or resin, with fruit at the top. No two are quite alike, because the user dislikes shapes that look copied.
+- **The first rope is in `DGUT_A01` now,** where nothing lives.
+- **A strut one tile high is always drawn whole** (`Behind` in `Scenery.cs`). Other background has panels missing at random, which left the broken plates of `DSPR_E02` floating.
+- **Tested by script in the real game:** every room loads in every era with its creature routes, 1,632 loads with none wrong. The 87 rooms that changed, the Heir's east rooms among them, change screens at the right place at every join. All 15 outside tests pass and `check_rooms.py` has no complaints at all. **Nobody has played them.**
+- **In `screens@` a creature can kill the slugcat,** who is held still, and then the rest of that run is skipped. Look for `LOST`, and run what is left again.
+
+**The Heir's own versions of the east rooms, December 25. Installed on this PC, and pushed.** 15 rooms of the East Wall and 6 of the east spire. `OUTLINE.md` lists them with the others. The user asked for a different kind of damage from the west's: water and storms instead of old rust.
+
+- **They work like the west ones.** The ring has its own method, `C06Fallen`, because it moved instead of breaking. `TippedDish` in `Parts.cs` draws a dish at an angle with a clean edge. `Tip`, which turns whatever is already there, leaves ragged edges on anything thin and curved.
+- **`DEWL_A03` has salamanders for both Heirs** instead of mice or a white lizard, because its lower hall is under water.
+- **`DEWL_A02DOWN` is in `LATER_GEAR`** in `check_rooms.py`. The Forebear's version can't be climbed on foot either, but the script skips that room.
+- **The Sluiceworks still have the Forebear's shapes** for both Heirs.
 
 **New sizes and new screens for all 120 wide rooms, December 25. Installed on this PC that morning, and pushed.** The user wanted screens to change where the game's do, each one framed around its middle, and every room a whole number of screens wide and high.
 

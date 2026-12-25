@@ -113,6 +113,8 @@ internal static partial class Gutterlands
         Pole(room, 40, 25, 31);
         room.Carve(45, 30, 47, 33);
         Pole(room, 46, 24, 33);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Way(3, (9, 22), (10, 33)).Fruit((10, 32));
         Exit(room, "DGUT_G02", 46, 33, 0, 1);
         Exit(room, "DGUT_G04", 4, 10, -1, 0);
         Den(room, 61, 11, 1, 0);
@@ -225,6 +227,8 @@ internal static partial class Gutterlands
         CableCanopy.Rope(room, 29, 5, 17);
         CableCanopy.Rope(room, 36, 5, 12);
         CableCanopy.Rope(room, 52, 6, 19);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Carve(6, 17, 8, 31).Carve(9, 29, 13, 32).Fruit((12, 31));
         Exit(room, "DGUT_E06", 4, 13, -1, 0);
         Exit(room, "DGUT_G06", 63, 14, 1, 0);
         Den(room, 42, 5, 0, -1);

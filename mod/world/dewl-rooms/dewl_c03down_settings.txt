@@ -1,0 +1,14 @@
+Template: NONE
+DangerType: Rain
+RainIntensity: 1
+CeilingDrips: 0
+Clouds: 0.2
+Grime: 0.4
+RandomItemDensity: 0.45
+RandomItemSpearChance: 0.2
+Palette: 29
+EffectColorA: 5
+EffectColorB: 3
+Effects: Fog-0.2-20-20, 
+PlacedObjects: ZapCoil><101><121><78~38, ZapCoil><981><121><78~38, ZapCoil><1201><121><78~38, ZapCoil><1901><121><78~38, ZapCoil><1061><301><138~38, ZapCoil><621><301><38~118, ZapCoil><1561><301><38~118, ZapCoil><1061><381><78~38, DangleFruit><1970><550><0~0~2~3, DownstreamClingResin><810><430><, DangleFruit><1310><490><0~0~2~3, DangleFruit><270><250><0~0~2~3, 
+AmbientSounds: OMNI><AM_ENV-WallHum.ogg><830><650><0.4><1, OMNI><AM_ENV-LightWind.ogg><830><590><0.24><1, 

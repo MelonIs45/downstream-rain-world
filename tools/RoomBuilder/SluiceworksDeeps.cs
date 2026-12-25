@@ -61,12 +61,14 @@ internal static partial class Sluiceworks
         CableCanopy.Rope(room, 87, 7, 24);
         CableCanopy.Rope(room, 95, 5, 22);
         CableCanopy.Rope(room, 116, 5, 24);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Carve(5, 19, 7, 33).Carve(8, 31, 12, 33).Fruit((11, 32));
         Exit(room, "DSLU_C02", 24, 33, 0, 1);
         Exit(room, "DSLU_G01", 4, 15, -1, 0);
         Exit(room, "DSLU_G04", 131, 15, 1, 0);
         Drop(room, "DSLU_G07", 112, 5);
         Den(room, 50, 6, 0, -1);
-        Den(room, 100, 5, 0, -1);
+        Den(room, 21, 5, 0, -1);
         Spear(room, 60, 18);
         Gear(room, "TetherSpool", 81, 22);
         room.Fruit((10, 20), (40, 26), (66, 26), (84, 26), (98, 25), (122, 23));
@@ -93,6 +95,8 @@ internal static partial class Sluiceworks
         CableCanopy.Rope(room, 20, 8, 28);
         CableCanopy.Rope(room, 47, 7, 28);
         CableCanopy.Rope(room, 34, 5, 16);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Carve(5, 24, 7, 33).Fruit((6, 32));
         Exit(room, "DSLU_G01", 63, 22, 1, 0);
         Drop(room, "DSLU_G06", 38, 5);
         Den(room, 28, 5, 0, -1);
@@ -192,7 +196,7 @@ internal static partial class Sluiceworks
         Exit(room, "DSLU_F07", 34, 33, 0, 1);
         Drop(room, "DSLU_H01", 104, 5);
         Den(room, 40, 6, 0, -1);
-        Den(room, 100, 5, 0, -1);
+        Den(room, 113, 5, 0, -1);
         Spear(room, 42, 10);
         Spear(room, 100, 15);
         Gear(room, "ClingResin", 68, 10);
@@ -226,6 +230,8 @@ internal static partial class Sluiceworks
         CableCanopy.Rope(room, 36, 5, 26);
         CableCanopy.Rope(room, 49, 5, 24);
         CableCanopy.Rope(room, 25, 5, 24);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Way(3, (60, 16), (59, 24), (61, 31)).Fruit((60, 30));
         Exit(room, "DSLU_G03", 12, 33, 0, 1);
         Exit(room, "DSLU_G04", 63, 14, 1, 0);
         Drop(room, "DSLU_G08", 46, 5);
@@ -248,6 +254,8 @@ internal static partial class Sluiceworks
         Pole(room, 57, 17, 27);
         Pole(room, 27, 16, 21);
         room.WaterLevel = 9;
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Way(3, (10, 19), (9, 25), (11, 32)).Fruit((10, 31));
         Exit(room, "DSLU_G02", 46, 33, 0, 1);
         Drop(room, "DSLU_G08", 24, 5);
         Den(room, 50, 12, 0, -1);

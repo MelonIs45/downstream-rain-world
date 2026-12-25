@@ -114,7 +114,7 @@ internal static partial class Gutterlands
         Exit(room, "DGUT_E01", 63, 18, 1, 0);
         Exit(room, "DGUT_E05", 63, 8, 1, 0);
         Pole(room, 20, 5, 22);
-        Den(room, 58, 8, 0, -1);
+        Den(room, 53, 6, 0, -1);
         Spear(room, 19, 17);
         Gear(room, "ClingResin", 40, 16);
         room.Fruit((10, 18), (30, 26), (42, 24), (24, 24), (55, 12));
@@ -168,7 +168,7 @@ internal static partial class Gutterlands
         Exit(room, "DGUT_E03", 4, 19, -1, 0);
         Through(room, 41, 21, 43, 23);
         Drop(room, "DGUT_E07", 34, 5);
-        Den(room, 9, 19, 0, -1);
+        Den(room, 41, 9, 0, -1);
         Spear(room, 28, 23);
         room.Fruit((14, 25), (38, 26), (46, 15), (56, 18), (27, 17));
         Weathered(room, 3);

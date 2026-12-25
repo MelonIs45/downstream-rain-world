@@ -131,36 +131,6 @@ internal static class CableCanopy
         }
     }
 
-    /// <summary>Takes everything between two corners, turns it clockwise about a point and lets it drop. Poles don't go with it.</summary>
-    private static void Tip(Layout room, int left, int bottom, int right, int top, double pivotX, double pivotY, double degrees, int dropX = 0, int dropY = 0)
-    {
-        var was = new (bool Solid, bool Cable, bool Backing)[room.Width, room.Height];
-        for (int x = left; x <= right; x++)
-            for (int y = bottom; y <= top; y++)
-            {
-                was[x, y] = (room.Solid[x, y], room.Cable[x, y], room.Backing[x, y]);
-                room.Solid[x, y] = room.Cable[x, y] = room.Backing[x, y] = false;
-            }
-        double cos = Math.Cos(degrees * Math.PI / 180), sin = Math.Sin(degrees * Math.PI / 180);
-        for (int x = 0; x < room.Width; x++)
-            for (int y = 0; y < room.Height; y++)
-            {
-                double right2 = x - dropX - pivotX, up = y - dropY - pivotY;
-                int wasX = (int)Math.Round(pivotX + right2 * cos - up * sin), wasY = (int)Math.Round(pivotY + right2 * sin + up * cos);
-                if (wasX < left || wasX > right || wasY < bottom || wasY > top) continue;
-                if (was[wasX, wasY].Solid) room.Solid[x, y] = true;
-                if (was[wasX, wasY].Cable) room.Cable[x, y] = true;
-                if (was[wasX, wasY].Backing) room.Backing[x, y] = true;
-            }
-    }
-
-    /// <summary>Where something goes out through the bottom of the picture, leaves no slits along the edge.</summary>
-    private static void Sink(Layout room, int left, int right)
-    {
-        for (int x = left; x <= right; x++)
-            for (int y = 2; y >= 0; y--) if (room.Solid[x, y + 1]) room.Solid[x, y] = true;
-    }
-
     /// <summary>One of the iterators' walls in the distance, on the left or the right, all the way up. It gets closer in ledges.</summary>
     internal static void FarWall(Layout room, bool left, int wide)
     {
@@ -402,6 +372,13 @@ internal static class CableCanopy
             room.Block(28, 17, 38, 18).Block(31, 29, 38, 30).Block(83, 13, 92, 14).Block(101, 11, 126, 12).Carve(36, 22, 43, 25);
             foreach ((int x, int top) in new[] { (44, 36), (49, 25), (89, 22) }) Rope(room, x, 22, top);
         }
+        // The last of the rigging, strung over the bowl from side to side. The Heir finds only the left end of it.
+        Rail(room, 18, 33, 25);
+        if (!down)
+        {
+            Rail(room, 36, 84, 25);
+            Rail(room, 89, 125, 21);
+        }
         Rope(room, 30, 22, 27);
         room.Block(0, 8, 4, 27);
         room.Block(6, 28, 30, 37).Block(10, 26, 24, 27);
@@ -409,7 +386,7 @@ internal static class CableCanopy
         Drop(room, "DCAN_A04", 60, 11);
         Chute(room, "DCAN_C02", 17, 26, Foot(room, 17, 20));
         Exit(room, "DCAN_B03", 131, 14, 1, 0);
-        Den(room, 128, 14, 0, -1);
+        Den(room, 54, 11, 0, -1);
         foreach (int x in new[] { 55, 64, 67 }) Spear(room, x, 11);
         Gear(room, "SailSeed", 57, 11);
         room.Fruit((8, 24), (27, 24), (130, 18));
@@ -582,6 +559,7 @@ internal static class CableCanopy
         else
         {
             Stay(room, 47, 78, 49, 100, 3);
+            Open(room, 45, 90, 52, 93);
             Slab(room, 40, 40, 58, 47, 3);
             room.Block(8, 22, 11, 29).Block(12, 22, 15, 27);
             Pole(room, 10, 30, 47);
@@ -846,7 +824,7 @@ internal static class CableCanopy
         Exit(room, "DCAN_C03", 4, 12, -1, 0);
         Exit(room, "DCAN_C01", 131, 13, 1, 0);
         Drop(room, "DCAN_B01", 121, 13);
-        Den(room, 126, 13, 0, -1);
+        Den(room, 12, 12, 0, -1);
         Gear(room, "TetherSpool", down ? 48 : 53, down ? Foot(room, 48, 12) : 11);
         Gear(room, "ClingResin", down ? 55 : 78, down ? Foot(room, 55, 12) : 9);
         Spear(room, down ? 117 : 67, down ? 13 : 12);
@@ -953,7 +931,7 @@ internal static class CableCanopy
         void Hanging(int x, int gap) => room.Block(x, Low(x) + 1 + gap, x + 4, High(x) - 3).Block(x - 2, High(x) - 6, x + 6, High(x) - 4);
         void Standing(int x, int tall) => room.Block(x, Low(x) + 1, x + 4, Low(x) + tall).Block(x - 2, Low(x) + 1, x + 6, Low(x) + 2);
         Hanging(28, 2);
-        Hanging(100, down ? 0 : 3);
+        Hanging(100, 3);
         Standing(60, 5);
         Hanging(158, 2);
         if (!down)
@@ -969,8 +947,8 @@ internal static class CableCanopy
         else
         {
             // A piece of the lower cable that a spacer kept hold of.
-            room.Block(126, 7, 141, 11).Block(131, 12, 134, High(132) - 3);
-            foreach ((int x, int bottom) in new[] { (44, 7), (50, 9), (86, 6), (91, 8), (113, 5), (119, 8), (147, 6), (58, Low(58) + 1), (79, Low(79) + 1) })
+            room.Block(126, 7, 141, 11).Block(131, 12, 134, High(132) - 3).Carve(131, 12, 134, 14);
+            foreach ((int x, int bottom) in new[] { (44, 7), (49, 9), (53, 8), (86, 6), (91, 8), (112, 5), (117, 8), (122, 6), (147, 6), (58, Low(58) + 1), (79, Low(79) + 1) })
                 for (int y = bottom; y < High(x) - 3; y++) room.VerticalPole[x, y] = true;
         }
         foreach (int x in new[] { 20, 72, 188 })
@@ -999,14 +977,21 @@ internal static class CableCanopy
         // In the Heir's time the first has come down on the third.
         if (!down) Strand(room, 7, 11, 64, 23, 0, 3, x => x is >= 43 and <= 46);
         else Strand(room, 7, 11, 62, 6, 5, 3, x => x is >= 43 and <= 47);
-        Strand(room, 72, 23, 128, 10, 0, 3, x => x < 80);
+        Strand(room, 72, 23, 128, 10, 0, 3, x => x < 78);
         foreach (int x in down ? new[] { 14, 26, 53 } : new[] { 14, 25, 36, 57 }) { int top = down ? Top(7, 11, 62, 6, 5, x) : Top(7, 11, 64, 23, 0, x); room.Block(x, Math.Max(0, top - 7), x + 1, top + 3).Block(x - 1, Math.Max(0, top - 5), x + 2, top + 2); }
         foreach (int x in new[] { 84, 95, 106, 117 }) { int top = Top(72, 23, 128, 10, 0, x); room.Block(x, top - 7, x + 1, top + 3).Block(x - 1, top - 5, x + 2, top + 2); }
         if (!down) room.Block(34, 14, 34, 14);
         // What they hang from.
         Disc(room, room.Solid, 68, 20, 6);
         room.Block(56, 31, 80, 37);
-        foreach (int x in new[] { 61, 73 }) Pole(room, x, down && x == 61 ? 9 : Foot(room, x, 27), 30);
+        foreach (int x in down ? new[] { 61, 73 } : new[] { 73 }) Pole(room, x, down && x == 61 ? 9 : Foot(room, x, 27), 30);
+        if (!down)
+        {
+            // One goes down through the cables to the foot of the trunk.
+            Open(room, 60, 17, 62, 25);
+            Pole(room, 61, 9, 30);
+            Rail(room, 61, 64, 26);
+        }
         // The one going down has a pocket at the bottom of it.
         room.Block(66, 0, 70, 13);
         foreach (int y in new[] { 2, 7 }) room.Block(60, y, 76, y + 1);
@@ -1016,7 +1001,7 @@ internal static class CableCanopy
         Chute(room, "DCAN_E02", 68, 31, 27);
         Exit(room, "DCAN_D01", 4, 12, -1, 0);
         Exit(room, "DCAN_D04", 131, 11, 1, 0);
-        Den(room, 130, 11, 0, -1);
+        Den(room, 65, 10, 1, 0);
         room.PlaceUpdraft(42, 0, 46, 34);
         Gear(room, "SailSeed", down ? 73 : 62, 4);
         Gear(room, "ClingResin", 74, 4);
@@ -1113,13 +1098,13 @@ internal static class CableCanopy
         Rope(room, 43, 30, 48);
         Rope(room, 36, 24, 36);
         Rope(room, 17, 46, 67);
-        room.Block(46, 62, 57, 64).Block(46, 71, 57, 75).Carve(46, 65, 63, 70);
+        room.Block(45, 63, 45, 64).Block(46, 62, 57, 64).Block(46, 71, 57, 75).Carve(46, 65, 63, 70);
         Rope(room, 44, 54, 68);
         Drop(room, "DCAN_D03", 27, Foot(room, 27, 17));
         Exit(room, "DCAN_D02", 4, 46, -1, 0);
         Exit(room, GateName(EastCanopyGate), 63, 33, 1, 0);
         Exit(room, "DCAN_S03", 63, 65, 1, 0);
-        Den(room, 58, 34, 0, -1);
+        Den(room, 53, Foot(room, 53, 56), 1, 0);
         Gear(room, "SailSeed", 50, 65);
         Gear(room, "TetherSpool", 38, 43);
         Spear(room, 54, 65);
@@ -1175,6 +1160,8 @@ internal static class CableCanopy
         Pole(room, 54, 98, 106);
         Drop(room, "DCAN_B05", 47, 9);
         Exit(room, "DCAN_E02", 63, 98, 1, 0);
+        room.PlaceUpdraft(61, 0, 66, 90);
+        room.PlaceUpdraft(3, 24, 8, 111);
         foreach (int x in new[] { 39, 40, 41 }) Gear(room, "TetherSpool", x, 9);
         foreach (int x in new[] { 20, 21 }) Gear(room, "TetherSpool", x, 37);
         foreach (int x in down ? new[] { 26, 27 } : new[] { 44, 45 }) Gear(room, "TetherSpool", x, down ? Foot(room, x, 72) : 56);
@@ -1206,6 +1193,13 @@ internal static class CableCanopy
         // A dish it dragged up here, for a roof.
         for (int i = 0; i <= 28; i++) room.Block(101 - i, 16 + i * i / 45, 101 - i, 18 + i * i / 45);
         Rope(room, 45, 16, 26);
+        // The long way round, over the rim, on a cable that runs through two of the spines.
+        for (int x = 15; x <= 32; x++)
+            for (int y = 25; y <= 27; y++)
+                if (room.Solid[x, y]) room.Carve(x, y, x, y);
+        Rail(room, 22, 71, 25);
+        Pole(room, 71, 12, 25);
+        Pole(room, 11, 13, 24);
         Drop(room, "DCAN_D02", 75, Foot(room, 75, 12));
         Exit(room, "DCAN_E01", 4, 13, -1, 0);
         Den(room, 63, 11, 0, -1);

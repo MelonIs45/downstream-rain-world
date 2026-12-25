@@ -347,6 +347,8 @@ internal static partial class Middens
         CableCanopy.Rope(room, 36, 26, 30);
         CableCanopy.Rope(room, 54, 8, 12);
         room.Block(20, 13, 21, 14).Block(34, 26, 34, 27);
+        // A bare shaft with something worth having at the top. Spears, rope or resin will all do it.
+        room.Way(3, (59, 10), (57, 17), (58, 23)).Fruit((58, 22));
         Exit(room, "DMID_A01", 63, 7, 1, 0);
         Exit(room, "DMID_E01", 48, 33, 0, 1);
         Den(room, 32, 6, 0, -1);

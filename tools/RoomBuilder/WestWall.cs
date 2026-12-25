@@ -351,6 +351,8 @@ internal static class WestWall
         }
         // Panels have come away here, and the space behind makes a fair place to hide.
         room.Carve(48, 82, 63, 87).Carve(48, 118, 63, 123).Carve(48, 154, 57, 158);
+        // A cable duct joins all three. It is a long crawl, and something sleeps at the top of it.
+        room.Tunnel(59, 88, 59, 117).Tunnel(54, 124, 54, 153);
         room.Block(28, 206, 47, 227);
         Chute(room, "DWWL_C05", 43, 206, 190);
         Drop(room, "DWWL_C01", 38, 8);
@@ -501,7 +503,7 @@ internal static class WestWall
         Drop(room, "DWWL_C04", 122, 8);
         Exit(room, "DWWL_C06", 4, 79, -1, 0);
         Chute(room, "DWWL_D01", 120, 102, 101);
-        Den(room, 126, 8, 1, 0);
+        Den(room, 91, 8, 0, -1);
         room.PlaceUpdraft(40, 0, 47, 70);
         room.PlaceUpdraft(16, 60, 22, 76);
         Gear(room, "SailSeed", 69, 8);
@@ -612,9 +614,13 @@ internal static class WestWall
         room.Block(38, 90, 46, 91).Block(40, 88, 43, 89);
         Chute(room, "DWWL_D05", 42, 105, 92);
         Rail(room, 39, 45, 103);
+        // One mooring line is still tied at both ends.
+        room.Carve(42, 88, 42, 91).Carve(42, 50, 42, 66);
+        Pole(room, 42, 47, 93);
+        Rail(room, 28, 42, 79);
         // The end of the cable, with a scrap of the orb.
         room.Block(8, 72, 23, 89).Block(0, 74, 7, 86).Carve(4, 78, 23, 81);
-        room.Block(24, 76, 29, 77).Block(24, 84, 28, 85).Block(24, 86, 24, 89).Block(24, 74, 27, 75);
+        room.Block(24, 76, 29, 77).Block(24, 84, 26, 85).Block(24, 86, 24, 89).Block(24, 74, 27, 75);
         Pole(room, 27, 78, 93);
         // The strut, in two halves. The top one is wedged between the orb and the wall, on the stump of the other.
         Slab(room, 82, 48, 107, 55, 3);
@@ -718,6 +724,9 @@ internal static class WestWall
             // Both posts still stand, but there is hardly any bridge between them. Only someone with a sail gets across, on what blows up through the gap.
             for (int x = X + Half; x <= 113; x++) if (x is < 74 or > 101) room.Block(x, Deck(x) - 1, x, Deck(x));
             room.Block(73, Deck(73) - 4, 74, Deck(73)).Block(101, Deck(102) - 4, 102, Deck(102));
+            // The handrail outlasted the bridge, apart from one length. It holds, but there is nothing under it.
+            Rail(room, 66, 84, 11);
+            Rail(room, 90, 107, 11);
             // No pockets underneath it.
             room.Block(62, 8, 62, 8).Block(112, 8, 113, 8);
             for (int x = X + Half; x <= 113; x++)
@@ -978,7 +987,7 @@ internal static class WestWall
         Chute(room, "DWWL_E02", 35, 132, 116);
         Drop(room, "DWWL_D04", 30, 8);
         Exit(room, "DWWL_E03", 63, 81, 1, 0);
-        room.PlaceUpdraft(4, 0, 9, 90);
+        room.PlaceUpdraft(4, 0, 9, 128);
         Gear(room, "TetherSpool", 36, 8);
         Gear(room, "TetherSpool", 37, 8);
         Gear(room, "TetherSpool", 28, 39);
@@ -1026,13 +1035,19 @@ internal static class WestWall
         room.Cave(new[] { (8, 10), (54, 10), (62, 13), (92, 13), (102, 10), (131, 10) }, new[] { (8, 15), (13, 28), (54, 28), (58, 37), (94, 37), (98, 26), (118, 26), (124, 15), (131, 15) });
         room.Fill(room.Backing, 56, 10, 96, 37, false);
         room.Block(28, 15, 31, 28).Block(104, 15, 107, 28);
+        // Somebody has knocked through the columns high up, and strung a line between them.
+        room.Carve(28, 23, 31, 26).Carve(104, 20, 107, 23);
+        Pole(room, 25, 10, 25);
+        Pole(room, 110, 10, 22);
+        Rail(room, 79, 103, 20);
         if (!down)
         {
             room.Block(44, 15, 47, 28).Block(72, 13, 76, 20).Block(86, 13, 90, 16);
             Pole(room, 70, 13, 23);
             Pole(room, 78, 13, 22);
             Pole(room, 36, 10, 22);
-            room.Block(32, 21, 34, 22).Block(38, 21, 43, 22);
+            room.Block(32, 21, 34, 22).Block(38, 21, 43, 22).Carve(44, 23, 47, 26);
+            Rail(room, 48, 70, 23);
         }
         else
         {
@@ -1045,6 +1060,8 @@ internal static class WestWall
             room.Block(71, 13, 76, 16);
             Slab(room, 57, 13, 70, 18, 3);
             Pole(room, 78, 13, 22);
+            Rail(room, 32, 58, 23);
+            Pole(room, 58, 17, 25);
         }
         Drop(room, "DWWL_E01", 20, 10);
         Drop(room, "DWWL_E03", 50, 10);
