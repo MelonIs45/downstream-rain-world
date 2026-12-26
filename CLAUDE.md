@@ -1,6 +1,8 @@
 # Downstream
 
-A Rain World mod: two new slugcats and new regions. Read `HANDOFF.md` first, then `OUTLINE.md`.
+A Rain World mod: two new slugcats and new regions.
+
+At the start of each session, read `HANDOFF.md`, then `OUTLINE.md`.
 
 ## Build
 
