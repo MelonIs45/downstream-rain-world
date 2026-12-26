@@ -2,7 +2,9 @@
 
 This turns [the game plan](<Downstream a Rain World successor game plan.md>) into something to build from. The plan stays the source for story, regions and creatures. This file covers how each part gets made, in what order, and where the plan needs a decision.
 
-Facts about the game come from your decompiled copy and your installed game, both v1.11.8. Code references are to files in `Documents/rea/rainworld-decompiled`. Milestones 1 and 2 have been tested in the game. Nothing after them has.
+Facts about the game come from your decompiled copy and your installed game, both v1.11.8. Code references are to files in that copy. `HANDOFF.md` says where it is.
+
+**What a ticked box means:** under a milestone's own list, that it is built. Under "To test" and in the playtest checklist, that a person has played it and it passed. You played sessions 1 to 6 on December 23 and 24, 2026, and all of it passed but the error log, number 23. They cover milestones 1 to 5, and the parts of 6 to 12 that existed then. **Everything built since has been tried in the real game by scripts and passes the tests outside it, but nobody has played it through.** You looked at some of the new rooms on December 25, and what you found was fixed. Sessions 7 to 18 are for the rest.
 
 ## In short
 
@@ -234,7 +236,7 @@ To test, as the Heir. In Dev Console, `food 1` adds a pip, which saves hunting:
 **Pass:** testers can tell how full he is without looking at the meter.
 
 ### 3. One room in two eras
-Written and building, but not yet run in the game. Recording, limits and saving pass their own tests outside the game.
+**Passed on Dec 24, 2026,** played in sessions 1 to 3 and 6. Recording, limits and saving also have their own tests outside the game.
 
 - [x] Record, lock and inherit, for spears only
 - [x] Rusted pole object
@@ -258,7 +260,7 @@ To test:
 **Pass:** all of these behave, and testers notice the pole without being told.
 
 ### 4. Three screens of wall
-Built in 0.4.0. Not tried in the game yet.
+Built in 0.4.0. **Passed on Dec 24, 2026,** played in sessions 1, 3 and 6.
 
 - [x] One test room, three screens tall, so climbs and glides aren't cut up by pipes. `SU_WALLTEST` hangs off Outskirts until the West Wall is a region
 - [x] Tether spool, and its vine-covered version for the Heir
@@ -282,7 +284,7 @@ To test:
 **Pass:** climbing up and gliding down are both fun with no goal.
 
 ### 5. A small complete slice
-Built in 0.5.0. In the game on Dec 23, 2026, the Forebear reached the tower and the lamp saved his history.
+Built in 0.5.0. **Passed on Dec 24, 2026,** played in sessions 2, 3 and 5.
 
 - [x] Gutterlands and the West Wall's Skirt, in both eras: ten rooms, with their own maps
 - [x] Three kinds of creature (lizards, scavengers, and what moves into an emptied den), one karma gate, two shelters
@@ -291,7 +293,7 @@ Built in 0.5.0. In the game on Dec 23, 2026, the Forebear reached the tower and 
 
 The way up at first was one straight path of ten rooms. Milestone 5b replaces its Gutterlands half. On the wall it was `GATE_DMID_DWWL` → foot `DWWL_A01` → the climb `B01` (shelter `S01`) → tower `T01`, until milestone 6 built the rest.
 
-- **Stand-ins:** the Heir starts in the stand-in tower, so the way down can be tested early.
+- **Stand-ins:** the Heir started in a stand-in tower, so that the way down could be tested early. The Twin Spires replaced it on December 24, 2026.
 - **Learning the gear:** the first rope is in the first room, under a hollow in the roof with fruit in it. The first sail seed lies by the door at the foot of the wall, beside a small updraft where falling costs nothing.
 - **Stashes:** up to 12 items per shelter that would last for centuries: rocks, spears, bombs, lanterns, masks, pearls and climbing gear. Recorded when he hibernates, leaves the region or lights the lamp.
 - **Lizard dens:** a den is wiped out once as many lizards are killed as lived there. For the Heir, egg bugs and a centipede have moved in.
@@ -446,7 +448,7 @@ To test:
 ### 7. The way down and the ending
 About 70 new screens, plus the Heir's versions of the west regions.
 
-Started in 0.7.0, before the rest of milestone 6. Not tried in the game yet.
+Started in 0.7.0, before the rest of milestone 6. The first version was played in sessions 2 and 3, and passed. The longer way down and the last room are newer, and only scripts have been through them.
 
 - [x] The Heir starts at the top of the tower
 - [x] The Heir's karma gate values, for the gates that exist
@@ -490,7 +492,7 @@ To test. `downstream_key` in Dev Console lists the right symbols, counting from 
 ### 8. The Sluiceworks
 About 65 new screens.
 
-Started in 0.8.0, before the rest of milestones 6 and 7. Not tried in the game yet.
+Started in 0.8.0, before the rest of milestones 6 and 7. The sluice and the first 7 rooms were played in sessions 3 to 5, and passed. The other rooms have only been tried by scripts.
 
 - [x] The great sluice, which floods or drains the low regions for the Heir
 - [x] The first 7 rooms and 2 shelters, with a gate from the Gutterlands
@@ -542,7 +544,7 @@ To test. `downstream_sluice open` or `shut` in Dev Console sets it for either ca
 ### 9. The east side
 About 155 new screens.
 
-Started in 0.9.0, before the rest of milestones 6, 7 and 8. Not tried in the game yet.
+Started in 0.9.0, before the rest of milestones 6, 7 and 8. The choice of tower and the first rooms were played in sessions 4 and 5, and passed. The rest has only been tried by scripts.
 
 - [x] The Forebear can choose either tower
 - [x] The Heir starts in the tower the Forebear climbed
@@ -552,6 +554,7 @@ Started in 0.9.0, before the rest of milestones 6, 7 and 8. Not tried in the gam
 - [x] The gate from the East Wall to the Cable Canopy, along the cable that caught the ring, `DEWL_C06`
 - [x] The Cable Canopy, linking the two walls: 22 rooms and 3 shelters, 57 screens in all. Built on December 24, 2026, not played yet
 - [x] The linewalker, the creature planned for the Canopy. Built on December 25, 2026, not played yet
+- [x] Live coils drawn with the game's own coil pieces, with hubs at their ends and machinery behind, in `DEWL_C03`, `C04`, `C05` and `E03` and `DSPR_E03` and `E06`, and the Heir's `DEWL_C03`, `C05` and `DSPR_E06`. Built on December 26, 2026, and photographed in the real game by a script, not played yet
 
 **The Cable Canopy,** `DCAN`, is what is left of the cables strung between the two iterators. It has four gates: the Gutterlands and the Middens below, and one wall at each end. Above the moorings nothing has a floor.
 
@@ -621,14 +624,14 @@ To test. `downstream_forebear finished east` in Dev Console is the quick way to 
 ### 10. The two futures
 Few new rooms. This makes the choice of tower matter.
 
-Started in 0.10.0, for the regions that exist so far. Not tried in the game yet.
+Started in 0.10.0. The weather, the failed gates that existed then and the scavengers were played in sessions 2 to 6, and passed. The fallen rooms, the third failed gate and Still Water have only been tried by scripts.
 
 - [x] The west future's weather: creeping cold in the west and lighter rain everywhere else
 - [x] The leaning wreck. Still Water stands far off behind the East Wall and the tops of the spires: whole for the Forebear, leaning for the west Heir, fallen for the east one. `src/Looks/StillWater.cs` puts her there, and `tools/still_water.py` draws her
 - [x] The east future: deep cold in the west, short days and violent rain in the east, and the fallen wall across the Middens
 - [x] Three failed gates
 - [x] The scavenger town or ruin, and the first lizard changes
-- [ ] The same for the rest of each region as it is built
+- [ ] The same for the rest of each region as it is built. The Middens, both walls, the Cable Canopy and the Twin Spires have fallen rooms now. The Gutterlands, the Sluiceworks and the Rootdeep keep the Forebear's shapes for both Heirs, and nobody has decided whether they should
 
 What decides what:
 
@@ -684,7 +687,7 @@ To test. `downstream_future` in Dev Console shows the weather, the failed gates 
 **Pass:** the Heir can reach the Rootdeep with every mix of tower and sluice, and both futures feel about as hard as Survivor.
 
 ### 11. Remaining gear and new creatures
-Each of these can be built and tested alone. Started in 0.11.0, before the rest of milestones 6 to 10. Both new things were tried in the real game by a script (`tools/playtest`), but nobody has played them yet.
+Each of these can be built and tested alone. Started in 0.11.0, before the rest of milestones 6 to 10. The resin and the rimecoat were played in sessions 2 and 3, and passed. The drift cell, the sailback and the linewalker have only been tried in the real game by a script (`tools/playtest`).
 
 - [x] Cling resin
 - [x] Drift cell
@@ -717,12 +720,15 @@ To test:
 **Pass:** testers use or notice each one without being told what it does. Drop any that don't earn their place.
 
 ### 12. Art, sound and story
-Started in 0.12.0 with sound, for the regions that exist so far. A script checked in the real game that it loads and plays, but nobody has listened to it in play yet.
+Started in 0.12.0 with sound. The background sounds and danger music were heard in sessions 2 to 5, and passed. Later regions' sounds have only been checked by a script.
 
 - [x] Background sounds and danger music for the first six regions, in both eras. The rules are in `tools/RoomBuilder/Sounds.cs`
 - [ ] Final art and palettes for each region, in both eras
 - [x] Songs that play on reaching a new region, all the game's own. They are listed in `src/Screens/ArrivalSongs.cs`. The user said on December 26 that the songs are good
-- [x] Opening, tower and ending scenes, built on December 26, 2026
+- [x] Opening, tower and ending scenes, built on December 26, 2026. A script watched each one in the real game, and you approved the pictures and the songs
+- [x] The credits after the Heir's ending open on "Rain World Downstream". Built on December 26, 2026, and seen in the real game by a script
+- [x] A picture and a description for the Workshop page, and a README for GitHub, on December 26, 2026
+- [x] The zoomable map online, at meloons.xyz/downstream, since December 26, 2026
 
 **The pictures for the scenes,** 19 in all, are painted with code at the user's request, straight into layers. `lamp.py`, `ending.py`, `forebear.py` and `heir.py` in `tools/story_art` have one scene each. `cats.py` has the two slugcats, and the tools they share are in `brush.py` and `places.py`. They were painted again on December 26, 2026, in the style of the game's own intro and ending. The user can replace any of them with one of their own. `scene.py` turns them into slideshows for SlugBase, in `mod/slugbase/slideshows`. For every one:
 
@@ -767,7 +773,7 @@ All four are built, spare pictures included. A scene still works without the one
 5. **The lamp.** The top of the tower again, with nobody there and the scrap of scarf still on the post. The lamp is lit.
 
 - [x] Campaign menu art for both slugcats, supplied by the user on December 25, 2026, and the Heir ascended after his ending
-- [ ] Final balance pass, then the first public release, on the Steam Workshop. Nothing is uploaded before every milestone is done
+- [ ] Final balance pass, then the first public release, on the Steam Workshop. On December 26, 2026 you got the mod ready for an earlier upload, with its new id and author. The game makes a first upload unlisted, so only people with the link can see it
 
 Each kind of place has a voice that stays the same for the Heir, and a second sound over it that shows the future: winter hum and near silence in the west, howling wind and far thunder in the east. Danger music is borrowed from the game: Garbage Wastes for the Gutterlands, Farm Arrays for the Middens, Industrial Complex for the Sluiceworks, Five Pebbles for the Rootdeep, Sky Islands for the West Wall, Chimney Canopy for the East Wall and Outskirts for the Cable Canopy.
 
@@ -823,7 +829,7 @@ Use a different, empty save slot. Start a new Forebear, avoid commands that chan
 Same slot, with Downpour or The Watcher on. Write down the lamp's five symbols as it flashes. After the Middens, detour to the Gutterlands, then go back for the Rootdeep.
 
 - [x] **24.** Light the west lamp. The Heir is unlocked and starts in the tower *(M5)*
-- [x] **25.** It is the west tower, `DWWL_T01` *(M9)*
+- [x] **25.** It is the west tower, `DWWL_T01`, a stand-in that `DSPR_T01` has since replaced *(M9)*
 - [x] **26.** The lamp repeats five symbols, and the painting in the tower shows the same five *(M7)*
 - [x] **27.** Check his starting karma, then get through his first gate without commands. It asks for 3, and the spire gate that should cost 1 isn't built yet. He can get there without starving on the wall *(extra)*
 - [x] **28.** The Forebear's rope is a leafy vine in the same place *(M4)*
@@ -1043,6 +1049,23 @@ Added on December 25, 2026. As the Forebear, look in the corner past the way out
 - [ ] **186.** Climb `DWWL_E01` or a spire with one. It saves a rope or two, but doesn't replace them *(M9, M11)*
 - [ ] **187.** `exceptionLog.txt` has no errors from Downstream *(extra)*
 
+### Session 18: Coils, scenes and repairs
+Added on December 26, 2026, for what the other sessions don't cover. Any slot will do. `downstream_forebear finished east` is the quick way to an east Heir.
+
+- [ ] **188.** In `DEWL_C03`, `C04`, `C05` and `E03`, and `DSPR_E03` and `E06`, it is clear that the ribbed part of a coil kills and the hub at its end doesn't. The jumps past them are fair, and none is easier than the rest of the way inside *(M9)*
+- [ ] **189.** As the east Heir, the fallen `DEWL_C03`, `DEWL_C05` and `DSPR_E06` can be crossed both ways *(M9, M10)*
+- [ ] **190.** Each slugcat's opening plays through and ends in the right room *(M12)*
+- [ ] **191.** The Heir's ending goes from the white to its pictures, then to credits that open on "Rain World Downstream". Afterwards the campaign menu shows him ascended *(M7, M12)*
+- [ ] **192.** Continue the Forebear after he has lit a lamp. He wakes in his last shelter, and nothing about his save is odd *(M5, M12)*
+- [ ] **193.** With Downpour and The Watcher both off, finish the Heir. The credits lead back to the menu, not to an empty screen *(M7)*
+- [ ] **194.** Start a Forebear, note `downstream_key`, and die before he first sleeps. The key is still the same *(M7)*
+- [ ] **195.** Kill the lizards of a den where something new lives in the Heir's time, such as a rimecoat. It is still there for the Heir *(M10)*
+- [ ] **196.** The Heir's in-game map shows what the gates cost him, and nothing on a broken one *(M7, M10)*
+- [ ] **197.** The rimecoat can be heard, and stays out past the end of a cycle *(M11)*
+- [ ] **198.** The Leviathan in `DSLU_G04` is seen before it is met, and the way across is out of its reach *(M8)*
+- [ ] **199.** Still Water stands far off behind the East Wall and the tops of the spires: whole for the Forebear, leaning for the west Heir and fallen for the east one *(M10)*
+- [ ] **200.** `exceptionLog.txt` has no errors from Downstream *(extra)*
+
 ## Project layout
 
 ```text
@@ -1057,26 +1080,29 @@ rw-mod/
     Eras/                   timelines and what the Heir finds
     Debug/                  Dev Console commands
     Forebear/               the rope scarf
-    Looks/                  the dark tail they share
+    Looks/                  the dark tail they share, and Still Water far off
     Heir/                   speed, fur and its colour
-    CampaignMenu/           the mark and the glow in the campaign menu
-    Gate/                   key, deep gate and the Heir's gate karma
+    CampaignMenu/           the mark and the glow, and the Heir ascended
+    Gate/                   key, deep gate, the ending and the Heir's gate karma
+    Gear/                   ropes, sails, updrafts, resin and drift cells
     Sluice/                 the great sluice and the water it changes
     Towers/                 the lamps, and where the Heir starts
-    Screens/                when the camera moves to the next screen
+    Screens/                camera changes, the empty timer, arrival songs and the credits title
+    Story/                  the painted scenes
     Futures/                the Heir's weather, failed gates and the scavengers' fate
-    Items/
-    Creatures/
+    Creatures/              rimecoat, linewalker, sailback and Miros tunnels
   mod/                      copied into the game's mods folder
     modinfo.json            id: melons.downstream
     slugbase/               forebear.json, heir.json
       timelines/            forebear, heirwest, heireast
       scenes/
+      slideshows/           the story scenes
+    scenes/                 their pictures, in layers
     world/                  one folder per region, plus gates
     plugins/                the built code
 ```
 
-Only the parts milestones 1 to 3 need exist so far. To build and copy the mod into the game, close Rain World and run this in the project folder:
+`HANDOFF.md` describes the tools. To build and copy the mod into the game, close Rain World and run this in the project folder:
 
 ```powershell
 dotnet build src/Downstream.csproj -t:Install
