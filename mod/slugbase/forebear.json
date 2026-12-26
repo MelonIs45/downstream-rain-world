@@ -9,6 +9,7 @@
 		"throw_skill": 1,
 		"world_state": "DownstreamForebear",
 		"start_room": "DGUT_A01",
+		"intro_slideshow": "Downstream_Opening_Forebear",
 		"select_menu_scene": "Downstream_Slugcat_Forebear"
 	}
 }

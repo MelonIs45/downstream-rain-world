@@ -3,7 +3,7 @@
 	"name": "Downstream",
 	"version": "0.12.0",
 	"authors": "Ryan",
-	"description": "Climb out of a world as one slugcat, then come back down through it centuries later as another. Early development build.",
+	"description": "Climb out of a drowned world as one slugcat. Centuries later, come back down through it as another.<LINE><LINE>THE FOREBEAR is swept from his home by a flood, and the only way left is up. Climb to the top of the west tower or the east one and light the lamp.<LINE><LINE>THE HEIR wakes above the clouds, long after. He is slow when hungry and fast when well fed, and he has to go all the way down. You unlock him by finishing the Forebear's story.<LINE><LINE>What the Forebear leaves behind is still there for the Heir: his spears, rusted into the walls, his ropes, and the things he stored in shelters. The tower he climbed, the lizards he killed and how he treated the scavengers change the Heir's world too.<LINE><LINE>- Two campaigns with painted openings and endings<LINE>- Eight connected regions with more than 200 rooms, many of them fallen further by the Heir's time<LINE>- Two towers to choose between, each leading to a different future<LINE>- New climbing gear: ropes, sails, cling resin and drift cells<LINE>- New creatures, some of them friendly<LINE><LINE>Needs SlugBase. Downpour and The Watcher are optional, but the Heir's cold weather and one creature need either of them.<LINE><LINE>This is an early version, and the balance and region art are still being worked on. Start a new save in a free slot if you can.",
 	"requirements": [ "slime-cubed.slugbase" ],
 	"requirements_names": [ "SlugBase" ],
 	"tags": [ "Campaigns", "Custom Slugcat" ],

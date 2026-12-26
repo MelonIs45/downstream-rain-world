@@ -44,8 +44,16 @@ internal static class HeirFur
 
     private static void PlayerGraphics_Update(On.PlayerGraphics.orig_Update orig, PlayerGraphics self)
     {
-        orig(self);
-        if (!HeirSpeed.IsHeir(self.player)) return;
+        if (!HeirSpeed.IsHeir(self.player))
+        {
+            orig(self);
+            return;
+        }
+
+        // His glow takes its colour from in here.
+        asking = self.player;
+        try { orig(self); }
+        finally { asking = null; }
 
         float current = ShownFullness(self.player);
         fading.GetOrCreateValue(self.player).Fullness =

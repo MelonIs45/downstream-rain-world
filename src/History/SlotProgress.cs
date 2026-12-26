@@ -22,6 +22,7 @@ internal static class SlotProgress
     public static bool SetForebearFinished(RainWorld rainWorld, bool finished)
     {
         rainWorld.progression.miscProgressionData.GetSlugBaseData().Set(ForebearFinishedKey, finished);
-        return rainWorld.progression.SaveProgression(saveMaps: false, saveMiscProg: true);
+        // With the maps, as when he dies. Without them the game forgets the shelters he found this cycle.
+        return rainWorld.progression.SaveProgression(saveMaps: true, saveMiscProg: true);
     }
 }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Downstream.Gate;
 using Downstream.History;
+using Downstream.Story;
 using RWCustom;
 using UnityEngine;
 
@@ -130,7 +131,7 @@ internal sealed class Beacon : UpdatableAndDeletable, IDrawable
         HeirUnlock.OpenOnHeir = true;
         RainWorldGame.BeatGameMode(game, true);
         game.manager.musicPlayer?.FadeOutAllSongs(100f);
-        game.manager.RequestMainProcessSwitch(LampScene.Next(game.manager, TowerRooms.At(room.abstractRoom.name)), FadeSeconds);
+        game.manager.RequestMainProcessSwitch(StoryScenes.Next(game.manager, "Lamp_" + TowerRooms.At(room.abstractRoom.name), ProcessManager.ProcessID.SlugcatSelect), FadeSeconds);
     }
 
     private void Light()

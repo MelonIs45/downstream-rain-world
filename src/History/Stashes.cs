@@ -72,9 +72,9 @@ internal static class StashKeeper
             AbstractRoom room = world.GetAbstractRoom(world.firstRoomIndex + i);
             if (!room.shelter) continue;
 
-            // Spears in walls have a record of their own.
+            // Spears he left in walls have a record of their own.
             history.SetStash(room.name, room.entities.OfType<AbstractPhysicalObject>()
-                .Where(item => Lasts(item) && item is not AbstractSpear { stuckInWall: true })
+                .Where(item => Lasts(item) && !(item is AbstractSpear { stuckInWall: true } && history.HasSpear(room.name, item.pos.x, item.pos.y)))
                 .Select(item => item.ToString()));
         }
     }
@@ -104,6 +104,8 @@ internal static class StashKeeper
             if (!self.IsPositionInsideBoundries(tile) || self.GetTile(tile).Solid) tile = OpenTile(self);
             item.pos = new WorldCoordinate(self.abstractRoom.index, tile.x, tile.y, -1);
             item.ID = game.GetNewID();
+            // One a scavenger stuck in the wall has worked loose by now.
+            if (item is AbstractSpear spear) spear.stuckInWallCycles = 0;
             self.abstractRoom.AddEntity(item);
         }
         Plugin.Log.LogInfo($"The Heir found a stash of {stash.Items.Count} in {name}");

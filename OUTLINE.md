@@ -495,7 +495,7 @@ Started in 0.8.0, before the rest of milestones 6 and 7. Not tried in the game y
 - [x] The great sluice, which floods or drains the low regions for the Heir
 - [x] The first 7 rooms and 2 shelters, with a gate from the Gutterlands
 - [x] The rest of the region: 31 rooms, 2 of them shelters, with the way to the Rootdeep. Built on December 24, 2026, not played yet
-- [ ] The Leviathan in the deepest pool, or its skeleton if the pool is dry
+- [x] The Leviathan in the deepest pool, `G04`, for every era. The pool only drops 14 tiles when the sluice is shut off and is never dry, so there is no skeleton. It comes in from the open sea past the tower, where the pool has no bottom, and nobody has to swim there
 
 How the sluice works:
 
@@ -624,7 +624,7 @@ Few new rooms. This makes the choice of tower matter.
 Started in 0.10.0, for the regions that exist so far. Not tried in the game yet.
 
 - [x] The west future's weather: creeping cold in the west and lighter rain everywhere else
-- [ ] The leaning wreck, which needs Still Water in the background of the real West Wall
+- [x] The leaning wreck. Still Water stands far off behind the East Wall and the tops of the spires: whole for the Forebear, leaning for the west Heir, fallen for the east one. `src/Looks/StillWater.cs` puts her there, and `tools/still_water.py` draws her
 - [x] The east future: deep cold in the west, short days and violent rain in the east, and the fallen wall across the Middens
 - [x] Three failed gates
 - [x] The scavenger town or ruin, and the first lizard changes
@@ -720,23 +720,24 @@ To test:
 Started in 0.12.0 with sound, for the regions that exist so far. A script checked in the real game that it loads and plays, but nobody has listened to it in play yet.
 
 - [x] Background sounds and danger music for the first six regions, in both eras. The rules are in `tools/RoomBuilder/Sounds.cs`
-- [ ] Final art and palettes for each region, in both eras, and sound for the last one
-- [ ] Songs that play on reaching a new region
-- [ ] Opening, tower and ending scenes
+- [ ] Final art and palettes for each region, in both eras
+- [x] Songs that play on reaching a new region, all the game's own. They are listed in `src/Screens/ArrivalSongs.cs`, and nobody has listened to them in play yet
+- [x] Opening, tower and ending scenes, built on December 26, 2026
 
-**The pictures for the scenes,** 19 in all, are painted with code at the user's request, straight into layers. `tools/story_art/lamp.py` has the tower scene, and the tools it shares are in `paint.py`. The user can replace any of them with one of their own. `scene.py` turns them into slideshows for SlugBase, in `mod/slugbase/slideshows`. For every one:
+**The pictures for the scenes,** 19 in all, are painted with code at the user's request, straight into layers. `lamp.py`, `ending.py`, `forebear.py` and `heir.py` in `tools/story_art` have one scene each. `cats.py` has the two slugcats, and the tools they share are in `brush.py` and `places.py`. They were painted again on December 26, 2026, in the style of the game's own intro and ending. The user can replace any of them with one of their own. `scene.py` turns them into slideshows for SlugBase, in `mod/slugbase/slideshows`. For every one:
 
 - 16:9, at least 1366 x 768, with no text.
 - The character, the foreground and the background clearly apart, so it can be cut into layers.
-- The user's two menu pictures show how both slugcats look, and are the ones to match. The Forebear is slate blue, with a scarf of pale old rope, dark hands and a tail that darkens to the tip. The Heir is orange, with longer fur that fades to black at the tail.
+- The user's two menu pictures show how both slugcats look, and are the ones to match, **proportions included**. The measurements are at the top of `cats.py`. The user asked for thick arms that don't reach too far, and for tails shorter than in the menu art. The Forebear is slate blue, with a scarf of pale old rope, dark hands and a tail that darkens to the tip. The Heir is orange, with longer fur that fades to black at the tail.
+- A different expression for the slugcats in every picture, at the user's request.
 - **Never draw the key's symbols so they can be read.** They are different in every history. Leave five plain round patches instead.
 - Nothing that is only true of one tower, such as which of the two iterators has fallen. One set does for both endings.
 
-Order to make them in: the tower, the Heir's ending, the Forebear's opening, the Heir's opening. A scene still works without the ones marked *spare*.
+All four are built, spare pictures included. A scene still works without the ones marked *spare*.
 
 **The Forebear's opening,** when his campaign starts:
 
-1. **Home.** Green water gardens under an open sky, with great stone bowls spilling into each other. He sits in the mouth of his burrow. He has no scarf yet.
+1. **Home.** Green water gardens under an open sky, with great stone bowls spilling into each other. He sits outside the round front door of his burrow. He has no scarf yet.
 2. **The flood.** Dark, in heavy rain. Brown water comes down over the terraces, and he clings to a fraying rope.
 3. **Under.** *Spare.* Blue-black water. He tumbles through it, small, among broken things, with the rope still in his hand and pale light far above.
 4. **The heaps.** Grey morning. He lies on a hill of rubbish below the pipe that threw him out, with the rope wound round his neck. That is where the scarf comes from.
@@ -748,14 +749,14 @@ Order to make them in: the tower, the Heir's ending, the Forebear's opening, the
 2. **The light.** Close. The lamp has just caught, and warm light falls on his face.
 3. **The answer.** Very wide. The lamp shines on one side, and far off across the clouds a second light answers from the other tower. It is mirrored for the east.
 4. **Rest.** *Spare.* He lies curled up under the lit lamp, with the loose end of his scarf in the wind and a coil of rope and a spear beside him.
-5. **Centuries later.** The same view as the fourth. The lamp is out, there is frost on everything, and only a piece of his scarf is left on the post. The Heir stands there, small and orange, looking down.
+5. **Centuries later.** The same view as the fourth. The lamp is out, there is frost on everything, and only a piece of his scarf is left on the post. The Heir stands there, small and orange, looking up at it.
 
-**The Heir's opening,** when his campaign starts:
+**The Heir's opening,** when his campaign starts. The user wants the old painting on the wall in the second picture kept to the same design, flakes and all:
 
 1. **The quarters.** A small room high in the tower, with two lanterns and rows of bunks. All of them are empty but his, and there is frost on the window. He is curled up asleep, his fur a dull rust, because he is hungry.
 2. **The painting.** He holds a lantern up to a wall. On it, in old paint, is a slate blue slugcat in a scarf, climbing, with five round patches beside him too dark to make out.
 3. **The edge.** *Spare.* He stands at the end of a broken beam in the wind, with nothing but cloud below him.
-4. **Down.** He slides down a long pole into pink cloud, going out of the picture at the bottom.
+4. **Down.** He slides down a long pole into pink cloud, with his arms round it, going out of the picture at the bottom.
 
 **The Heir's ending,** after the two meet in `DROT_E01`, between the white and the credits:
 

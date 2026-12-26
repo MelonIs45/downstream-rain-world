@@ -9,13 +9,13 @@ namespace Downstream.Forebear;
 /// <summary>Dresses the Forebear in a scarf of old rope with a loose end that swings, and darkens the hands.</summary>
 internal static class ForebearScarf
 {
-    private static readonly Color Cord = new(0.87f, 0.80f, 0.63f);
-    private static readonly Color CordShade = new(0.60f, 0.51f, 0.38f);
+    internal static readonly Color Cord = new(0.87f, 0.80f, 0.63f);
+    internal static readonly Color CordShade = new(0.60f, 0.51f, 0.38f);
 
     /// <summary>How far down from the chest it is tied. The head covers anything higher.</summary>
-    private const float NeckDrop = 6f;
-    private const int EndPoints = 7;
-    private const float EndLink = 3.6f;
+    internal const float NeckDrop = 6f;
+    internal const int EndPoints = 7;
+    internal const float EndLink = 3.6f;
 
     // Where the game keeps each part of a slugcat among its sprites.
     private const int Body = 0, Hips = 1, Head = 3, LeftArm = 5, RightHand = 8;
@@ -99,9 +99,9 @@ internal static class ForebearScarf
         }
     }
 
-    private static Vector2 Knot(Vector2 chest, Vector2 up, float side) => chest - up * NeckDrop - Across(up) * 5.5f * side;
+    internal static Vector2 Knot(Vector2 chest, Vector2 up, float side) => chest - up * NeckDrop - Across(up) * 5.5f * side;
 
-    private static Vector2 Across(Vector2 up) => new(up.y, -up.x);
+    internal static Vector2 Across(Vector2 up) => new(up.y, -up.x);
 
     private static void PlayerGraphics_DrawSprites(On.PlayerGraphics.orig_DrawSprites orig, PlayerGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
     {
@@ -156,13 +156,18 @@ internal static class ForebearScarf
         FSprite strand = dress.Strands[dress.Used++];
         DarkTail.Attach(strand, sLeaser.sprites[Hips]);
         strand.MoveBehindOtherNode(sLeaser.sprites[behind]);
+        Stretch(strand, from, to, width, color);
+        strand.alpha = sLeaser.sprites[Body].alpha;
+        strand.isVisible = true;
+    }
+
+    internal static void Stretch(FSprite strand, Vector2 from, Vector2 to, float width, Color color)
+    {
         strand.SetPosition((from + to) / 2f);
         strand.scaleX = width;
         strand.scaleY = Vector2.Distance(from, to) + 0.6f;
         strand.rotation = Custom.AimFromOneVectorToAnother(from, to);
         strand.color = color;
-        strand.alpha = sLeaser.sprites[Body].alpha;
-        strand.isVisible = true;
     }
 
     // Both when the slugcat is gone from the camera and when it changes layers. Drawing it again puts everything back.

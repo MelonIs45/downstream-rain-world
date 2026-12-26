@@ -22,6 +22,7 @@ internal static class Rimecoat
         Type = new CreatureTemplate.Type("DownstreamRimecoat", true);
         On.StaticWorld.InitCustomTemplates += StaticWorld_InitCustomTemplates;
         On.StaticWorld.InitStaticWorld += StaticWorld_InitStaticWorld;
+        On.AbstractCreature.setCustomFlags += AbstractCreature_setCustomFlags;
         On.LizardGraphics.ApplyPalette += LizardGraphics_ApplyPalette;
         On.LizardVoice.GetMyVoiceTrigger += LizardVoice_GetMyVoiceTrigger;
         On.CreatureSymbol.SpriteNameOfCreature += CreatureSymbol_SpriteNameOfCreature;
@@ -30,6 +31,13 @@ internal static class Rimecoat
     }
 
     public static bool Is(Creature? creature) => creature is Lizard && creature.Template.type == Type;
+
+    // The game lets its blizzard creatures stay out past the end of the cycle only in Saint's own world. This one lives where nothing but the cold comes then.
+    private static void AbstractCreature_setCustomFlags(On.AbstractCreature.orig_setCustomFlags orig, AbstractCreature self)
+    {
+        orig(self);
+        if (self.creatureTemplate.type == Type) self.ignoreCycle = true;
+    }
 
     // The game leaves this empty for new creatures, after it has made its own.
     private static void StaticWorld_InitCustomTemplates(On.StaticWorld.orig_InitCustomTemplates orig)

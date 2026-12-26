@@ -1,5 +1,6 @@
 # Background sounds and danger music: every file is one the game has, each place keeps its voice in both eras, and the futures sound different.
 . "$PSScriptRoot\common.ps1"
+foreach($n in "RainWorld_Data\Managed\UnityEngine.CoreModule.dll","BepInEx\utils\PUBLIC-Assembly-CSharp.dll"){ [void][Reflection.Assembly]::LoadFrom("$g\$n") }
 $script:bad=0; function ok($n,$c){ if($c){"ok   $n"}else{$script:bad++;"FAIL $n"} }
 $assets="$g\RainWorld_Data\StreamingAssets"; $world=(Resolve-Path "$PSScriptRoot/../../mod/world").Path
 $have=@{}; Get-ChildItem "$assets\loadedsoundeffects\ambient" -Filter *.ogg | ForEach-Object { $have[$_.Name]=1 }
@@ -22,4 +23,7 @@ ok 'thunder is only in the east, and winter only in the west' (($seen['-downstre
 $banks=@{}; foreach($r in Get-ChildItem "$world/d*/properties.txt"){ $b=[regex]::Match([IO.File]::ReadAllText($r.FullName),'proceduralMusicBank: (\w+)').Groups[1].Value; $banks[$r.Directory.Name]=$b }
 $silent=@($banks.Keys | Where-Object { -not $banks[$_] -or -not (Test-Path "$assets\music\procedural\$($banks[$_]).txt") })
 ok "every region has danger music of its own ($(($banks.Keys | Sort-Object | ForEach-Object { "$_ $($banks[$_])" }) -join ', '))" ($banks.Count -ge 6 -and -not $silent -and @($banks.Values | Sort-Object -Unique).Count -eq $banks.Count)
+$a=[Reflection.Assembly]::LoadFrom($dll); $songs=[Collections.IDictionary]$a.GetType('Downstream.Screens.ArrivalSongs').GetField('Songs').GetValue($null); $names=@($songs.Values | ForEach-Object { $_.Item1 })
+$lost=@($names | Where-Object { -not (Test-Path "$assets\music\songs\$_.mp3") }); $mute=@($banks.Keys | Where-Object { @($songs.Keys) -notcontains $_ })
+ok "every region has an arrival song of its own that the game has$(if($lost -or $mute){': not '+(($lost+$mute) -join ', ')})" (-not $lost -and -not $mute -and @($names | Sort-Object -Unique).Count -eq $songs.Count)
 "failures: $bad"

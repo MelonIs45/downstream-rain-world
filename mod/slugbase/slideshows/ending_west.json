@@ -1,0 +1,591 @@
+{
+	"id": "Downstream_Ending_West",
+	"slideshow_folder": "scenes/story - ending",
+	"next_process": "Credits",
+	"scenes": [
+		{
+			"name": "Downstream_Ending_West_1",
+			"fade_in_start": 0.4,
+			"fade_in_end": 1.6,
+			"fade_out_start": 8.4,
+			"camera_path": [
+				[
+					0,
+					100
+				],
+				[
+					0,
+					-90
+				]
+			],
+			"images": [
+				{
+					"name": "found - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "found - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 6,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - patches",
+					"pos": [
+						629,
+						292
+					],
+					"depth": 5.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - patchglow",
+					"pos": [
+						412,
+						75
+					],
+					"depth": 5.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - sides",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - floor",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - old",
+					"pos": [
+						355,
+						67
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - young",
+					"pos": [
+						666,
+						67
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - glow",
+					"pos": [
+						108,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - shade",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - front",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.25,
+					"shader": "Basic"
+				},
+				{
+					"name": "found - motes",
+					"pos": [
+						10,
+						-13
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Ending_West_2",
+			"fade_in_start": 10.1,
+			"fade_in_end": 11.3,
+			"fade_out_start": 18.1,
+			"camera_path": [
+				[
+					-110,
+					-20
+				],
+				[
+					110,
+					30
+				]
+			],
+			"images": [
+				{
+					"name": "scarf - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "scarf - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 5,
+					"shader": "Basic"
+				},
+				{
+					"name": "scarf - far",
+					"pos": [
+						-54,
+						-24
+					],
+					"depth": 7,
+					"shader": "Basic"
+				},
+				{
+					"name": "scarf - young",
+					"pos": [
+						660,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "scarf - old",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "scarf - glow",
+					"pos": [
+						-30,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "scarf - shade",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4,
+					"shader": "Basic"
+				},
+				{
+					"name": "scarf - motes",
+					"pos": [
+						-57,
+						-36
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Ending_West_3",
+			"fade_in_start": 19.8,
+			"fade_in_end": 21.0,
+			"fade_out_start": 28.8,
+			"camera_path": [
+				[
+					-60,
+					110
+				],
+				[
+					60,
+					-110
+				]
+			],
+			"images": [
+				{
+					"name": "the way - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "the way - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - cloud0",
+					"pos": [
+						-64,
+						422
+					],
+					"depth": 6.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - walls far",
+					"pos": [
+						-49,
+						206
+					],
+					"depth": 5.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - walls",
+					"pos": [
+						-64,
+						204
+					],
+					"depth": 4.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - cloud1",
+					"pos": [
+						-64,
+						375
+					],
+					"depth": 4.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - caves",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - earth",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - way",
+					"pos": [
+						206,
+						30
+					],
+					"depth": 4.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - wayglow",
+					"pos": [
+						185,
+						-36
+					],
+					"depth": 4.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - shade",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4,
+					"shader": "Basic"
+				},
+				{
+					"name": "the way - motes",
+					"pos": [
+						-64,
+						-29
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Ending_West_4",
+			"fade_in_start": 30.5,
+			"fade_in_end": 31.7,
+			"fade_out_start": 38.5,
+			"camera_path": [
+				[
+					0,
+					-90
+				],
+				[
+					0,
+					100
+				]
+			],
+			"images": [
+				{
+					"name": "letting go - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "letting go - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "letting go - beams",
+					"pos": [
+						117,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "letting go - floor",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "letting go - rising",
+					"pos": [
+						121,
+						178
+					],
+					"depth": 3,
+					"shader": "Basic"
+				},
+				{
+					"name": "letting go - old sparks",
+					"pos": [
+						131,
+						19
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "letting go - young sparks",
+					"pos": [
+						678,
+						-3
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "letting go - glow",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "letting go - shade",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4,
+					"shader": "Basic"
+				},
+				{
+					"name": "letting go - motes",
+					"pos": [
+						-41,
+						-30
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Ending_West_5",
+			"fade_in_start": 40.2,
+			"fade_in_end": 41.4,
+			"fade_out_start": 50.2,
+			"camera_path": [
+				[
+					150,
+					-70
+				],
+				[
+					-150,
+					80
+				]
+			],
+			"images": [
+				{
+					"name": "the lamp - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "the lamp - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - stars",
+					"pos": [
+						-64,
+						377
+					],
+					"depth": 8.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - far",
+					"pos": [
+						203,
+						-36
+					],
+					"depth": 7,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - cloud0",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 5.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - cloud1",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3.8,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - cloud2",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.9,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - ledge",
+					"pos": [
+						158,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - glowback",
+					"pos": [
+						390,
+						-36
+					],
+					"depth": 4.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - lamp",
+					"pos": [
+						738,
+						113
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - glow",
+					"pos": [
+						506,
+						74
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - front",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.25,
+					"shader": "Basic"
+				},
+				{
+					"name": "the lamp - motes",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		}
+	],
+	"music": {
+		"name": "RW_Outro_Theme",
+		"fadein": 2
+	}
+}

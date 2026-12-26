@@ -23,7 +23,7 @@ internal static class SpearRecorder
 
         orig(self, newMode);
 
-        // The game sets setRotation only when the spear forms a pole. Explosive spears never do.
+        // Without a rotation it forms no pole, and explosive spears never do. Throwing sets it too, so the tile is what says it stuck.
         if (!thrownIntoWall || self is ExplosiveSpear || !self.setRotation.HasValue || !self.stuckInWall.HasValue) return;
 
         var tile = self.room.GetTilePosition(self.stuckInWall.Value);

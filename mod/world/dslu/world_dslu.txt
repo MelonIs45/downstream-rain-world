@@ -80,6 +80,7 @@ CREATURES
 (DownstreamForebear)DSLU_H04 : 2-Leech-6
 (DownstreamForebear)DSLU_H05 : 3-Black-2
 (DownstreamForebear)DSLU_H06 : 2-Spider-6
+(DownstreamForebear)OFFSCREEN : 0-Leviathan
 (DownstreamHeirWest)DSLU_A01 : 3-White
 (DownstreamHeirWest)DSLU_A03 : 4-Blue
 (DownstreamHeirWest)DSLU_C01 : 3-Snail
@@ -143,6 +144,7 @@ CREATURES
 (DownstreamHeirEast)DSLU_H04 : 2-Leech-8
 (DownstreamHeirEast)DSLU_H05 : 3-Black-2
 (DownstreamHeirEast)DSLU_H06 : 2-Spider-8
+(DownstreamHeirEast)OFFSCREEN : 0-Leviathan
 END CREATURES
 
 BAT MIGRATION BLOCKAGES

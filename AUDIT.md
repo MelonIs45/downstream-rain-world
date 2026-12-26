@@ -2,7 +2,7 @@
 
 Version 0.12.0 of Downstream, checked against Rain World 1.11.8, SlugBase 2.9.3 and the installed Dev Console. Written 24 December 2026.
 
-**How it was done:** by reading our code beside the decompiled source, and by decoding the room files installed on this PC. Nothing was run in the game, and no code was changed. **All seven findings were fixed later the same day,** and say so. Findings 1 and 2 were checked in the real game, and 3 to 7 have only been built and checked against the source. The line numbers for the files they touched are from before that. "Correct" means the source agrees with us, not that it was seen working.
+**How it was done:** by reading our code beside the decompiled source, and by decoding the room files installed on this PC. Nothing was run in the game, and no code was changed. **All seven findings were fixed later the same day,** and say so. Findings 1 and 2 were checked in the real game, and 3 to 7 have only been built and checked against the source. **On 26 December 2026 the smaller mistakes in the tables were fixed too,** apart from four that say why not. The Heir's glow now takes the colour of whoever is glowing, which matters in co-op only. The tests outside the game cover the history ones. Nobody has watched a rimecoat stay out past the end of a cycle yet. The line numbers for the files they touched are from before that. "Correct" means the source agrees with us, not that it was seen working.
 
 **Verdicts**
 
@@ -99,30 +99,30 @@ This probably makes our regions feel emptier and easier than they were designed 
 | Where | What we assume | What the game does | Verdict |
 |---|---|---|---|
 | `src/Eras/Era.cs:18` `SaveState.LoadGame` | It runs for new and existing saves | It does, for both (`PlayerProgression.cs:2965`, `:2974`, `:3000`) | **Correct** |
-| `src/Eras/Era.cs:28`, `:34` timeline | Setting it here picks the version of the world | True in play (`RainWorldGame.cs:537`, `OverWorld.cs:65`). Menus and maps outside a save always treat the Heir as the west one (`HUD/Map.cs:2435`, `FastTravelScreen.cs:318`), but none of our files there differ | **Correct** in play. **Wrong** in menus, no effect today |
+| `src/Eras/Era.cs:28`, `:34` timeline | Setting it here picks the version of the world | True in play (`RainWorldGame.cs:537`, `OverWorld.cs:65`). Menus and maps outside a save always treat the Heir as the west one (`HUD/Map.cs:2435`, `FastTravelScreen.cs:318`), but none of our files there differ | **Correct** in play. **Wrong** in menus, no effect today. Left as it is, because none of our files there differ |
 | `src/Eras/Era.cs:32` | He takes his history once | Again on every load until he has one | **Wrong**, finding 4, now fixed |
 | `src/Eras/Era.cs:35`, `src/Towers/TowerRooms.cs:17` | A new Heir starts in the west tower's room, so only that needs changing | Yes, from `heir.json`. Later shelters are left alone | **Correct** |
 | `src/History/HistoryStore.cs:19` recording | Kept with the world, so dying or quitting undoes it | Yes | **Correct** |
 | `src/History/HistoryStore.cs:29` locked | Shared by the slot, and kept when a campaign is deleted | Yes, and nothing leaks between slots | **Correct** |
 | `src/History/HistoryStore.cs:35`, `:60` inherited | Kept from his first cycle, because it goes with what survives death | Only after his first sleep | **Wrong**, finding 4, now fixed |
 | `src/History/HistoryStore.cs:14` key names | SlugBase matches keys by how they start | It does, and none of ours starts with another | **Correct** |
-| `src/History/HistoryStore.cs:22`, `src/History/PlacedRopes.cs:50`, `src/History/Stashes.cs:29` | No data found means there was none | SlugBase also returns nothing if the text can't be read, and has already removed it. We then save an empty record over it | **Wrong**, rare |
+| `src/History/HistoryStore.cs:22`, `src/History/PlacedRopes.cs:50`, `src/History/Stashes.cs:29` | No data found means there was none | SlugBase also returns nothing if the text can't be read, and has already removed it. We then save an empty record over it | **Wrong**, rare. Left as it is: an empty record is the only safe thing to go on with |
 | `src/History/HistoryStore.cs:45` | Shelters need recording here, because otherwise that waits for sleep or a gate | Yes | **Correct** |
 | `src/History/HistoryStore.cs:52` | Lighting the lamp locks everything done so far | Yes, including deeds from this cycle that a later death undoes for the Forebear | **Correct**, already an open question |
 | `src/History/SlotProgress.cs:25` `SaveProgression` | Returns false if the game refuses | False when the mod list changed (`PlayerProgression.cs:2520`), true if it only waits. The Heir still looks unlocked until a restart | **Correct** |
-| Same line, `saveMaps: false` | Leaves maps alone | Also forgets shelters first found this cycle (`PlayerProgression.cs:2587-2591`). The game's own partial saves do too | **Wrong**, small |
+| Same line, `saveMaps: false` | Leaves maps alone | Also forgets shelters first found this cycle (`PlayerProgression.cs:2587-2591`). The game's own partial saves do too | **Wrong**, small, now fixed |
 | `src/History/SpearRecorder.cs:8`, `:17-31` `Spear.ChangeMode` | A thrown spear sticking in a wall ends in this mode | Yes. Whether it lies flat comes from the sign of its cycle count, as we read it (`Spear.cs:337-360`) | **Correct** |
-| `src/History/SpearRecorder.cs:26` comment | `setRotation` is set only when a pole forms | It is also set on throwing (`Weapon.cs:498`, `:676`). The other checks cover it | **Wrong** comment, no effect |
+| `src/History/SpearRecorder.cs:26` comment | `setRotation` is set only when a pole forms | It is also set on throwing (`Weapon.cs:498`, `:676`). The other checks cover it | **Wrong** comment, no effect, now fixed |
 | `src/History/SpearRecorder.cs:9`, `:33-42` `resetHorizontalBeamState` | Called only when something pulls a spear out | Yes: the player (`Spear.cs:722`) or a lizard's tongue (`LizardTongue.cs:354`) | **Correct** |
 | Same record, over time | A record means the spear is still there | Spears drop out by themselves after 3 to 6 cycles (`RegionState.cs:756`) without that call. One spear thrown again can leave several poles | **Unsure** whether you want that |
 | `src/Eras/RustedPole.cs:34`, `:54`, `:69-82` | Tiles can be made climbable once pathfinding is ready | Yes. In the rooms of finding 1 that moment never comes | **Correct** |
 | `src/History/Stashes.cs:42` `AdaptRegionStateToWorld` | Runs on sleeping and on leaving by gate | Yes (`OverWorld.cs:598-608`) | **Correct** |
-| `src/History/Stashes.cs:77` | Spears in walls are recorded elsewhere | Not one a scavenger stuck there, which is in neither record | **Wrong**, tiny |
+| `src/History/Stashes.cs:77` | Spears in walls are recorded elsewhere | Not one a scavenger stuck there, which is in neither record | **Wrong**, tiny, now fixed |
 | `src/History/Stashes.cs:43`, `:82-110` `Room.Loaded` | Things added after the room loads become real, and a line that can't be read gives nothing | Yes (`SaveState.cs:1709`) | **Correct** |
 | `src/History/Stashes.cs:47-56` | This lists everything that lasts | Cling resin isn't in it | **Unsure** whether on purpose |
 | `src/History/LizardDens.cs:30-47` `AddKill` | Repeat kills are ignored, and an ID leads back to its den | Yes (`PlayerSessionRecord.cs:76-92`). A lizard that respawned counts again, which fits the outline's rule | **Correct** |
 | `src/History/ScavengerStanding.cs:28-39` | Opinions are stored by community, then region, with "everywhere" first | Yes | **Correct** |
-| `src/History/ScavengerStanding.cs:20`, `:37` | Opinions under 0.02 can be dropped | The Heir then gets the game's starting value, and `Settlement` acts as if they never met in the Middens | **Wrong**, small |
+| `src/History/ScavengerStanding.cs:20`, `:37` | Opinions under 0.02 can be dropped | The Heir then gets the game's starting value, and `Settlement` acts as if they never met in the Middens | **Wrong**, small, now fixed |
 | `src/History/ScavengerStanding.cs:24`, `:46` `StoryGameSession.ctor` | Reputation is empty until he first sleeps | Yes (`StoryGameSession.cs:145`) | **Correct** |
 | `src/History/HeirUnlock.cs:12` `SlugcatUnlocked` | Every lock check comes through here | Yes. The menu's own check first lets in anyone who already has a save (`SlugcatSelectMenu.cs:1947`), so an Heir already begun stays playable | **Correct** |
 | `src/History/HeirUnlock.cs:13` menu | Pages exist once the menu is built | Yes | **Correct** |
@@ -136,8 +136,8 @@ This probably makes our regions feel emptier and easier than they were designed 
 | `src/History/LizardDens.cs:31`, `src/Sluice/WaterCreatures.cs:9`, `src/Futures/Newcomers.cs:19` `GeneratePopulation` | The list can be edited before the game uses it | Yes | **Correct** |
 | All three, changing the same list each load | Counting of who respawns still works | Yes, as long as the history stays the same. New dens go at the end, and `world.spawners` has to be replaced, as we do (`WorldLoader.cs:1515`, `:1549`) | **Correct** |
 | `src/History/LizardDens.cs:81-104` | Only the original lizards are in the list | Newcomers are already there | **Wrong**, finding 5, now fixed |
-| `src/History/LizardDens.cs:57`, `:87` lineages | A lineage has a current type at this point | Not on the first load (`WorldLoader.cs:1569`), so it isn't replaced. Our regions have none, but the game's own do | **Wrong**, only outside our regions |
-| `src/History/LizardDens.cs:100` | The first single centipede in the room is ours | It could be one that already lived there, so the egg bugs may share its den | **Wrong**, harmless |
+| `src/History/LizardDens.cs:57`, `:87` lineages | A lineage has a current type at this point | Not on the first load (`WorldLoader.cs:1569`), so it isn't replaced. Our regions have none, but the game's own do | **Wrong**, only outside our regions, now fixed |
+| `src/History/LizardDens.cs:100` | The first single centipede in the room is ours | It could be one that already lived there, so the egg bugs may share its den | **Wrong**, harmless, now fixed |
 | `src/Sluice/WaterCreatures.cs:28-32` | Setting a den to 0 empties it without moving others | Yes. In a wiped-out room `LizardDens` then fills an emptied salamander den | **Correct** |
 | `src/Sluice/WaterCreatures.cs:39-44`, `src/Sluice/WaterLevels.cs:28-37` | The marker can be found in the plain settings file | True today. It must sit at 0,0, and a settings file for one timeline would be missed | **Correct**, fragile |
 | `src/Futures/Newcomers.cs:51-57` strawberry lizards | They need shared Downpour or Watcher content | Yes | **Correct** |
@@ -197,8 +197,8 @@ This probably makes our regions feel emptier and easier than they were designed 
 | `src/Creatures/Rimecoat.cs:23`, `:40` `InitCustomTemplates` | Empty, and called after the game's own creatures are made | Yes, and before anything is numbered (`StaticWorld.cs:2370`, `:3613`) | **Correct** |
 | `src/Creatures/Rimecoat.cs:51` | Copying the pink lizard's parent makes it a lizard | Yes (`CreatureTemplate.cs:408`) | **Correct** |
 | `src/Creatures/Rimecoat.cs:55-56` | It can use the pink lizard's stored paths | Yes, some of the game's own breeds do this too. Today those paths are empty, as in finding 2 | **Correct** |
-| `src/Creatures/Rimecoat.cs:57` `BlizzardAdapted` | It doesn't mind the cold | It gives immunity only in Saint's world (`AbstractCreature.cs:1173`). `ColdWeather.cs:97` protects it instead | **Wrong**, no effect |
-| `src/Creatures/Rimecoat.cs:58` `BlizzardWanderer` | It stays out past the end of the cycle | Also only in Saint's world (`AbstractCreature.cs:1179`), so it goes home when rain is due | **Wrong**, small |
+| `src/Creatures/Rimecoat.cs:57` `BlizzardAdapted` | It doesn't mind the cold | It gives immunity only in Saint's world (`AbstractCreature.cs:1173`). `ColdWeather.cs:97` protects it instead | **Wrong**, no effect. Left as it is |
+| `src/Creatures/Rimecoat.cs:58` `BlizzardWanderer` | It stays out past the end of the cycle | Also only in Saint's world (`AbstractCreature.cs:1179`), so it goes home when rain is due | **Wrong**, small, now fixed |
 | `src/Creatures/Rimecoat.cs:49-80` voice | It sounds like a pink lizard | It is silent | **Wrong**, finding 7, now fixed |
 | `src/Creatures/Rimecoat.cs:24`, `:83-92` `InitStaticWorld` | Relationships are finished by then, and can be copied from pink | Yes, including Downpour's and The Watcher's | **Correct** |
 | `src/Creatures/Rimecoat.cs:25` `ApplyPalette` | A lizard's body is drawn in the palette's black | Yes | **Correct** |
@@ -230,7 +230,7 @@ This probably makes our regions feel emptier and easier than they were designed 
 | `src/Gear/ClingResin.cs:35-42`, `src/Gear/SailSeed.cs:38-45` `unrecognizedAttributes` | Extra values are saved and come back | Yes, for plain items like these (`SaveState.cs:1909-1913`) | **Correct** |
 | `src/Gear/TetherSpool.cs:101` `TerrainImpact` | The direction points at the surface it hit | Yes | **Correct** |
 | `src/Gear/ResinGrip.cs:30` `MovementUpdate` | The jump can be taken before the game sees it | Yes (`Player.cs:12108`) | **Correct** |
-| `src/Gear/ResinGrip.cs:107-108`, `:119-120` | A player's `gravity` doesn't include the room's | It does (`PhysicalObject.cs:230`), so the room's is counted twice | **Wrong**, only where gravity isn't normal |
+| `src/Gear/ResinGrip.cs:107-108`, `:119-120` | A player's `gravity` doesn't include the room's | It does (`PhysicalObject.cs:230`), so the room's is counted twice | **Wrong**, only where gravity isn't normal, now fixed |
 | `src/Gear/ResinMark.cs:30`, `:73` | As for the rusted poles | Yes, with the same exception | **Correct** |
 | `src/Gear/HangingRope.cs:11`, `:44-49`, `:102-117` climbable vines | Any object of this kind can be climbed | Yes (`Player.cs:12366-12430`). There is no grabbing or climbing sound, because the game plays those only for its own vines | **Correct** |
 | `src/Gear/RopeStore.cs`, `src/Gear/Glide.cs`, `src/Gear/Updraft.cs` | They only use tiles, speeds and positions | Yes | **Correct** |
@@ -250,13 +250,13 @@ This probably makes our regions feel emptier and easier than they were designed 
 | `src/Debug/DebugCommands.cs:164` | He goes numb at 0.80 | Yes (`Creature.cs:1443`) | **Correct** |
 | `src/Debug/TestWall.cs:14`, `:19-24` `ExitIndex` | With no matching pipe the game gets -1 and fails | Yes (`AbstractRoom.cs:475`) | **Correct** |
 | `src/Debug/TestWall.cs:35-53` | These are the steps for entering a pipe | Yes (`Creature.cs:1022-1063`), without the sound and Remix's door rule | **Correct** |
-| `tools/map/exporter/MapExporter.cs:58-65` | Nothing it does can touch your saves | True with Downpour on, because safari mode never saves. With it off, a "quit" is written straight to the save (`PlayerProgression.cs:3077`), which these blocks miss | **Wrong** without Downpour |
+| `tools/map/exporter/MapExporter.cs:58-65` | Nothing it does can touch your saves | True with Downpour on, because safari mode never saves. With it off, a "quit" is written straight to the save (`PlayerProgression.cs:3077`), which these blocks miss | **Wrong** without Downpour. Not fixed: the map tool is being worked on separately |
 | `tools/map/exporter/MapExporter.cs:53`, `:56`, `tools/playtest/PlayTest.cs:35`, `:40` `RainWorld.Start` | It runs before any save is loaded, so the other hooks can wait until then | Yes | **Correct** |
 | `tools/map/exporter/MapExporter.cs:67` `SerializeValue` | The game's JSON writer can be handed our own types | Yes, once they are turned into plain lists first, as here | **Correct** |
 | `tools/map/exporter/MapExporter.cs:73-74` **reflection** | `RainWorldGame` has its own `TimeSpeedFac`, `InitialBlackSeconds` and `FadeInTime` | Yes (`RainWorldGame.cs:345`, `:549`, `:573`) | **Correct** |
 | `tools/map/exporter/MapExporter.cs:75` `WorldLoaded` | The original can't run without a gate | It now also handles warps. I didn't follow what it does with neither | **Unsure**, harmless since it is skipped |
 | `tools/map/exporter/MapExporter.cs:68-79`, `:126-148`, `:203-254` and `RegionInfo.cs` | Time, input, loading and camera can be driven this way | Yes | **Correct** |
-| `tools/playtest/PlayTest.cs:42-48` | Never saves anything | The same path is open here, when he dies or the game quits. `run.py` compares the save folder before and after, so it would be noticed | **Wrong**, low risk |
+| `tools/playtest/PlayTest.cs:42-48` | Never saves anything | The same path is open here, when he dies or the game quits. `run.py` compares the save folder before and after, so it would be noticed | **Wrong**, low risk, now fixed |
 | `tools/playtest/PlayTest.cs:49-76` | A new campaign, room and keys can be put in this way | Yes | **Correct** |
 | `tools/playtest/PlayTest.cs:91-100`, `:134`, `:180`, `:219-221`, `:293-309` **reflection** on our own code | These names exist in our code | Yes, all of them | **Correct** |
 | `tools/tests/game_members.ps1` | Finds anything we use that the game doesn't have | Yes, but only names. It couldn't have caught any finding here | **Correct** |

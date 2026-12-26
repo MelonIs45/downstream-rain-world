@@ -16,6 +16,7 @@ using Downstream.History;
 using Downstream.Looks;
 using Downstream.Screens;
 using Downstream.Sluice;
+using Downstream.Story;
 using Downstream.Towers;
 
 // Lets the mod use the game's private members, which the PUBLIC reference exposes at build time.
@@ -70,7 +71,7 @@ public sealed class Plugin : BaseUnityPlugin
             StashKeeper.Apply();
             ScavengerStanding.Apply();
             Beacon.Apply();
-            LampScene.Apply();
+            StoryScenes.Apply();
             GateTypes.Apply();
             HeirGates.Apply();
             SluiceWater.Apply();
@@ -88,6 +89,9 @@ public sealed class Plugin : BaseUnityPlugin
             LizardDens.Apply();
             ScreenSwitch.Apply();
             HighTimer.Apply();
+            StillWater.Apply();
+            ArrivalSongs.Apply();
+            CreditsTitle.Apply();
             TestWall.Apply();
             if (Chainloader.PluginInfos.ContainsKey(DevConsoleId)) DebugCommands.Register();
             Log.LogInfo($"Downstream {Version} ready");

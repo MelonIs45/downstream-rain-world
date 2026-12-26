@@ -78,6 +78,8 @@ internal sealed class ForebearHistory
             Spears.RemoveAt(Spears.FindIndex(s => s.Region == added.Region));
     }
 
+    public bool HasSpear(string room, int x, int y) => Spears.Exists(s => s.IsAt(room, x, y));
+
     public bool RemoveSpear(string room, int x, int y) => Spears.RemoveAll(s => s.IsAt(room, x, y)) > 0;
 
     /// <summary>Adds a handhold, dropping the oldest in that region once it is over the limit.</summary>

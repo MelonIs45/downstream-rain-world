@@ -24,7 +24,9 @@ internal static class DarkTail
     /// The dark version of whatever colour was just painted on the slugcat.
     /// That way starving, cold, poison and the Heir's fullness show in it too, and so does a colour the player picked.
     /// </summary>
-    public static Color Of(RoomCamera.SpriteLeaser sLeaser) => Color.Lerp(sLeaser.sprites[Body].color, Dust, 0.55f);
+    public static Color Of(RoomCamera.SpriteLeaser sLeaser) => Of(sLeaser.sprites[Body].color);
+
+    public static Color Of(Color fur) => Color.Lerp(fur, Dust, 0.55f);
 
     private static void PlayerGraphics_DrawSprites(On.PlayerGraphics.orig_DrawSprites orig, PlayerGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
     {

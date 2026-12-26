@@ -1,0 +1,564 @@
+{
+	"id": "Downstream_Opening_Forebear",
+	"slideshow_folder": "scenes/story - forebear",
+	"next_process": "Game",
+	"scenes": [
+		{
+			"name": "Downstream_Opening_Forebear_1",
+			"fade_in_start": 0.4,
+			"fade_in_end": 1.6,
+			"fade_out_start": 8.4,
+			"camera_path": [
+				[
+					-140,
+					30
+				],
+				[
+					130,
+					-20
+				]
+			],
+			"images": [
+				{
+					"name": "home - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "home - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "home - far",
+					"pos": [
+						6,
+						-36
+					],
+					"depth": 7,
+					"shader": "Basic"
+				},
+				{
+					"name": "home - mist far",
+					"pos": [
+						-64,
+						69
+					],
+					"depth": 6,
+					"shader": "Basic"
+				},
+				{
+					"name": "home - bowls",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "home - falls",
+					"pos": [
+						92,
+						19
+					],
+					"depth": 4.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "home - mist",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "home - bank",
+					"pos": [
+						542,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "home - forebear",
+					"pos": [
+						767,
+						52
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "home - front",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.25,
+					"shader": "Basic"
+				},
+				{
+					"name": "home - motes",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Opening_Forebear_2",
+			"fade_in_start": 10.1,
+			"fade_in_end": 11.3,
+			"fade_out_start": 16.6,
+			"camera_path": [
+				[
+					150,
+					40
+				],
+				[
+					-140,
+					-40
+				]
+			],
+			"images": [
+				{
+					"name": "the flood - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "the flood - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "the flood - far",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the flood - water far",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4.5,
+					"shader": "Basic"
+				},
+				{
+					"name": "the flood - rain far",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4,
+					"shader": "Basic"
+				},
+				{
+					"name": "the flood - rope",
+					"pos": [
+						210,
+						121
+					],
+					"depth": 2.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the flood - forebear",
+					"pos": [
+						538,
+						330
+					],
+					"depth": 2.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the flood - water",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "the flood - banks",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the flood - water near",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the flood - rain",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.5,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Opening_Forebear_3",
+			"fade_in_start": 18.3,
+			"fade_in_end": 19.5,
+			"fade_out_start": 25.8,
+			"camera_path": [
+				[
+					0,
+					150
+				],
+				[
+					0,
+					-150
+				]
+			],
+			"images": [
+				{
+					"name": "under - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "under - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "under - beams",
+					"pos": [
+						147,
+						-36
+					],
+					"depth": 6,
+					"shader": "Basic"
+				},
+				{
+					"name": "under - far",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 5,
+					"shader": "Basic"
+				},
+				{
+					"name": "under - forebear",
+					"pos": [
+						231,
+						-36
+					],
+					"depth": 2.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "under - bubbles",
+					"pos": [
+						527,
+						217
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "under - front",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "under - motes",
+					"pos": [
+						-58,
+						-26
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Opening_Forebear_4",
+			"fade_in_start": 27.5,
+			"fade_in_end": 28.7,
+			"fade_out_start": 35.0,
+			"camera_path": [
+				[
+					140,
+					50
+				],
+				[
+					-130,
+					-30
+				]
+			],
+			"images": [
+				{
+					"name": "the heaps - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "the heaps - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "the heaps - far",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the heaps - wall",
+					"pos": [
+						811,
+						-36
+					],
+					"depth": 3.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "the heaps - mist",
+					"pos": [
+						-64,
+						32
+					],
+					"depth": 3.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the heaps - heap",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the heaps - forebear",
+					"pos": [
+						358,
+						97
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the heaps - front",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.25,
+					"shader": "Basic"
+				},
+				{
+					"name": "the heaps - glow",
+					"pos": [
+						383,
+						66
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "the heaps - shade",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 4,
+					"shader": "Basic"
+				},
+				{
+					"name": "the heaps - rain",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.5,
+					"shader": "Basic"
+				}
+			]
+		},
+		{
+			"name": "Downstream_Opening_Forebear_5",
+			"fade_in_start": 36.7,
+			"fade_in_end": 37.9,
+			"fade_out_start": 45.7,
+			"camera_path": [
+				[
+					0,
+					-150
+				],
+				[
+					0,
+					160
+				]
+			],
+			"images": [
+				{
+					"name": "up - flat",
+					"pos": [
+						0,
+						0
+					],
+					"flatmode": true
+				},
+				{
+					"name": "up - sky",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 9,
+					"shader": "Basic"
+				},
+				{
+					"name": "up - cloud0",
+					"pos": [
+						-64,
+						548
+					],
+					"depth": 6.4,
+					"shader": "Basic"
+				},
+				{
+					"name": "up - walls far",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 5,
+					"shader": "Basic"
+				},
+				{
+					"name": "up - cloud1",
+					"pos": [
+						-64,
+						440
+					],
+					"depth": 4.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "up - walls",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 3,
+					"shader": "Basic"
+				},
+				{
+					"name": "up - mist",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.6,
+					"shader": "Basic"
+				},
+				{
+					"name": "up - heap",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "up - forebear",
+					"pos": [
+						474,
+						30
+					],
+					"depth": 2.2,
+					"shader": "Basic"
+				},
+				{
+					"name": "up - front",
+					"pos": [
+						-64,
+						-36
+					],
+					"depth": 1.25,
+					"shader": "Basic"
+				},
+				{
+					"name": "up - motes",
+					"pos": [
+						-61,
+						-23
+					],
+					"depth": 1.6,
+					"shader": "Basic"
+				}
+			]
+		}
+	],
+	"music": {
+		"name": "RW_Intro_Theme",
+		"fadein": 2
+	}
+}

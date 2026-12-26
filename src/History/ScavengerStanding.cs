@@ -16,9 +16,6 @@ internal sealed class Standing
 /// <summary>Scavengers tell stories. They start out treating the Heir the way they last felt about the Forebear.</summary>
 internal static class ScavengerStanding
 {
-    // Too faint for anyone to have passed on.
-    private const float Forgotten = 0.02f;
-
     public static void Apply()
     {
         On.StoryGameSession.ctor += StoryGameSession_ctor;
@@ -34,7 +31,8 @@ internal static class ScavengerStanding
         // The first slot is everywhere, and then one for each region.
         return Enumerable.Range(0, opinions.GetLength(1))
             .Select(i => new Standing { Region = i == 0 ? "" : regions[i - 1], Like = opinions[scavengers, i, 0] })
-            .Where(s => Math.Abs(s.Like) >= Forgotten)
+            // Exactly 0 means they never met him there. Anything he did in a region leaves some trace.
+            .Where(s => s.Like != 0f)
             .ToList();
     }
 

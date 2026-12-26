@@ -108,13 +108,18 @@ internal static partial class Sluiceworks
         return room;
     }
 
-    /// <summary>The deepest pool: the bottom of it has never been dry. The tower in the middle is how they let the water in, from whatever height was clean.</summary>
+    /// <summary>
+    /// The deepest pool: it has never been dry. The tower in the middle is how they let the water in, from whatever height was clean.
+    /// Past the tower there is no bottom, and that is the way the Leviathan comes in. The game wants more than 20 tiles of open edge under water for one, and 4 clear on each side.
+    /// Nobody has to swim there: the way across is over the top.
+    /// </summary>
     private static Layout G04()
     {
         Layout room = Dark("dslu_g04", 2, 2);
         room.Cave(new[] { (4, 56), (12, 56), (14, 46), (18, 28), (30, 14), (50, 7), (84, 5), (108, 12), (118, 30), (121, 46), (123, 56), (131, 56) }, new[] { (4, 62), (16, 68), (50, 70), (100, 71), (120, 68), (131, 62) });
+        room.Carve(77, 0, 108, 30);
         // The tower, its doors at different depths, and the stub of its bridge.
-        room.Block(57, 5, 76, 56).Block(59, 57, 74, 57);
+        room.Block(57, 0, 76, 56).Block(59, 57, 74, 57);
         room.Fill(room.Solid, 62, 11, 70, 53, false);
         Through(room, 57, 14, 61, 17);
         Through(room, 71, 27, 76, 30);
@@ -130,8 +135,8 @@ internal static partial class Sluiceworks
         // Something died here, and it was longer than the tower is wide.
         Iron(room, () =>
         {
-            for (int i = 0; i < 6; i++) CableCanopy.Stay(room, 86 + i * 4, 6 + i, 89 + i * 4, 13 + i - i / 3, 1);
-            Slab(room, 84, 8, 108, 14, 1);
+            for (int i = 0; i < 6; i++) CableCanopy.Stay(room, 32 + i * 4, 14 - i, 35 + i * 4, 21 - i - i / 3, 1);
+            Slab(room, 30, 22, 54, 14, 1);
         });
         // Ledges round the sides, where the stone was cut.
         room.Block(20, 47, 28, 48).Block(108, 40, 119, 41).Block(24, 26, 34, 27).Block(100, 24, 112, 25);
@@ -148,7 +153,7 @@ internal static partial class Sluiceworks
         room.Way(4, (20, 24), (12, 21), (6, 21));
         Exit(room, "DSLU_G06", 4, 21, -1, 0);
         Den(room, 48, 8, 0, -1);
-        Den(room, 80, 6, 0, -1);
+        Den(room, 28, 17, 0, -1);
         Den(room, 110, 26, 1, 0);
         Spear(room, 50, 58);
         Spear(room, 64, 35);

@@ -42,6 +42,8 @@ sealed class PlayTest : BaseUnityPlugin
     void RainWorld_Start(On.RainWorld.orig_Start orig, RainWorld self)
     {
         On.PlayerProgression.SaveToDisk += (_, _, _, _, _) => true;
+        // The one way of saving that goes round SaveToDisk: a death or a quit.
+        On.PlayerProgression.SaveDeathPersistentDataOfCurrentState += (_, _, _, _) => { };
         On.PlayerProgression.CreateCopyOfSaves += (_, _) => { };
         On.PlayerProgression.CreateCopyOfSaves_bool += (_, _, _) => { };
         On.PlayerProgression.BackUpSave += (_, _, _) => { };
@@ -71,12 +73,12 @@ sealed class PlayTest : BaseUnityPlugin
         On.AssetManager.ResolveFilePath_string_bool_bool += (o, path, merged, console) =>
         {
             string mine = Path.Combine(project, path.Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar));
-            return new[] { "world", "decals", "palettes", "scenes" }.Any(f => path.StartsWith(f, StringComparison.OrdinalIgnoreCase)) && File.Exists(mine) ? mine : o(path, merged, console);
+            return new[] { "world", "decals", "palettes", "scenes", "illustrations" }.Any(f => path.StartsWith(f, StringComparison.OrdinalIgnoreCase)) && File.Exists(mine) ? mine : o(path, merged, console);
         };
         // The slugcats too. SlugBase reads every file in these folders.
         On.AssetManager.ListDirectory_string_bool_bool_bool += (o, path, directories, all, modded) => o(path, directories, all, modded).Select(found =>
         {
-            int at = found.IndexOf(@"\mods\downstream\slugbase\", StringComparison.OrdinalIgnoreCase);
+            found = found.Replace('/', '\\'); int at = found.IndexOf(@"\mods\downstream\slugbase\", StringComparison.OrdinalIgnoreCase);
             string mine = at < 0 ? "" : Path.Combine(project, found.Substring(at + @"\mods\downstream\".Length));
             return File.Exists(mine) ? mine : found;
         }).Concat(New(path)).ToArray();
@@ -103,6 +105,8 @@ sealed class PlayTest : BaseUnityPlugin
         On.RWInput.PlayerInput_int += (o, n) => keys;
         if (scene.EndsWith("menu")) WatchMenu();
         if (scene.StartsWith("lamp")) WatchAfterLamp();
+        if (scene.Contains("ending")) WatchCredits();
+        if (scene.Contains("opening")) StartWithOpening();
         orig(self);
     }
 
@@ -114,7 +118,7 @@ sealed class PlayTest : BaseUnityPlugin
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
         Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
-        script = scene == "bake" ? Bake(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene == "drift" ? DriftOff(self) : scene.StartsWith("lamp") ? LightLamp(self) : scene.EndsWith("portrait") ? Pose(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("ending") ? LastRoom(self) : scene.EndsWith("screens") ? Screens(self) : scene.EndsWith("leap") ? Leap(self) : scene.EndsWith("gaps") ? Gaps(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
+        script = scene == "bake" ? Bake(self) : scene.Contains("ending") ? LastRoom(self) : scene.Contains("opening") ? AfterOpening(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene == "drift" ? DriftOff(self) : scene.StartsWith("lamp") ? LightLamp(self) : scene.EndsWith("portrait") ? Pose(self) : scene.EndsWith("arrivehear") ? Arrive(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("eel") ? Eel(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("screens") ? Screens(self) : scene.EndsWith("leap") ? Leap(self) : scene.EndsWith("gaps") ? Gaps(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 
     // The campaign menu, with each of our slugcats in front for a while.
@@ -505,10 +509,11 @@ sealed class PlayTest : BaseUnityPlugin
         Say("THE MENU NEVER CAME");
     }
 
-    void WatchAfterLamp()
+    int shown = -1, faults = 0;
+    // Each picture of any of our slideshows: its layers, whether its edges stay out of sight, and how it looks partway through and near its end.
+    void WatchPictures()
     {
-        On.Menu.SlugcatSelectMenu.MineForSaveData += (o, manager, name) => name.value != "DownstreamForebear" ? null : new Menu.SlugcatSelectMenu.SaveGameData { karmaCap = 4, karma = 2, food = 3, cycle = 12, hasGlow = true, hasMark = true, ascended = true, shelterName = "DSPR_S01" };
-        int ticks = 0, shown = -1, faults = 0; float heard = 0f; bool half = false;
+        shown = -1; float heard = 0f; bool half = false;
         On.Menu.SlideShow.RawUpdate += (o, s, dt) =>
         {
             bool was = s.exitedSlideshow; o(s, dt); if (s.exitedSlideshow && !was) Say($"left picture {s.current + 1} at {s.inSceneTime:0.00} of it, pause pressed {RWInput.CheckPauseButton(0, inMenu: false)}, focused {Application.isFocused}"); if (s.exitedSlideshow) return;
@@ -524,10 +529,49 @@ sealed class PlayTest : BaseUnityPlugin
                 float x = d.pos.x - page.camPos.x * 80f / d.depth, y = d.pos.y - page.camPos.y * 80f / d.depth;
                 if (x > 0f || x + d.texture.width < 1366f || y > 0f || (d.fileName.EndsWith("- sky") && y + d.texture.height < 768f)) if (faults++ < 5) Say($"EDGE SHOWING on {d.fileName} at {x:0},{y:0}");
             }
-            if (scene != "lamphear") { if (!half && s.inSceneTime > 0.55f) { half = true; Shot($"scene {shown + 1}"); } }
+            if (!scene.EndsWith("hear")) { if (!half && s.inSceneTime > 0.55f) { half = true; Shot($"scene {shown + 1}"); } }
             else if (Time.time - heard > 5f) { heard = Time.time; var song = s.manager.musicPlayer?.song; Say($"song {song?.name ?? "none"}, playing {song?.subTracks[0].source?.isPlaying}, volume {song?.volume:0.00}"); }
             if (scene == "lampskip" && shown == 1 && s.inSceneTime > 0.3f) Menu.SlideShow.AutobotSkipSlideShow = true;
         };
+    }
+
+    // The Heir's ending has its own pictures, and then the credits.
+    void WatchCredits()
+    {
+        WatchPictures(); int ticks = 0;
+        On.Menu.EndCredits.Update += (o, s) =>
+        {
+            o(s); ticks++; if (ticks == 1) Say($"credits after {shown + 1} pictures, faults {faults}, song {s.manager.musicPlayer?.song?.name ?? "none"}");
+            if (ticks == 78) Shot("title");
+            if (ticks == 200) { Shot("credits"); Say("DONE"); script = null; Application.Quit(); }
+        };
+    }
+
+    // The menu can't be used, because it would clear the player's own campaign. So this asks SlugBase what the menu asks it.
+    void StartWithOpening()
+    {
+        WatchPictures(); bool begun = false;
+        // Any earlier and no mods are loaded yet.
+        On.ProcessManager.PostSwitchMainProcess += (o, s, id) =>
+        {
+            if (id != ProcessManager.ProcessID.Game || begun) { o(s, id); return; }
+            begun = true; string name = scene.StartsWith("heir") ? "DownstreamHeir" : "DownstreamForebear";
+            Assembly slugbase = AppDomain.CurrentDomain.GetAssemblies().First(a => a.GetName().Name == "SlugBase"); Type character = slugbase.GetType("SlugBase.SlugBaseCharacter", true);
+            object him = character.GetMethod("Get", new[] { typeof(SlugcatStats.Name) }).Invoke(null, new object[] { new SlugcatStats.Name(name) }); object feature = slugbase.GetType("SlugBase.Features.GameFeatures", true).GetField("IntroScene").GetValue(null);
+            object[] args = { him, null }; bool found = (bool)feature.GetType().GetMethods().First(m => m.Name == "TryGet" && m.GetParameters().Length == 2 && m.GetParameters()[0].ParameterType == character).Invoke(feature, args);
+            Say($"{name}: opening found {found}, {args[1]}, registered {(args[1] as Menu.SlideShow.SlideShowID)?.Index}"); s.nextSlideshow = (Menu.SlideShow.SlideShowID)args[1]; o(s, ProcessManager.ProcessID.SlideShow);
+        };
+    }
+    IEnumerator AfterOpening(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        Say($"after {shown + 1} pictures, faults {faults}: in {game.Players[0].realizedCreature.room.abstractRoom.name}, song {game.manager.musicPlayer?.song?.name ?? "none"}"); for (int i = 0; i < 40; i++) yield return null; Shot("awake");
+    }
+
+    void WatchAfterLamp()
+    {
+        On.Menu.SlugcatSelectMenu.MineForSaveData += (o, manager, name) => name.value != "DownstreamForebear" ? null : new Menu.SlugcatSelectMenu.SaveGameData { karmaCap = 4, karma = 2, food = 3, cycle = 12, hasGlow = true, hasMark = true, ascended = true, shelterName = "DSPR_S01" };
+        WatchPictures(); int ticks = 0;
         On.Menu.SlugcatSelectMenu.Update += (o, s) =>
         {
             o(s); ticks++; if (ticks == 1) Say($"pictures shown {shown + 1}, faults {faults}, song on arrival {s.manager.musicPlayer?.song?.name ?? "none"}");
@@ -655,6 +699,23 @@ sealed class PlayTest : BaseUnityPlugin
         Say($"with a lizard near: threat {threat:0.00}, music volume {loudest:0.00}, {most} tracks at once");
     }
 
+    // The song as a region's name first appears: none on waking up, one after a gate, and none for the same name again.
+    IEnumerator Arrive(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var names = game.cameras[0].hud.textPrompt.subregionTracker; Music.MusicPlayer music = game.manager.musicPlayer; var setup = game.manager.menuSetup;
+        foreach (string when in new[] { "waking up", "through a gate", "the same place again" })
+        {
+            for (int i = 0; i < 1200 && names.textPrompt.show > 0f; i++) yield return null;
+            setup.startGameCondition = when == "waking up" ? ProcessManager.MenuSetup.StoryGameInitCondition.Load : ProcessManager.MenuSetup.StoryGameInitCondition.New;
+            names.showCycleNumber = when == "waking up"; if (when != "the same place again") names.lastShownRegion = 0; names.counter = 0;
+            float loudest = 0f; string song = "none", text = "";
+            for (int i = 0; i < 500; i++) { yield return null; if (music.song != null) { song = music.song.name; loudest = Mathf.Max(loudest, music.song.volume); } if (names.textPrompt.label?.text is { Length: > 0 } s) text = s; }
+            Say($"{when}: shown '{text}', song {song}, playing {music.song?.subTracks[0].source?.isPlaying}, volume {loudest:0.00}, waiting {music.nextSong?.name ?? "none"}");
+            if (when == "waking up") Shot("name");
+        }
+    }
+
     // Steps off the balcony of the last room, falls all the way down, and walks to the one who waits there.
     IEnumerator LastRoom(RainWorldGame game)
     {
@@ -668,7 +729,7 @@ sealed class PlayTest : BaseUnityPlugin
         int screen = -1, still = 0; bool met = false; float fastest = 0f;
         for (int i = 0; i < 3000; i++)
         {
-            if (game.manager.upcomingProcess != null) { Say($"tick {i}: going to {game.manager.upcomingProcess}, dead {p.dead}, fastest fall {fastest:0.0}"); Shot("over"); yield break; }
+            if (game.manager.upcomingProcess != null) { Say($"tick {i}: going to {game.manager.upcomingProcess}, dead {p.dead}, fastest fall {fastest:0.0}"); Shot("over"); foreach (int _ in Enumerable.Range(0, 9000)) yield return null; Say("THE CREDITS NEVER CAME"); }
             Vector2 at = p.mainBodyChunk.pos; bool bottom = at.y < 400f;
             fastest = Mathf.Min(fastest, p.mainBodyChunk.vel.y);
             // Over the edge, then let go of everything until the bottom, then across to him, hopping up the step.
@@ -875,6 +936,44 @@ sealed class PlayTest : BaseUnityPlugin
             yield return null;
         }
         Say($"NO BIRD CAME. They are in {string.Join(", ", birds.Select(b => b.Room.name).ToArray())}");
+    }
+
+    // Whether the Leviathan comes into its pool, how high it gets while he hangs on the rail over it, and what happens when he swims.
+    IEnumerator Eel(RainWorldGame game)
+    {
+        foreach (int _ in Ready(game)) yield return null;
+        var p = (Player)game.Players[0].realizedCreature; Room room = p.room;
+        for (int i = 0; i < room.abstractRoom.nodes.Length; i++) if (room.abstractRoom.nodes[i].type == AbstractRoomNode.Type.SeaExit) Say($"sea opening {i}, {room.abstractRoom.nodes[i].entranceWidth} wide");
+        AbstractCreature[] eels = game.world.abstractRooms.SelectMany(r => r.creatures.Concat(r.entitiesInDens.OfType<AbstractCreature>())).Where(c => c.creatureTemplate.type == CreatureTemplate.Type.BigEel).ToArray();
+        Say($"{eels.Length} Leviathans, in {string.Join(", ", eels.Select(e => e.Room.name).ToArray())}; sea openings in the region {game.world.seaAccessNodes.Length}; water at {room.defaultWaterLevel}");
+        if (eels.Length == 0) yield break;
+        // The rail, wherever the room's framing put it: the longest run of horizontal pole above the water.
+        int row = 0, left = 0, right = 0;
+        for (int y = room.defaultWaterLevel + 1; y < room.TileHeight; y++) for (int x = 0, run = 0; x < room.TileWidth; x++) { run = room.GetTile(x, y).horizontalBeam ? run + 1 : 0; if (run > right - left + 1) { row = y; right = x; left = x - run + 1; } }
+        Vector2 over = room.MiddleOfTile((left + right) / 2, row); Say($"rail from {left} to {right} at {row}");
+        BigEel eel = null; float top = float.MinValue; int came = -1;
+        for (int i = 0; i < 9600 && (came < 0 || i < came + 1600); i++)
+        {
+            foreach (BodyChunk chunk in p.bodyChunks) { chunk.pos = chunk.lastPos = over; chunk.vel = default; }
+            eel = eels.Select(e => e.realizedCreature as BigEel).FirstOrDefault(e => e?.room == room);
+            if (eel != null && came < 0 && eel.mainBodyChunk.pos.y > 100f) { came = i; Say($"it came in after {i} ticks"); }
+            if (eel != null) top = Mathf.Max(top, eel.bodyChunks.Max(c => c.pos.y));
+            // Only the Leviathan: anything else that lives here is a different question, so it is only listed.
+            foreach (Creature other in room.physicalObjects.SelectMany(l => l).OfType<Creature>().Where(c => c is not Player && c is not BigEel).ToArray()) { Say($"put away a {other.Template.type}"); other.RemoveFromRoom(); other.abstractCreature.Destroy(); room.abstractRoom.RemoveEntity(other.abstractCreature); }
+            if (came >= 0 && i == came + 200) Shot("eel");
+            if (p.dead || p.room == null) { Say($"TAKEN OFF THE RAIL after {i}, by {string.Join(", ", p.grabbedBy.Select(g => g.grabber.Template.type.ToString()).DefaultIfEmpty(eel != null && eel.clampedObjects.Any() ? "the Leviathan" : p.killTag?.creatureTemplate.type.ToString() ?? "nobody").ToArray())}"); Shot("taken"); yield break; }
+            yield return null;
+        }
+        if (came < 0) { Say($"IT NEVER CAME. It is in {eels[0].Room.name}"); yield break; }
+        Say($"while he hung there it got to row {top / 20f:0.0}, and the rail is at {row}");
+        foreach (BodyChunk chunk in p.bodyChunks) { chunk.pos = chunk.lastPos = room.MiddleOfTile((left + right) / 2, room.defaultWaterLevel - 6); chunk.vel = default; }
+        for (int i = 0; i < 2400; i++)
+        {
+            if (i == 60) Shot("swimming");
+            if (p.dead || p.room == null || p.slatedForDeletetion) { Say($"swimming, he lasted {i} ticks"); Shot("eaten"); yield break; }
+            yield return null;
+        }
+        Say("swimming, nothing happened to him in a minute");
     }
 
     // The Forebear in a few poses, for judging how the scarf looks, or with heirportrait the Heir at three amounts of food. Meant for DWWL_A01, and then DEWL_D04 for the water.

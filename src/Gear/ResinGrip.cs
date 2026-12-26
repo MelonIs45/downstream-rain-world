@@ -116,8 +116,9 @@ internal sealed class ResinGrip
     }
 
     // Eased instead of set, so being shoved or shot at still looks right.
+    // A player's gravity already allows for the room's.
     private static void Pin(BodyChunk chunk, Vector2 target, float gravity) =>
-        chunk.vel = Vector2.ClampMagnitude((target - chunk.pos) * 0.5f, 6f) + new Vector2(0f, gravity * chunk.owner.room.gravity);
+        chunk.vel = Vector2.ClampMagnitude((target - chunk.pos) * 0.5f, 6f) + new Vector2(0f, gravity);
 
     private void Jump(Player player)
     {

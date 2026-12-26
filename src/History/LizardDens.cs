@@ -54,11 +54,17 @@ internal static class LizardDens
         CreatureTemplate.Type? type = spawner switch
         {
             World.SimpleSpawner simple => simple.creatureType,
-            World.Lineage lineage => lineage.CurrentType(save),
+            World.Lineage lineage => lineage.CurrentType(save) ?? FirstType(lineage, save),
             _ => null,
         };
         return type != null && StaticWorld.GetCreatureTemplate(type) is { IsLizard: true };
     }
+
+    // On the first load of a region the game hasn't started counting yet, so a lineage is still at its first creature.
+    private static CreatureTemplate.Type? FirstType(World.Lineage lineage, SaveState save) =>
+        save.regionStates[lineage.region]?.lineageCounters.ContainsKey(lineage.denString) != true && lineage.creatureTypes.Length > 0 && lineage.creatureTypes[0] >= 0
+            ? new CreatureTemplate.Type(ExtEnum<CreatureTemplate.Type>.values.GetEntry(lineage.creatureTypes[0]))
+            : null;
 
     // Every load makes the same swap, so the game's own counting of who should respawn still works.
     private static void WorldLoader_GeneratePopulation(On.WorldLoader.orig_GeneratePopulation orig, WorldLoader self, bool fresh)
@@ -80,14 +86,17 @@ internal static class LizardDens
 
     private static void Refill(WorldLoader loader, SaveState save, ForebearHistory history)
     {
-        var bigger = new HashSet<int>();
+        // The den the hunter took in each room.
+        var bigger = new Dictionary<int, WorldCoordinate>();
         for (int i = 0; i < loader.spawners.Count; i++)
         {
             World.CreatureSpawner old = loader.spawners[i];
             if (loader.world.GetAbstractRoom(old.den) is not AbstractRoom room || !history.IsWipedOut(room.name) || !IsLizardDen(old, save)) continue;
 
             // One hunter to a room. Any other dens there fill up with prey.
-            World.SimpleSpawner moved = bigger.Add(room.index)
+            bool hunter = !bigger.ContainsKey(room.index);
+            if (hunter) bigger.Add(room.index, old.den);
+            World.SimpleSpawner moved = hunter
                 ? new(old.region, old.inRegionSpawnerIndex, old.den, CreatureTemplate.Type.Centipede, null, 1)
                 : new(old.region, old.inRegionSpawnerIndex, old.den, CreatureTemplate.Type.EggBug, null, Prey);
             loader.spawners[i] = moved;
@@ -95,11 +104,8 @@ internal static class LizardDens
         }
 
         // The hunter's own den gets prey too, as an extra entry at the end so that no other den's number changes.
-        foreach (int index in bigger)
-        {
-            WorldCoordinate den = loader.spawners.First(s => s.den.room == index && s is World.SimpleSpawner { amount: 1 } hunter && hunter.creatureType == CreatureTemplate.Type.Centipede).den;
+        foreach (WorldCoordinate den in bigger.Values)
             loader.spawners.Add(new World.SimpleSpawner(loader.world.region.regionNumber, loader.spawners.Count, den, CreatureTemplate.Type.EggBug, null, Prey));
-        }
         if (bigger.Count > 0) loader.world.spawners = loader.spawners.ToArray();
     }
 }

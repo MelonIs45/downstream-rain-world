@@ -1,5 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using Downstream.Forebear;
+using Downstream.Futures;
+using Downstream.History;
+using Downstream.Looks;
+using Downstream.Story;
 using RWCustom;
 using UnityEngine;
 
@@ -41,6 +46,9 @@ internal sealed class Ending : UpdatableAndDeletable, IDrawable
     private float white;
     private float lastWhite;
     private float facing = -1f;
+    /// <summary>Which side his scarf hangs on. It comes round when he turns.</summary>
+    private float side = -1f;
+    private float lastSide = -1f;
     private int together = -1;
     private int time;
     private bool over;
@@ -80,6 +88,8 @@ internal sealed class Ending : UpdatableAndDeletable, IDrawable
         time++;
         lastRise = rise;
         lastWhite = white;
+        lastSide = side;
+        side = Mathf.MoveTowards(side, facing, 0.25f);
 
         float nearest = float.MaxValue, lowest = room.PixelHeight;
         foreach (AbstractCreature abstractPlayer in room.game.Players)
@@ -183,11 +193,11 @@ internal sealed class Ending : UpdatableAndDeletable, IDrawable
         if (game.manager.upcomingProcess != null) return;
         Plugin.Log.LogInfo("The Heir ascends");
 
-        // The same steps as the game's own ascension, without its slideshow of another slugcat.
+        // The same steps as the game's own ascension, with our pictures in place of its own.
         RainWorldGame.BeatGameMode(game, true);
         // Without Downpour the game passes no data on to the statistics, and they open as an empty screen with no way out.
         game.manager.statsAfterCredits = ModManager.MSC;
-        game.manager.RequestMainProcessSwitch(ProcessManager.ProcessID.Credits, FadeSeconds);
+        game.manager.RequestMainProcessSwitch(StoryScenes.Next(game.manager, "Ending_" + (Future.Of(game) ?? Tower.West), ProcessManager.ProcessID.Credits), FadeSeconds);
     }
 
     private void Shine(ref LightSource? source, Vector2 at, float rad, float alpha)
@@ -202,9 +212,10 @@ internal sealed class Ending : UpdatableAndDeletable, IDrawable
         source.setAlpha = alpha;
     }
 
-    // The five symbols, then the one who waits (tail, hips, body, legs, head, face), then the white.
+    // The five symbols, then the one who waits (tail, hips, body, legs, scarf, head, face), then the white.
+    private const int Scarf = 4, Turns = 3, Strands = Turns + ForebearScarf.EndPoints + 1, Head = Scarf + Strands, Face = Head + 1;
     private int Figure => symbols.Length;
-    private int Sheet => Figure + 6;
+    private int Sheet => Figure + Face + 1;
 
     public void InitiateSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
     {
@@ -220,12 +231,13 @@ internal sealed class Ending : UpdatableAndDeletable, IDrawable
             pieces[i * 2] = new TriangleMesh.Triangle(i * 2, i * 2 + 1, i * 2 + 2);
             pieces[i * 2 + 1] = new TriangleMesh.Triangle(i * 2 + 1, i * 2 + 2, i * 2 + 3);
         }
-        sLeaser.sprites[Figure] = new TriangleMesh("Futile_White", pieces, false);
+        sLeaser.sprites[Figure] = new TriangleMesh("Futile_White", pieces, true);
         sLeaser.sprites[Figure + 1] = new FSprite("HipsA");
         sLeaser.sprites[Figure + 2] = new FSprite("BodyA") { anchorY = 0.7894737f };
         sLeaser.sprites[Figure + 3] = new FSprite("LegsA0") { anchorY = 0.25f };
-        sLeaser.sprites[Figure + 4] = new FSprite("HeadA0");
-        sLeaser.sprites[Figure + 5] = new FSprite("FaceA0");
+        for (int i = 0; i < Strands; i++) sLeaser.sprites[Figure + Scarf + i] = new FSprite("pixel");
+        sLeaser.sprites[Figure + Head] = new FSprite("HeadA0");
+        sLeaser.sprites[Figure + Face] = new FSprite("FaceA0");
         sLeaser.sprites[Sheet] = new FSprite("pixel") { scaleX = 3000f, scaleY = 2000f, alpha = 0f };
         AddToContainer(sLeaser, rCam, null!);
     }
@@ -250,11 +262,12 @@ internal sealed class Ending : UpdatableAndDeletable, IDrawable
         Place(1, hips, lean);
         Place(2, chest, lean);
         Place(3, foot + new Vector2(0f, 4f), 0f);
-        Place(4, head, 6f * facing);
-        Place(5, head + new Vector2(2f * facing, -1f), 0f);
+        Place(Head, head, 6f * facing);
+        Place(Face, head + new Vector2(2f * facing, -1f), 0f);
         sLeaser.sprites[Figure + 2].scaleY = Mathf.Lerp(0.85f, 1f, up);
         sLeaser.sprites[Figure + 3].isVisible = up > 0.4f;
-        sLeaser.sprites[Figure + 4].scaleX = sLeaser.sprites[Figure + 5].scaleX = sLeaser.sprites[Figure + 3].scaleX = facing;
+        sLeaser.sprites[Figure + Head].scaleX = sLeaser.sprites[Figure + Face].scaleX = sLeaser.sprites[Figure + 3].scaleX = facing;
+        DrawScarf(sLeaser, chest, (chest - hips).normalized, foot.y + 1.5f, timeStacker);
 
         var tail = (TriangleMesh)sLeaser.sprites[Figure];
         for (int i = 0; i < TailPieces; i++)
@@ -277,11 +290,49 @@ internal sealed class Ending : UpdatableAndDeletable, IDrawable
         }
     }
 
+    /// <summary>The same scarf as he wears when he is played, with the loose end lying on the ground while he sits.</summary>
+    private void DrawScarf(RoomCamera.SpriteLeaser sLeaser, Vector2 chest, Vector2 up, float ground, float timeStacker)
+    {
+        int used = 0;
+        float turned = Mathf.Lerp(lastSide, side, timeStacker);
+        Vector2 across = ForebearScarf.Across(up), neck = chest - up * ForebearScarf.NeckDrop;
+        for (int turn = 0; turn < Turns; turn++)
+        {
+            Vector2 at = neck + up * (turn * 1.8f - 2f), half = across * (6.6f - 0.2f * turn) * turned + up * 0.5f;
+            Strand(at - half, at + half, 1.9f, turn == 1 ? ForebearScarf.Cord : ForebearScarf.CordShade);
+        }
+
+        Vector2 from = ForebearScarf.Knot(chest, up, turned), way = Vector2.down;
+        float back = turned > 0f ? -1f : 1f;
+        for (int i = 1; i < ForebearScarf.EndPoints; i++)
+        {
+            float swing = 0.05f * i * Mathf.Sin((time + timeStacker) * 0.03f - i * 0.4f);
+            Vector2 to = from + new Vector2(back * 0.2f + swing, -1f).normalized * ForebearScarf.EndLink;
+            if (to.y < ground)
+            {
+                float down = Mathf.Max(0f, from.y - ground);
+                to = new Vector2(from.x + back * Mathf.Sqrt(Mathf.Max(0f, ForebearScarf.EndLink * ForebearScarf.EndLink - down * down)), Mathf.Min(from.y, ground));
+            }
+            Strand(from, to, 1.7f, ForebearScarf.Cord);
+            way = (to - from).normalized;
+            from = to;
+        }
+        Vector2 apart = Custom.PerpendicularVector(way) * 1.8f;
+        Strand(from, from + way * 3f + apart, 1f, ForebearScarf.CordShade);
+        Strand(from, from + way * 3f - apart, 1f, ForebearScarf.Cord);
+
+        void Strand(Vector2 a, Vector2 b, float width, Color color) => ForebearScarf.Stretch(sLeaser.sprites[Figure + Scarf + used++], a, b, width, color);
+    }
+
     public void ApplyPalette(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, RoomPalette palette)
     {
         // The Forebear's own colour. The light on it comes from the lights.
-        for (int i = Figure; i < Figure + 5; i++) sLeaser.sprites[i].color = Slate;
-        sLeaser.sprites[Figure + 5].color = palette.blackColor;
+        for (int i = Figure + 1; i < Figure + Scarf; i++) sLeaser.sprites[i].color = Slate;
+        sLeaser.sprites[Figure + Head].color = Slate;
+        // Darker towards the tip, as when he is played.
+        var tail = (TriangleMesh)sLeaser.sprites[Figure];
+        for (int i = 0; i < tail.verticeColors.Length; i++) tail.verticeColors[i] = Color.Lerp(Slate, DarkTail.Of(Slate), Mathf.InverseLerp(0.28f, 0.79f, i / (tail.verticeColors.Length - 1f)));
+        sLeaser.sprites[Figure + Face].color = palette.blackColor;
         sLeaser.sprites[Sheet].color = new Color(1f, 0.98f, 0.92f);
     }
 
