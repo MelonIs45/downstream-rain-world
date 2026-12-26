@@ -10,5 +10,5 @@ Palette: 14
 EffectColorA: 5
 EffectColorB: 3
 Effects: Fog-0.4-20-20, ZeroG-0.6-20-20, ZeroGSpecks-0.15-20-20, 
-PlacedObjects: ZapCoil><641><361><78~298, ZapCoil><641><821><78~298, DownstreamTetherSpool><790><990><, DangleFruit><250><230><0~0~2~3, DangleFruit><530><450><0~0~2~3, 
+PlacedObjects: ZapCoil><641><321><58~278, ZapCoil><641><901><58~238, DownstreamTetherSpool><770><990><, DangleFruit><250><230><0~0~2~3, DangleFruit><530><450><0~0~2~3, 
 AmbientSounds: OMNI><AM_ENV-WallHum.ogg><830><650><0.4><1, OMNI><AM_RAIN-QuietThunder.ogg><830><590><0.26><1, 

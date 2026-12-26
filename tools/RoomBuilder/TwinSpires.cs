@@ -593,28 +593,25 @@ internal static class TwinSpires
         return room;
     }
 
-    /// <summary>A coil, still live. See EastWall.</summary>
-    private static void Coil(Layout room, int left, int bottom, int right, int top)
-    {
-        room.Block(left, bottom, right, top);
-        room.PlaceArea("ZapCoil", left, bottom, right, top);
-    }
-
     /// <summary>Fuses: up one side, across through the core between two live ones, and up the other.</summary>
     private static Layout E03()
     {
         Layout room = Screens("dspr_e03", 1, 2);
         room.Carve(16, 8, 51, 66);
         room.Block(29, 14, 38, 60).Carve(29, 31, 38, 36);
-        Coil(room, 14, 18, 15, 27);
-        Coil(room, 52, 41, 53, 53);
-        Coil(room, 32, 28, 35, 30);
-        Coil(room, 41, 6, 44, 7);
+        room.Coil(13, 18, 15, 27);
+        room.Coil(52, 41, 54, 54);
+        room.Coil(32, 28, 35, 30);
+        room.Coil(41, 5, 44, 7);
+        room.Hub(6, 36, 37, 38, 39, 40);
+        room.Hub(6, 45, 46, 47, 48, 49);
         room.Block(16, 38, 28, 39).Block(39, 30, 51, 31);
-        Coil(room, 44, 30, 47, 31);
+        room.Coil(44, 29, 47, 31);
+        room.Hub(30, 39, 40, 41, 42, 43);
+        room.Hub(30, 48, 49, 50, 51, 52);
         foreach (int y in new[] { 20, 50 }) room.Block(26, y, 28, y + 1).Block(39, y + 6, 41, y + 7);
         Pole(room, 22, 8, 36);
-        Pole(room, 48, 32, 40);
+        Pole(room, 49, 33, 40);
         Pole(room, 24, 40, 64);
         Pole(room, 44, 34, 62);
         Drop(room, "DSPR_E01", 25, 8);
@@ -777,12 +774,19 @@ internal static class TwinSpires
             for (int y = 7; y <= 18; y++)
                 for (int x = 56; x <= 76; x++)
                     if ((x - 66) * (x - 66) + (y - 17) * (y - 17) is <= 108 and > 54) room.Block(x, y, x, y);
-            Pole(room, 61, 11, 23);
+            Pole(room, 66, 10, 23);
         }
-        Coil(room, 47, 6, 53, 7);
-        Coil(room, 79, 6, 85, 7);
-        Coil(room, 48, 32, 53, 33);
-        Coil(room, 80, 32, 85, 33);
+        room.Coil(48, 5, 53, 7);
+        room.Coil(80, 5, 85, 7);
+        room.Coil(48, 32, 53, 34);
+        room.Coil(80, 32, 85, 34);
+        foreach (int y in new[] { 6, 33 })
+        {
+            room.Hub(y, 43, 44, 45, 46, 47);
+            room.Hub(y, 54, 55, 56, 57, 58);
+            room.Hub(y, 75, 76, 77, 78, 79);
+            room.Hub(y, 86, 87, 88, 89, 90);
+        }
         Pole(room, 20, 8, 25);
         Pole(room, 50, 11, 25);
         Pole(room, 82, 11, 25);
@@ -791,7 +795,7 @@ internal static class TwinSpires
         Chute(room, "DSPR_E07", 120, 32, 8);
         Gear(room, "SailSeed", 126, 8);
         Spear(room, 66, 12);
-        room.Fruit((12, 26), (66, 24), (125, 26));
+        room.Fruit((15, 26), (66, 24), (119, 26));
         room.Soften(2);
         return room;
     }

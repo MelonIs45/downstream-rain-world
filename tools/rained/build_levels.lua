@@ -9,7 +9,7 @@ local function rows(text)
 end
 
 -- Rained's own placeTile only works while its window is open, so this fills in the cells one by one.
--- fit is "force" to leave the shapes alone, or "geometry" to change them to what the tile needs.
+-- fit is "force" to leave the shapes alone, "coil" to do that and fill cut-off corners, or "geometry" to change them to what the tile needs.
 local function place(room, name, middleX, middleY, layer, fit)
     local tile = rained.tiles.getTileInfo(name)
     local left, top = middleX - tile.centerX, middleY - tile.centerY
@@ -21,7 +21,9 @@ local function place(room, name, middleX, middleY, layer, fit)
                 local x, y = left + (i - 1) // tile.height, top + (i - 1) % tile.height
                 if shape >= 0 and x >= 0 and y >= 0 and x < room.width and y < room.height then
                     if fit == "geometry" then rained.cells.setGeo(x, y, at, shape) end
-                    if x ~= middleX or y ~= middleY or depth > 1 then rained.cells.setTileRoot(x, y, at, middleX, middleY, layer) end
+                    -- A corner the tile leaves open, in solid ground, keeps the ground's own material, or it shows as a hole.
+                    local filled = fit == "coil" and shape >= 2 and shape <= 5 and rained.cells.getGeo(x, y, at) == 1
+                    if not filled and (x ~= middleX or y ~= middleY or depth > 1) then rained.cells.setTileRoot(x, y, at, middleX, middleY, layer) end
                 end
             end
         end

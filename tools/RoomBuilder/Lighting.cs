@@ -47,6 +47,8 @@ internal static class Lighting
 
     private static bool IsLit(Layout room, int[,] ground, Beam[] beams, double x, double y, int salt)
     {
+        // Coils are always lit, so that their pattern shows in the dark halls they are in.
+        if (room.Fittings.Any(f => x >= f.X - f.Left && x < f.X + f.Right + 1 && y >= f.Y - f.Down && y < f.Y + f.Up + 1)) return true;
         int tx = Math.Max(0, Math.Min(room.Width - 1, (int)Math.Floor(x))), ty = Math.Max(0, Math.Min(room.Height - 1, (int)Math.Floor(y)));
         if (ground[tx, ty] >= 0)
         {

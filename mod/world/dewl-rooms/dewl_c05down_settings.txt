@@ -10,5 +10,5 @@ Palette: 29
 EffectColorA: 5
 EffectColorB: 3
 Effects: Fog-0.2-20-20, 
-PlacedObjects: ZapCoil><1641><121><78~38, ZapCoil><1801><121><78~38, ZapCoil><1721><561><78~38, DownstreamUpdraft><741><1><98~1338, DownstreamSailSeed><490><570><, DownstreamSailSeed><1290><170><, DownstreamTetherSpool><1410><1050><, DangleFruit><1370><890><0~0~2~3, DangleFruit><1370><450><0~0~2~3, DangleFruit><190><670><0~0~2~3, DangleFruit><1490><890><0~0~2~3, 
+PlacedObjects: ZapCoil><1621><101><78~58, ZapCoil><1801><101><78~58, ZapCoil><1741><541><78~58, DownstreamUpdraft><741><1><98~1338, DownstreamSailSeed><490><570><, DownstreamSailSeed><1290><170><, DownstreamTetherSpool><1410><1050><, DangleFruit><1370><890><0~0~2~3, DangleFruit><1370><450><0~0~2~3, DangleFruit><190><670><0~0~2~3, DangleFruit><1490><890><0~0~2~3, 
 AmbientSounds: OMNI><AM_WIN-NiceWnd.ogg><830><650><0.48><1, OMNI><AM_ENV-NatWind.ogg><830><590><0.3><1, 

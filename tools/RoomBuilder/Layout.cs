@@ -381,6 +381,51 @@ internal sealed class Layout
 
     public void PlaceUpdraft(int left, int bottom, int right, int top) => PlaceArea("DownstreamUpdraft", left, bottom, right, top);
 
+    /// <summary>The game's own pieces for a coil and what holds it: which one, the tile it is placed by, and how far it reaches from there to the left, down, right and up.</summary>
+    public readonly List<(string Tile, int X, int Y, int Left, int Down, int Right, int Up)> Fittings = new();
+
+    /// <summary>A live coil, three tiles thick like the game's own, and an even number long. Its top and bottom kill if it is wide, and its sides if it is tall.</summary>
+    public void Coil(int left, int bottom, int right, int top)
+    {
+        int width = right - left + 1, height = top - bottom + 1;
+        bool tall = width == 3 && height > 3;
+        if (tall ? height % 2 != 0 : height != 3 || width % 2 != 0) throw new InvalidOperationException($"{Name}: a coil can't be {width} by {height}");
+        Block(left, bottom, right, top);
+        PlaceArea("ZapCoil", left, bottom, right, top);
+        for (int i = 0; i < (tall ? height : width); i += 2)
+        {
+            string turn = i % 4 == 0 ? "A" : "B";
+            if (tall) Fittings.Add(("Zap Coil Vert " + turn, left + 1, top - i, 1, 1, 1, 0));
+            else Fittings.Add(("Zap Coil Hori " + turn, left + i, bottom + 1, 0, 1, 1, 1));
+        }
+        KeepClear(left, bottom, right, top);
+    }
+
+    /// <summary>
+    /// What a coil is held by: five tiles each way, with its corners cut off where nothing leans on them. It stands one tile proud of the coil, and is safe to touch.
+    /// The columns are given one by one, because a room can lose some of the ones between.
+    /// </summary>
+    public void Hub(int y, params int[] columns)
+    {
+        if (columns.Length != 5) throw new InvalidOperationException($"{Name}: a hub is five tiles wide");
+        Block(columns[0], y - 2, columns[4], y + 2);
+        foreach (int side in new[] { -1, 1 })
+            foreach (int up in new[] { -1, 1 })
+            {
+                int x = side < 0 ? columns[0] : columns[4], at = y + 2 * up;
+                if (!At(Solid, x + side, at) && !At(Solid, x, at + up)) (Solid[x, at], Slope[x, at]) = (false, true);
+            }
+        Fittings.Add(("Zap Coil Hub", columns[2], y, 2, 2, 2, 2));
+        KeepClear(columns[0], y - 2, columns[4], y + 2);
+    }
+
+    /// <summary>Nothing gets softened against these.</summary>
+    private void KeepClear(int left, int bottom, int right, int top)
+    {
+        for (int x = left - 1; x <= right + 1; x++)
+            for (int y = bottom - 1; y <= top + 1; y++) Used.Add((x, y));
+    }
+
     /// <summary>Marks a block of tiles. It stops just inside the last one, because the game includes whichever tile the corner is in.</summary>
     public void PlaceArea(string type, int left, int bottom, int right, int top)
     {
@@ -395,6 +440,7 @@ internal sealed class Layout
     public void TurnRound()
     {
         const int ScreenWidth = 1400;
+        if (Fittings.Count > 0) throw new InvalidOperationException($"{Name}: coils can't be turned round yet");
         foreach (bool[,] layer in new[] { Solid, VerticalPole, HorizontalPole, Thin, Slope, Backing, Cable, Distant })
             for (int x = 0; x < Width / 2; x++)
                 for (int y = 0; y < Height; y++) (layer[x, y], layer[Width - 1 - x, y]) = (layer[Width - 1 - x, y], layer[x, y]);
@@ -492,6 +538,13 @@ internal sealed class Layout
         Used.Clear();
         Used.UnionWith(used);
         for (int i = 0; i < Spears.Count; i++) Spears[i] = (now[Spears[i].X], Spears[i].Y);
+        for (int i = 0; i < Fittings.Count; i++)
+        {
+            var piece = Fittings[i];
+            if (gone.Contains(piece.X)) throw new InvalidOperationException($"{Name}: a cut goes through the {piece.Tile} at {piece.X}");
+            piece.X = now[piece.X];
+            Fittings[i] = piece;
+        }
         foreach (List<string> things in new[] { Placed, PlacedLater })
             for (int i = 0; i < things.Count; i++)
             {

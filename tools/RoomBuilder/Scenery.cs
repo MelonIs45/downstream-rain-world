@@ -632,12 +632,19 @@ internal static class Scenery
         Landmarks = new[] { ("Giant Screw", 4, 4, 1, 1), ("Big Wheel", 4, 4, 1, 1), ("Crossbox B", 4, 4, 1, 1) },
     };
 
+    /// <summary>What coils are set in, and the machinery on the wall behind them, so that nobody takes one for part of the wall.</summary>
+    private const string Collar = "SuperStructure2", Machinery = "Random Machines";
+
+    /// <summary>How many tiles away the nearest piece of a coil is.</summary>
+    private static int FromCoil(Layout room, int x, int y) => room.Fittings.Count == 0 ? 99
+        : room.Fittings.Min(f => Math.Max(Math.Max(f.X - f.Left - x, x - f.X - f.Right), Math.Max(f.Y - f.Down - y, y - f.Y - f.Up)));
+
     public static void Write(Layout room, Style style, string path)
     {
         int width = room.Width + Left + Right, height = room.Height + Top + Bottom;
         var geometry = new StringBuilder[3];
         var materials = new StringBuilder[3];
-        string[] names = style.Walls.Concat(style.Back).Concat(style.Far).Concat(style.Skin).Concat(style.Strands).Distinct().ToArray();
+        string[] names = style.Walls.Concat(style.Back).Concat(style.Far).Concat(style.Skin).Concat(style.Strands).Concat(room.Fittings.Count > 0 ? new[] { Collar, Machinery } : new string[0]).Distinct().ToArray();
         for (int layer = 0; layer < 3; layer++)
         {
             geometry[layer] = new StringBuilder();
@@ -649,9 +656,11 @@ internal static class Scenery
                 {
                     // The room itself counts up from the bottom left.
                     int x = column - Left, y = room.Height - 1 - (row - Top);
-                    char shape = layer == 0 ? Front(room, x, y) : (style.Sealed && layer == 2) || (style.Heaped ? HeapedBehind(room, x, y, layer) : Behind(room, x, y, layer, style.ClearSky)) ? '1' : '0';
+                    int fromCoil = FromCoil(room, x, y);
+                    bool behindCoil = layer == 1 && fromCoil <= 4 && !Layout.At(room.Solid, x, y) && Layout.At(room.Backing, x, y);
+                    char shape = layer == 0 ? Front(room, x, y) : behindCoil ? '1' : (style.Sealed && layer == 2) || (style.Heaped ? HeapedBehind(room, x, y, layer) : Behind(room, x, y, layer, style.ClearSky)) ? '1' : '0';
                     geometry[layer].Append(shape);
-                    materials[layer].Append(shape == '0' ? '.' : (char)('a' + Array.IndexOf(names, style.Strands.Length > 0 && Layout.At(layer == 2 && !Layout.At(room.Solid, x, y) ? room.Distant : room.Cable, x, y) ? Pick(style.Strands, x, y, 3)
+                    materials[layer].Append(shape == '0' ? '.' : (char)('a' + Array.IndexOf(names, behindCoil ? Machinery : layer == 0 && fromCoil <= 2 ? Collar : style.Strands.Length > 0 && Layout.At(layer == 2 && !Layout.At(room.Solid, x, y) ? room.Distant : room.Cable, x, y) ? Pick(style.Strands, x, y, 3)
                         : layer == 0 && style.Skin.Length > 0 && DepthInside(room, x, y) <= 3 ? Pick(style.Skin, x, y, 7) : Pick(choices, x, y, layer))));
                 }
                 geometry[layer].Append('\n');
@@ -692,7 +701,7 @@ internal static class Scenery
                 for (int column = 0; column < width; column++)
                 {
                     int x = column - Left, y = room.Height - 1 - (row - Top);
-                    text.Append(poles is { } only && only != ByPole(x, y) ? '0' : Strength(room, x, y, effect.Strength, effect.Where, effect.Name.Length));
+                    text.Append(poles is { } only && only != ByPole(x, y) || Hides.Contains(effect.Name) && FromCoil(room, x, y) <= 2 ? '0' : Strength(room, x, y, effect.Strength, effect.Where, effect.Name.Length));
                 }
                 text.Append('\n');
             }
@@ -703,6 +712,9 @@ internal static class Scenery
         File.WriteAllText(path, text.ToString());
         Lighting.Write(room, Left, Top, width, height, Path.ChangeExtension(path, ".light.png"), style.Sunlit);
     }
+
+    /// <summary>What would hide the pattern on a coil.</summary>
+    private static readonly string[] Hides = { "BlackGoo", "Erode", "Slime", "Melt" };
 
     private static readonly string[] Wearing = { "Erode", "Slime", "Barnacles", "Rust", "Melt" };
 
@@ -728,6 +740,8 @@ internal static class Scenery
             yield return ("GateChamber", 27, 12, 3, "geometry");
             yield break;
         }
+
+        foreach (var piece in room.Fittings) yield return (piece.Tile, piece.X, piece.Y, 1, "coil");
 
         if (style.Heaped && style.Signs)
         {
@@ -768,7 +782,7 @@ internal static class Scenery
     {
         for (int x = left; x < left + width; x++)
             for (int y = bottom; y < bottom + height; y++)
-                if (room.Solid[x, y] || room.Slope[x, y] || !room.Backing[x, y] || room.VerticalPole[x, y] || room.HorizontalPole[x, y]) return false;
+                if (room.Solid[x, y] || room.Slope[x, y] || !room.Backing[x, y] || FromCoil(room, x, y) <= 4 || room.VerticalPole[x, y] || room.HorizontalPole[x, y]) return false;
         return true;
     }
 

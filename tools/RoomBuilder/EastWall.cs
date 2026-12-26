@@ -331,13 +331,6 @@ internal static class EastWall
 
     // --- Shed: where the water goes over the edge, and there stops being a floor ---
 
-    /// <summary>A coil, still live. Its top and bottom kill if it is wide, and its sides if it is tall. In full gravity it cuts out for a moment now and then.</summary>
-    private static void Coil(Layout room, int left, int bottom, int right, int top)
-    {
-        room.Block(left, bottom, right, top);
-        room.PlaceArea("ZapCoil", left, bottom, right, top);
-    }
-
     private static void Falls(Layout room, int left, int right, int y)
     {
         for (int x = left; x <= right; x++) room.Falls.Add((x, y));
@@ -490,11 +483,13 @@ internal static class EastWall
         Pole(room, 52, 8, 24);
         Pole(room, 92, 8, 24);
         // None by the way in on the left: nobody could see it before it had them.
-        foreach (int x in new[] { 66, 77, 112 }) Coil(room, x, 6, x + 3, 7);
-        Coil(room, 70, 15, 76, 16);
-        Coil(room, 48, 15, 49, 20);
-        Coil(room, 95, 15, 96, 20);
-        Coil(room, 70, 19, 73, 20);
+        foreach (int x in new[] { 66, 77, 112 }) room.Coil(x, 5, x + 3, 7);
+        room.Coil(69, 15, 76, 17);
+        room.Coil(47, 15, 49, 20);
+        room.Coil(95, 15, 97, 20);
+        room.Coil(70, 18, 73, 20);
+        // The first two share one.
+        foreach (int x in down ? new[] { 71, 81, 107, 116 } : new[] { 61, 71, 81, 107, 116 }) room.Hub(6, x, x + 1, x + 2, x + 3, x + 4);
         if (down)
         {
             // Under water, and nobody has switched it off. Swim, and don't put a foot down. Part of the gallery is in it too.
@@ -520,19 +515,21 @@ internal static class EastWall
         foreach (int y in new[] { 19, 47, 76 })
         {
             room.Block(36, y, 45, y + 1);
-            Coil(room, 41, y, 44, y + 1);
-            Pole(room, 37, y + 2, y + 17);
+            room.Coil(41, y - 1, 44, y + 1);
+            room.Block(45, y - 1, 45, y + 1).Hub(y, 36, 37, 38, 39, 40);
+            Pole(room, 37, y + 3, y + 17);
         }
         foreach (int y in new[] { 33, 62, 90 })
         {
             room.Block(22, y, 31, y + 1);
-            Coil(room, 24, y, 27, y + 1);
-            Pole(room, 30, y + 2, y == 90 ? 100 : y + 16);
+            room.Coil(23, y - 1, 26, y + 1);
+            room.Block(22, y - 1, 22, y + 1).Hub(y, 27, 28, 29, 30, 31);
+            Pole(room, 30, y + 3, y == 90 ? 100 : y + 16);
         }
         Pole(room, 35, 8, 22);
-        Coil(room, 46, 53, 47, 71);
-        Coil(room, 20, 39, 21, 56);
-        Coil(room, 20, 73, 21, 86);
+        room.Coil(46, 52, 48, 71);
+        room.Coil(19, 39, 21, 56);
+        room.Coil(19, 73, 21, 86);
         // Behind the coils there is just room to crawl.
         room.Tunnel(50, 8, 50, 96).Tunnel(46, 8, 50, 8).Tunnel(46, 49, 50, 49).Tunnel(46, 78, 50, 78).Tunnel(46, 96, 50, 96);
         room.Block(41, 94, 45, 95);
@@ -590,9 +587,15 @@ internal static class EastWall
         room.Carve(85, 8, 126, 13).Carve(85, 30, 126, 35).Carve(85, 52, 126, 57).Carve(116, 14, 117, 29).Carve(93, 36, 94, 51);
         Pole(room, 117, 8, 32);
         Pole(room, 93, 30, 54);
-        Coil(room, 94, 6, 97, 7);
-        Coil(room, 107, 6, 110, 7);
-        Coil(room, 103, 28, 106, 29);
+        room.Coil(93, 5, 96, 7);
+        room.Coil(107, 5, 110, 7);
+        room.Coil(104, 27, 107, 29);
+        // Columns 86 to 91 and 98 to 102 aren't in the finished room.
+        room.Hub(6, 82, 83, 84, 85, 92);
+        room.Hub(6, 97, 103, 104, 105, 106);
+        room.Hub(6, 111, 112, 113, 114, 115);
+        room.Hub(28, 94, 95, 96, 97, 103);
+        room.Hub(28, 108, 109, 110, 111, 112);
         Drop(room, "DEWL_C02", 74, 8);
         Drop(room, "DEWL_C04", 122, 8);
         Exit(room, "DEWL_C06", 4, 30, -1, 0);
@@ -996,16 +999,17 @@ internal static class EastWall
     {
         Layout room = Screens("dewl_e03", 1, 2);
         room.AboveRain = true;
-        room.Carve(24, 8, 43, 64).Carve(4, 8, 23, 13);
-        Coil(room, 32, 18, 35, 32);
-        Coil(room, 32, 41, 35, 55);
-        room.Block(24, 26, 31, 27).Block(36, 47, 43, 48);
-        Pole(room, 40, 8, 40);
+        room.Carve(24, 8, 42, 64).Carve(4, 8, 23, 13);
+        room.Coil(32, 16, 34, 29);
+        room.Coil(32, 45, 34, 56);
+        room.Block(24, 26, 31, 27).Block(35, 47, 42, 48);
+        foreach (int y in new[] { 13, 32, 42, 59 }) room.Hub(y, 31, 32, 33, 34, 35);
+        Pole(room, 39, 8, 40);
         Pole(room, 27, 28, 60);
         Exit(room, "DEWL_E01", 4, 8, -1, 0);
-        Chute(room, "DEWL_E02", 34, 65, 56);
-        Pole(room, 42, 49, 62);
-        Gear(room, "TetherSpool", 39, 49);
+        Chute(room, "DEWL_E02", 34, 65, 62);
+        Pole(room, 41, 49, 62);
+        Gear(room, "TetherSpool", 38, 49);
         room.Fruit((12, 11), (26, 22));
         // Two steps from the live core.
         Gear(room, "DriftCell", 29, 28);

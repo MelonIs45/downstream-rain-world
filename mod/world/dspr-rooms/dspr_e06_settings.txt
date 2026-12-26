@@ -4,11 +4,11 @@ RainIntensity: 1
 CeilingDrips: 0
 Clouds: 0.2
 Grime: 0.4
-RandomItemDensity: 0.454
+RandomItemDensity: 0.449
 RandomItemSpearChance: 0.2
 Palette: 29
 EffectColorA: 5
 EffectColorB: 3
 Effects: Fog-0.1-20-20, ZeroG-0.6-20-20, ZeroGSpecks-0.15-20-20, 
-PlacedObjects: ZapCoil><841><121><138~38, ZapCoil><1361><121><138~38, ZapCoil><861><641><118~38, ZapCoil><1381><641><118~38, DownstreamSailSeed><2190><170><, DangleFruit><150><550><0~0~2~3, DangleFruit><1230><490><0~0~2~3, DangleFruit><2170><550><0~0~2~3, 
+PlacedObjects: ZapCoil><801><101><118~58, ZapCoil><1441><101><118~58, ZapCoil><801><641><118~58, ZapCoil><1441><641><118~58, DownstreamSailSeed><2190><170><, DangleFruit><150><550><0~0~2~3, DangleFruit><1170><490><0~0~2~3, DangleFruit><2150><590><0~0~2~3, 
 AmbientSounds: OMNI><AM_ENV-WallHum.ogg><830><650><0.45><1, OMNI><AM_IND-Utility02.ogg><830><590><0.24><1, 
