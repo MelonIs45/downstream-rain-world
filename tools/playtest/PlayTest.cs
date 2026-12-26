@@ -50,6 +50,8 @@ sealed class PlayTest : BaseUnityPlugin
         On.PlayerProgression.DeleteSaveFile += (_, _) => { };
         On.PlayerProgression.RecreateSaveFile += (_, _) => { };
         On.Options.Save += (_, _) => { };
+        // The game turns the mod off when its id changes. It counts as on here, whatever the player has chosen, and nothing of that is saved.
+        On.ModManager.RefreshModsLists += (o, r) => { r.options.enabledMods.Remove("ryan.downstream"); if (!r.options.enabledMods.Contains("melons.downstream")) r.options.enabledMods.Add("melons.downstream"); o(r); };
         // After an install the game stops at a box that asks to reapply the mods, and nobody is here to press it.
         On.Menu.InitializationScreen.Update += (o, s) => { foreach (ModManager.Mod m in ModManager.InstalledMods) m.checksumChanged = false; o(s); };
         On.RainWorld.LoadSetupValues += (o, d) =>
@@ -112,12 +114,12 @@ sealed class PlayTest : BaseUnityPlugin
 
     void Game_ctor(On.RainWorldGame.orig_ctor orig, RainWorldGame self, ProcessManager manager)
     {
-        mod = Chainloader.PluginInfos["ryan.downstream"].Instance.GetType().Assembly;
+        mod = Chainloader.PluginInfos["melons.downstream"].Instance.GetType().Assembly;
         who = new SlugcatStats.Name(scene.StartsWith("heir") ? "DownstreamHeir" : "DownstreamForebear");
         manager.rainWorld.progression.miscProgressionData.currentlySelectedSinglePlayerSlugcat = who;
         if (scene.StartsWith("heir")) Plant(manager.rainWorld);
         orig(self, manager);
-        Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["ryan.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
+        Say($"hypothermia {ModManager.HypothermiaModule}, msc {ModManager.MSC}, watcher {ModManager.Watcher}, mmf {ModManager.MMF}, version {Chainloader.PluginInfos["melons.downstream"].Metadata.Version}, playing {self.StoryCharacter}, timeline {self.TimelinePoint}");
         script = scene == "bake" ? Bake(self) : scene.Contains("ending") ? LastRoom(self) : scene.Contains("opening") ? AfterOpening(self) : scene.EndsWith("paths") ? Paths(self) : scene.EndsWith("swim") ? Swim(self) : scene == "forebear" ? Forebear(self) : scene == "drift" ? DriftOff(self) : scene.StartsWith("lamp") ? LightLamp(self) : scene.EndsWith("portrait") ? Pose(self) : scene.EndsWith("arrivehear") ? Arrive(self) : scene.EndsWith("hear") ? Hear(self) : scene.EndsWith("view") ? View(self) : scene.EndsWith("eel") ? Eel(self) : scene.EndsWith("timer") ? Timer(self) : scene.EndsWith("sailhit") ? SailHit(self) : scene.EndsWith("sail") ? Sail(self) : scene.EndsWith("walkerhit") ? WalkerHit(self) : scene.EndsWith("walker") ? Walker(self) : scene.EndsWith("screens") ? Screens(self) : scene.EndsWith("leap") ? Leap(self) : scene.EndsWith("gaps") ? Gaps(self) : scene.StartsWith("heir") ? Heir(self) : Look(self);
     }
 

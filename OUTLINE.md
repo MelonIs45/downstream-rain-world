@@ -721,7 +721,7 @@ Started in 0.12.0 with sound, for the regions that exist so far. A script checke
 
 - [x] Background sounds and danger music for the first six regions, in both eras. The rules are in `tools/RoomBuilder/Sounds.cs`
 - [ ] Final art and palettes for each region, in both eras
-- [x] Songs that play on reaching a new region, all the game's own. They are listed in `src/Screens/ArrivalSongs.cs`, and nobody has listened to them in play yet
+- [x] Songs that play on reaching a new region, all the game's own. They are listed in `src/Screens/ArrivalSongs.cs`. The user said on December 26 that the songs are good
 - [x] Opening, tower and ending scenes, built on December 26, 2026
 
 **The pictures for the scenes,** 19 in all, are painted with code at the user's request, straight into layers. `lamp.py`, `ending.py`, `forebear.py` and `heir.py` in `tools/story_art` have one scene each. `cats.py` has the two slugcats, and the tools they share are in `brush.py` and `places.py`. They were painted again on December 26, 2026, in the style of the game's own intro and ending. The user can replace any of them with one of their own. `scene.py` turns them into slideshows for SlugBase, in `mod/slugbase/slideshows`. For every one:
@@ -1068,7 +1068,7 @@ rw-mod/
     Items/
     Creatures/
   mod/                      copied into the game's mods folder
-    modinfo.json            id: ryan.downstream
+    modinfo.json            id: melons.downstream
     slugbase/               forebear.json, heir.json
       timelines/            forebear, heirwest, heireast
       scenes/
